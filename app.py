@@ -99,10 +99,14 @@ def _bootstrap_demo_accounts(app):
     if not IS_SERVERLESS:
         return
     from models import User
+    demo_emails = ("mayo@accountingpro.local",
+                   "demo@accountingpro.local",
+                   "ahmed@accountingpro.local")
     try:
         with app.app_context():
-            if User.query.count() > 0:
-                return
+            present = {u.email for u in User.query.filter(User.email.in_(demo_emails))}
+        if len(present) == len(demo_emails):
+            return
         # each dataset is optional: a deployment may ship only some of them
         for module_name, runner in (("seed_mayo", "seed"),
                                     ("seed_demo", "build"),
@@ -843,6 +847,8 @@ def register_routes(app):
             "bundle_db_exists": os.path.exists(bundle),
             "bundle_db_bytes": os.path.getsize(bundle) if os.path.exists(bundle) else 0,
             "seed_from_bundle": cfg.SEED_FROM_BUNDLE,
+            "db_kind": ("libsql" if str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).startswith("sqlite+libsql")
+                        else "sqlite"),
             "commit": os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:12],
             "bundle_db_md5": _md5(bundle),
             "db_target_md5": _md5(target),
