@@ -23,7 +23,7 @@ from sqlalchemy import func
 from extensions import db
 from models import (Account, AccountingPeriod, Adjustment, AuditLog, Budget,
                     Business, ClosingEntry, JournalEntry, JournalLine, Product,
-                    User)
+                    User, ChatMessage)
 from accounting.trial_balance import (trial_balance, adjusted_trial_balance,
                                       post_closing_trial_balance)
 from accounting.financial_statements import profit_and_loss
@@ -306,6 +306,34 @@ def register_admin(app):
     def admin_messages():
         return render_template("admin/messages.html",
                                messages=_contact_messages())
+
+    @app.route("/admin/chats")
+    @admin_required
+    def admin_chats():
+        """Pro Bot transcripts — every question asked on the site, grouped by session."""
+        rows = (ChatMessage.query.order_by(ChatMessage.id.desc()).limit(600).all())
+        sessions = {}
+        for row in reversed(rows):
+            bucket = sessions.setdefault(row.session_id, {
+                "session_id": row.session_id, "started": row.created_at,
+                "updated": row.created_at, "user_id": row.user_id,
+                "business_id": row.business_id, "ip": row.ip_address,
+                "page": row.page, "messages": []})
+            bucket["messages"].append(row)
+            bucket["updated"] = row.created_at
+            bucket["page"] = row.page or bucket["page"]
+            bucket["user_id"] = row.user_id or bucket["user_id"]
+            bucket["business_id"] = row.business_id or bucket["business_id"]
+            bucket["ip"] = row.ip_address or bucket["ip"]
+        ordered = sorted(sessions.values(), key=lambda s: s["updated"], reverse=True)
+        for bucket in ordered:
+            bucket["question"] = next((m.content for m in bucket["messages"]
+                                       if m.role == "user"), "")
+            bucket["intent"] = next((m.intent for m in bucket["messages"]
+                                     if m.role == "bot" and m.intent), "-")
+        users = {u.id: u for u in User.query.all()}
+        return render_template("admin/chats.html", sessions=ordered, users=users,
+                               total=len(rows), today=date.today())
 
     @app.route("/admin/businesses")
     @admin_required

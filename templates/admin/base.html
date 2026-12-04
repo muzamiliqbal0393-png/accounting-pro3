@@ -57,7 +57,8 @@
     .adm-card .body { padding:14px 16px; }
     .adm-card .body.flush { padding:0; }
     .adm-tag { font-size:10.5px; font-weight:700; letter-spacing:.5px; padding:3px 8px;
-               border-radius:999px; text-transform:uppercase; }
+               border-radius:999px; text-transform:uppercase; white-space:nowrap;
+               flex:0 0 auto; }
     .adm-tag.ok { background:#e6f7ee; color:#0f7a45; }
     .adm-tag.bad { background:#fdeaea; color:#b3261e; }
     .adm-tag.info { background:#e8eefc; color:#1d4ed8; }
@@ -144,6 +145,7 @@
     <a class="{{ 'active' if request.endpoint == 'admin_reports' }}" href="{{ url_for('admin_reports') }}">Books</a>
     <a class="{{ 'active' if request.endpoint == 'admin_messages' }}" href="{{ url_for('admin_messages') }}">
       Messages{% if stats is defined and stats.contact_messages %}<span class="adm-badge">{{ stats.contact_messages }}</span>{% endif %}</a>
+    <a class="{{ 'active' if request.endpoint == 'admin_chats' }}" href="{{ url_for('admin_chats') }}">Chats</a>
     <a class="{{ 'active' if request.endpoint == 'admin_activity' }}" href="{{ url_for('admin_activity') }}">
       Activity log{% if stats is defined and stats.new_events %}<span class="adm-badge">{{ stats.new_events }}</span>{% endif %}</a>
   </nav>

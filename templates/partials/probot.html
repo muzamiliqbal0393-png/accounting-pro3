@@ -1,0 +1,55 @@
+{# =========================================================================
+   Pro Bot — the site assistant widget (included on the public site, the auth
+   screens and every application page). Talks to /api/chat (local engine).
+   ========================================================================= #}
+<div class="pb-root" data-probot>
+  <button class="pb-launcher" type="button" aria-label="Open the ACCOUNTING PRO assistant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/>
+      <circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/>
+      <path d="M9.5 16.2h5"/>
+    </svg>
+    <span>Ask Pro Bot</span>
+    <span class="pb-dot" aria-hidden="true"></span>
+  </button>
+
+  <section class="pb-panel" role="dialog" aria-modal="false" aria-label="Pro Bot assistant"
+           aria-hidden="true">
+    <header class="pb-head">
+      <span class="pb-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4"/>
+          <circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/>
+          <path d="M9.5 16.2h5"/>
+        </svg>
+      </span>
+      <span class="pb-head-txt">
+        <strong>Pro Bot</strong>
+        <small><i aria-hidden="true"></i> Online · local assistant, koi API key nahi</small>
+      </span>
+      <button class="pb-close" type="button" aria-label="Close assistant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </header>
+
+    <div class="pb-body" aria-live="polite"></div>
+    <div class="pb-quick"></div>
+
+    <form class="pb-form" autocomplete="off">
+      <textarea name="message" rows="1" placeholder="Apna sawal likhein…"
+                aria-label="Message"></textarea>
+      <button class="pb-send" type="submit" aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+        </svg>
+      </button>
+    </form>
+    <div class="pb-foot">Jawab app ke apne data se · har message store hota hai</div>
+  </section>
+</div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>

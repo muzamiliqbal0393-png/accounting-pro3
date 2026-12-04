@@ -1,11 +1,11 @@
 {% extends 'home_layout.html' %}
 {% from 'partials/icons.html' import icon %}
-{% block title %}ACCOUNTING PRO — Your Complete Accounting Solution{% endblock %}
+{% block title %}ACCOUNTING PRO — Smart. Secure. Scalable. Complete Accounting System{% endblock %}
 
 {% block home_content %}
 
 <!-- ============================== HERO ============================== -->
-<section class="hero" id="home" aria-label="Introduction">
+<section class="hero h3-hero" id="home" aria-label="Introduction">
   <div class="hero-slides" id="heroSlides" aria-hidden="true">
     <div class="hero-slide is-active">
       <picture>
@@ -43,381 +43,476 @@
         <img src="{{ url_for('static', filename='images/home/hero-3.jpg') }}" alt="" width="1672" height="941" loading="lazy">
       </picture>
     </div>
+    {% for extra in ['hero-7', 'hero-8', 'hero-9'] %}
+    <div class="hero-slide">
+      <picture>
+        <source type="image/webp" srcset="{{ url_for('static', filename='images/home/' ~ extra ~ '.webp') }}">
+        <img src="{{ url_for('static', filename='images/home/' ~ extra ~ '.jpg') }}" alt="" width="1672" height="941" loading="lazy">
+      </picture>
+    </div>
+    {% endfor %}
   </div>
-  <div class="hero-overlay" aria-hidden="true"></div>
+  <div class="hero-overlay h3-hero-overlay" aria-hidden="true"></div>
+  <div class="h3-hero-glow" aria-hidden="true"></div>
 
-  <div class="hero-inner">
-    <div class="hero-copy">
-      <span class="hero-eyebrow"><span class="dot"></span> Computerized Accounting &amp; Business Management</span>
-      <h1>Accounting Pro <span class="dash">–</span> Your Complete Accounting Solution</h1>
-      <p class="hero-desc">
-        Manage your business accounts, transactions, financial reports and accounting activities
-        in one professional system.
+  <div class="hero-inner h3-hero-inner">
+    <div class="hero-copy h3-hero-copy">
+      <span class="h3-badge">
+        <span class="h3-badge-ico">{{ icon('target') }}</span>
+        Final Year Project · Computerized Accounting
+      </span>
+
+      <h1 class="h3-hero-title">
+        Accounting <span class="h3-grad">Pro</span>
+        <span class="h3-hero-sub">Smart. Secure. Scalable.</span>
+      </h1>
+
+      <p class="h3-hero-desc">
+        A complete double-entry accounting and business management system for small and medium
+        businesses — manage your accounts, vouchers, inventory, budgets and financial statements
+        with confidence.
       </p>
-      <div class="hero-actions">
-        <a class="hp-btn hp-btn-primary hp-btn-lg" href="{{ url_for('register') }}">
-          Get Started Free {{ icon('arrow-right') }}
-        </a>
-        <a class="hp-btn hp-btn-glass hp-btn-lg" href="{{ url_for('login') }}">Login</a>
+
+      <div class="h3-hero-points">
+        <span>{{ icon('check') }} Advanced Accounting</span>
+        <span>{{ icon('check') }} Multi-Period Support</span>
+        <span>{{ icon('check') }} Inventory &amp; Sales</span>
+        <span>{{ icon('check') }} Business Intelligence</span>
+        <span>{{ icon('check') }} 17 Working Modules</span>
+        <span>{{ icon('check') }} Audit Trail &amp; Security</span>
       </div>
-      <ul class="hero-chips">
+
+      <div class="h3-hero-actions">
+        <a class="h3-btn h3-btn-primary h3-btn-lg" href="{{ url_for('register') }}">
+          {{ icon('arrow-right') }} Get Started Free
+        </a>
+        <button class="h3-btn h3-btn-glass h3-btn-lg" type="button"
+                onclick="window.ProBot ? window.ProBot.open() : null">
+          {{ icon('user') }} Watch Demo
+        </button>
+      </div>
+
+      <ul class="hero-chips h3-hero-chips">
         <li>{{ icon('shield') }} Double-entry bookkeeping</li>
         <li>{{ icon('wallet') }} PKR · Decimal accuracy</li>
         <li>{{ icon('file-text') }} PDF · Word · Excel</li>
       </ul>
     </div>
+
+    <!-- product preview card (real module names, no invented figures) -->
+    <div class="h3-mock" aria-hidden="true">
+      <div class="h3-mock-bar">
+        <span class="h3-mock-dots"><i></i><i></i><i></i></span>
+        <span class="h3-mock-tab">{{ icon('grid') }} Dashboard</span>
+        <span class="h3-mock-pill">Live books</span>
+      </div>
+      <div class="h3-mock-body">
+        <div class="h3-mock-side">
+          <span class="is-on">{{ icon('grid') }} Dashboard</span>
+          <span>{{ icon('book') }} Vouchers</span>
+          <span>{{ icon('list') }} Ledger</span>
+          <span>{{ icon('scale') }} Trial Balance</span>
+          <span>{{ icon('file-text') }} Statements</span>
+          <span>{{ icon('box') }} Inventory</span>
+        </div>
+        <div class="h3-mock-main">
+          <div class="h3-mock-kpis">
+            <div class="h3-mk"><small>Modules</small><strong>17</strong><em>all working</em></div>
+            <div class="h3-mk"><small>Reports</small><strong>09</strong><em>+ 3 formats</em></div>
+            <div class="h3-mk"><small>Adjustments</small><strong>11</strong><em>period end</em></div>
+            <div class="h3-mk"><small>Integrity</small><strong>Dr = Cr</strong><em>never forced</em></div>
+          </div>
+          <div class="h3-mock-chart">
+            <div class="h3-mock-chart-head">
+              <span>Debit vs Credit</span><span class="h3-mock-legend"><i></i>Debit <i></i>Credit</span>
+            </div>
+            <div class="h3-bars">
+              {% for h in [42, 58, 36, 72, 52, 84, 46, 66, 38, 74, 55, 88] %}
+              <span style="--h:{{ h }}%"></span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="h3-mock-rows">
+            <span>Trial Balance <b class="ok">balanced</b></span>
+            <span>Profit &amp; Loss <b class="ok">ready</b></span>
+            <span>Balance Sheet <b class="ok">checked</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero background images">
-    <button type="button" class="is-active" role="tab" aria-selected="true" aria-label="Show image 1"></button>
-    <button type="button" role="tab" aria-selected="false" aria-label="Show image 2"></button>
-    <button type="button" role="tab" aria-selected="false" aria-label="Show image 3"></button>
-    <button type="button" role="tab" aria-selected="false" aria-label="Show image 4"></button>
-    <button type="button" role="tab" aria-selected="false" aria-label="Show image 5"></button>
-    <button type="button" role="tab" aria-selected="false" aria-label="Show image 6"></button>
+    {% for i in range(9) %}
+    <button type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
+            class="{{ 'is-active' if loop.first else '' }}"
+            aria-label="Background image {{ loop.index }}"></button>
+    {% endfor %}
   </div>
 </section>
 
-<!-- ============================ FEATURES ============================ -->
-<section class="hp-section" id="features">
+<!-- ============================== FEATURES ============================== -->
+<section class="h3-section" id="features">
   <div class="hp-container">
-    <div class="hp-head">
-      <span class="hp-eyebrow">Features</span>
-      <h2>Everything a small business needs to keep its books straight</h2>
-      <p>Every figure in ACCOUNTING PRO is calculated from the entries you post — there are no
+    <div class="h3-head">
+      <span class="h3-eyebrow">Powerful features for your business</span>
+      <h2>Everything your books need — <span class="h3-grad-text">in one platform</span></h2>
+      <p>Every figure in ACCOUNTING PRO is calculated from the entries you post. There are no
         sample numbers anywhere in the system.</p>
     </div>
 
-    <div class="hp-grid hp-grid-3">
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('eye') }}</span>
-        <h3>Easy to Use</h3>
-        <p>Clean, familiar screens with live debit and credit totals — no accounting software
-          training required to post a voucher.</p>
+    <div class="h3-grid h3-grid-features">
+      <article class="h3-card h3-feature">
+        <span class="h3-ico h3-ico-blue">{{ icon('scale') }}</span>
+        <h3>Advanced Accounting</h3>
+        <p>Compound vouchers with live debit and credit totals, immutable posted entries and a
+          complete double-entry ledger.</p>
       </article>
-
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('shield') }}</span>
-        <h3>Secure &amp; Reliable</h3>
-        <p>Hashed passwords (PBKDF2-SHA256), session security, CSRF protection on every form and
-          complete per-user data isolation.</p>
+      <article class="h3-card h3-feature">
+        <span class="h3-ico h3-ico-violet">{{ icon('file-text') }}</span>
+        <h3>Financial Statements</h3>
+        <p>Trial balance, adjusted TB, trading account, profit &amp; loss, balance sheet, cash flow
+          and post-closing TB — all from one ledger.</p>
       </article>
-
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('scale') }}</span>
-        <h3>Double Entry Accounting</h3>
-        <p>Compound vouchers, automatic balancing checks, immutable posted entries and
-          reversal-only corrections with a full audit trail.</p>
+      <article class="h3-card h3-feature">
+        <span class="h3-ico h3-ico-cyan">{{ icon('box') }}</span>
+        <h3>Inventory Management</h3>
+        <p>Products, opening stock, stock-in and stock-out movements, with product-wise
+          performance in the analysis screen.</p>
       </article>
-
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('file-text') }}</span>
-        <h3>Financial Reports</h3>
-        <p>Trial Balance, Adjusted Trial Balance, Trading Account, Profit &amp; Loss, Balance Sheet,
-          Cash Flow and Post-Closing Trial Balance.</p>
+      <article class="h3-card h3-feature">
+        <span class="h3-ico h3-ico-amber">{{ icon('sliders') }}</span>
+        <h3>Adjustments &amp; Closing</h3>
+        <p>Eleven adjustment types, then closing entries that move the period result into capital
+          and produce a clean post-closing trial balance.</p>
       </article>
-
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('chart') }}</span>
-        <h3>Business Analysis</h3>
-        <p>Daily to yearly periods, custom date ranges and comparisons, with charts for income,
-          expenses and profit.</p>
+      <article class="h3-card h3-feature">
+        <span class="h3-ico h3-ico-green">{{ icon('download') }}</span>
+        <h3>Professional Exports</h3>
+        <p>Letterhead PDFs, editable Word documents and a 17-sheet Excel workbook generated from
+          your live database.</p>
       </article>
-
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('upload') }}</span>
-        <h3>Import &amp; Export</h3>
-        <p>Validated Excel / CSV import with a preview step, and one-click PDF, Word and Excel
-          exports of every report.</p>
-      </article>
-
-      <article class="hp-card hp-feature">
-        <span class="hp-icon">{{ icon('database') }}</span>
-        <h3>Data Backup</h3>
-        <p>Timestamped database backups and a restore that validates the file and never replaces
-          your data without confirmation.</p>
-      </article>
-
-      <article class="hp-card hp-feature hp-feature-cta">
-        <h3>Ready to try it?</h3>
-        <p>Create a free account and set up your own business profile in under a minute.</p>
-        <a class="hp-btn hp-btn-primary" href="{{ url_for('register') }}">Get Started Free</a>
+      <article class="h3-card h3-feature">
+        <span class="h3-ico h3-ico-rose">{{ icon('shield') }}</span>
+        <h3>Banking &amp; Security</h3>
+        <p>Cash and bank accounts, hashed passwords, CSRF protection, per-business data
+          isolation and an audit log of every action.</p>
       </article>
     </div>
   </div>
 </section>
 
-<!-- ============================= MODULES ============================= -->
-<section class="hp-section hp-section-tint" id="modules">
+<!-- ============================== INSIGHTS ============================== -->
+<section class="h3-insights" id="about">
+  <div class="hp-container h3-insights-inner">
+    <div class="h3-insights-copy">
+      <span class="h3-eyebrow h3-eyebrow-light">{{ icon('trending') }} Real-time business insights</span>
+      <h2>Make better decisions with <span class="h3-grad">live</span> numbers</h2>
+      <p>Every report is built on the entries you have already posted, so the moment a voucher
+        lands the statements change with it.</p>
+      <ul class="h3-check-list">
+        <li>{{ icon('check') }} Interactive charts &amp; reports</li>
+        <li>{{ icon('check') }} Profit &amp; loss analysis</li>
+        <li>{{ icon('check') }} Cash flow monitoring</li>
+        <li>{{ icon('check') }} Period-to-period comparison</li>
+      </ul>
+      <a class="h3-btn h3-btn-violet" href="{{ url_for('login') }}">Explore reports {{ icon('arrow-right') }}</a>
+    </div>
+
+    <div class="h3-analytics" aria-hidden="true">
+      <div class="h3-an-head">
+        <span>{{ icon('chart') }} Business Analysis</span>
+        <span class="h3-an-pill">Current period</span>
+      </div>
+      <div class="h3-an-grid">
+        <div class="h3-an-card">
+          <small>Gross profit</small>
+          <div class="h3-spark h3-spark-blue"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,24 14,20 28,22 42,14 56,16 70,9 84,11 100,4"/></svg></div>
+        </div>
+        <div class="h3-an-card">
+          <small>Net profit</small>
+          <div class="h3-spark h3-spark-violet"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,26 14,22 28,24 42,18 56,20 70,13 84,15 100,8"/></svg></div>
+        </div>
+        <div class="h3-an-card">
+          <small>Cash flow</small>
+          <div class="h3-spark h3-spark-cyan"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,20 14,23 28,16 42,19 56,11 70,14 84,7 100,10"/></svg></div>
+        </div>
+        <div class="h3-an-card">
+          <small>Expense ratio</small>
+          <div class="h3-spark h3-spark-amber"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,10 14,13 28,11 42,16 56,14 70,19 84,17 100,22"/></svg></div>
+        </div>
+      </div>
+      <div class="h3-an-foot">
+        <span>Balance sheet check</span>
+        <b>Assets = Liabilities + Equity</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== MODULES ============================== -->
+<section class="h3-section h3-section-tint" id="modules">
   <div class="hp-container">
-    <div class="hp-head">
-      <span class="hp-eyebrow">Modules</span>
-      <h2>One system, every accounting module</h2>
+    <div class="h3-head">
+      <span class="h3-eyebrow">Modules</span>
+      <h2>One system, <span class="h3-grad-text">every accounting module</span></h2>
       <p>Each card opens the working module inside the application. Modules that hold business
         data ask you to sign in first.</p>
     </div>
 
-    <div class="hp-grid hp-grid-3">
-      <a class="hp-card hp-module" href="{{ url_for('dashboard') }}">
-        <span class="hp-icon">{{ icon('grid') }}</span>
-        <div class="hp-module-body">
-          <h3>Dashboard</h3>
-          <p>Summary cards, charts and the latest activity in one view.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
+    <div class="h3-grid h3-grid-modules">
+      {% set modules = [
+        ('Briefcase', 'Business Profile', 'Name, address, logo, currency, accounting method and accounting periods.', 'business_profile', 'building'),
+        ('Chart of Accounts', 'Accounts', 'Assets, liabilities, equity, revenue and expenses with opening balances.', 'accounts', 'layers'),
+        ('Vouchers', 'Transactions', 'Cash, bank, credit and journal vouchers with automatic balancing.', 'transactions', 'book'),
+        ('General Journal', 'Journal', 'Every posted line in date order, ready to audit.', 'journal', 'list'),
+        ('General Ledger', 'Ledger', 'Running balance per account, drill-down to the voucher.', 'ledger', 'file'),
+        ('Trial Balance', 'Trial Balance', 'Debit and credit columns built strictly from posted entries.', 'trial_balance_page', 'scale'),
+        ('Adjusting Entries', 'Adjustments', 'Eleven adjustment types posted with their own voucher number.', 'adjustments', 'sliders'),
+        ('Adjusted TB', 'Adjusted Trial Balance', 'Original, adjustment and adjusted columns side by side.', 'adjusted_trial_balance_page', 'grid'),
+        ('Trading Account', 'Trading', 'Opening stock, purchases, sales and closing stock result.', 'trading_account_page', 'trending'),
+        ('Profit &amp; Loss', 'Profit &amp; Loss', 'Gross profit to net profit with every expense line.', 'profit_loss_page', 'chart'),
+        ('Balance Sheet', 'Balance Sheet', 'Assets, liabilities and equity — forced to reconcile, never forced to balance.', 'balance_sheet_page', 'file-text'),
+        ('Closing Entries', 'Closing', 'Move the period result into capital, then review the post-closing TB.', 'closing_entries_page', 'reverse'),
+        ('Cash Flow', 'Cash Flow', 'Operating, investing and financing movements.', 'cash_flow_page', 'wallet'),
+        ('Analysis', 'Business Analysis', 'Charts for income, expenses, profit and product performance.', 'analysis_page', 'pie'),
+        ('Inventory', 'Products &amp; Inventory', 'Stock movements per product, with landed cost tracking.', 'inventory', 'box'),
+        ('Budgets', 'Budgets', 'Planned income and expenses compared with the actual result.', 'budgets', 'target'),
+        ('Reports &amp; Backup', 'Export Center', 'PDF, Word, Excel, full workbook, backup and restore.', 'export_center', 'download')
+      ] %}
+      {% for name, sub, desc, endpoint, ico in modules %}
+      <a class="h3-card h3-module" href="{{ url_for(endpoint) }}">
+        <span class="h3-ico h3-ico-soft">{{ icon(ico) }}</span>
+        <span class="h3-module-body">
+          <strong>{{ name|safe }}</strong>
+          <small>{{ sub|safe }}</small>
+          <em>{{ desc }}</em>
+        </span>
+        <span class="h3-module-go">{{ icon('arrow-right') }}</span>
       </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('business_profile') }}">
-        <span class="hp-icon">{{ icon('building') }}</span>
-        <div class="hp-module-body">
-          <h3>Business Profile</h3>
-          <p>Business details, logo, currency and financial periods.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('accounts') }}">
-        <span class="hp-icon">{{ icon('list') }}</span>
-        <div class="hp-module-body">
-          <h3>Chart of Accounts</h3>
-          <p>Five categories, account codes, opening balances and normal balance.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('transaction_new') }}">
-        <span class="hp-icon">{{ icon('plus') }}</span>
-        <div class="hp-module-body">
-          <h3>Transactions</h3>
-          <p>Compound vouchers with live debit, credit and difference totals.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('journal') }}">
-        <span class="hp-icon">{{ icon('book') }}</span>
-        <div class="hp-module-body">
-          <h3>General Journal</h3>
-          <p>Every posted line in date order, with reversals linked to the original.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('ledger') }}">
-        <span class="hp-icon">{{ icon('layers') }}</span>
-        <div class="hp-module-body">
-          <h3>Ledger Accounts</h3>
-          <p>Per-account ledger with opening balance and running balance.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('trial_balance_page') }}">
-        <span class="hp-icon">{{ icon('scale') }}</span>
-        <div class="hp-module-body">
-          <h3>Trial Balance</h3>
-          <p>Balanced / Not Balanced status with total debit, credit and difference.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('profit_loss_page') }}">
-        <span class="hp-icon">{{ icon('file-text') }}</span>
-        <div class="hp-module-body">
-          <h3>Financial Statements</h3>
-          <p>Trading, Profit &amp; Loss, Balance Sheet, Cash Flow and closing entries.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
-
-      <a class="hp-card hp-module" href="{{ url_for('import_center') }}">
-        <span class="hp-icon">{{ icon('upload') }}</span>
-        <div class="hp-module-body">
-          <h3>Import &amp; Export</h3>
-          <p>Upload Excel / CSV with validation, and export reports as PDF, Word or Excel.</p>
-        </div>
-        <span class="hp-module-go">{{ icon('arrow-right') }}</span>
-      </a>
+      {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- ============================== ABOUT ============================== -->
-<section class="hp-section" id="about">
-  <div class="hp-container hp-about">
-    <div class="hp-about-copy">
-      <span class="hp-eyebrow">About ACCOUNTING PRO</span>
-      <h2>A complete computerized accounting system, built the way accountants work</h2>
-      <p>
-        ACCOUNTING PRO is a full double-entry accounting and business management system for small
-        and medium businesses. It replaces manual cash books and spreadsheets with one controlled
-        set of records: you post vouchers, and every report — trial balance, trading account,
-        profit &amp; loss, balance sheet, cash flow — is produced from those same entries.
-      </p>
-      <p>
-        The system follows standard accounting practice. Opening balances are entered per account,
-        posted vouchers can never be edited or deleted (only reversed), adjusting entries are kept
-        separate from ordinary vouchers, and closing entries move the period result into capital.
-        Money is stored in exact decimal values, never floating point, so totals always reconcile.
-      </p>
-      <p>
-        Every business gets its own isolated data. Nothing is shared, nothing is simulated, and no
-        report ever forces a balancing figure — if your books do not balance, the report says so.
-      </p>
-      <div class="hp-about-actions">
-        <a class="hp-btn hp-btn-primary" href="{{ url_for('register') }}">Create your account</a>
-        <a class="hp-btn hp-btn-outline" href="{{ url_for('login') }}">Sign in</a>
-      </div>
-    </div>
-
-    <aside class="hp-about-panel" aria-label="Accounting rules used by the system">
-      <h3>Built-in accounting rules</h3>
-      <ul class="hp-check-list">
-        <li>{{ icon('check') }} Opening balances plus posted vouchers drive every report</li>
-        <li>{{ icon('check') }} Debit must equal credit before a voucher can be posted</li>
-        <li>{{ icon('check') }} Posted entries are immutable — corrections are reversals</li>
-        <li>{{ icon('check') }} Adjustments are tracked separately, then merged into the adjusted trial balance</li>
-        <li>{{ icon('check') }} Closing stock posted as Dr Closing Stock / Cr Trading A/c</li>
-        <li>{{ icon('check') }} Balance Sheet check: Assets = Liabilities + Equity, never forced</li>
-        <li>{{ icon('check') }} Templates and reports use your own data only — Rs. 0.00 when empty</li>
-      </ul>
-    </aside>
-  </div>
-</section>
-
-<!-- =========================== WHY CHOOSE US =========================== -->
-<section class="hp-section hp-section-navy" id="why">
+<!-- ============================== WHY ============================== -->
+<section class="h3-section" id="why">
   <div class="hp-container">
-    <div class="hp-head hp-head-light">
-      <span class="hp-eyebrow hp-eyebrow-light">Why Choose Us</span>
-      <h2>Features that are actually implemented — not promised</h2>
-      <p>Everything listed here is part of the working system you sign into today.</p>
+    <div class="h3-head">
+      <span class="h3-eyebrow">Why choose ACCOUNTING PRO</span>
+      <h2>Built like a real <span class="h3-grad-text">accounting department</span></h2>
+      <p>Not a demo with hard-coded figures — a working system where every number can be traced
+        back to a voucher.</p>
     </div>
 
-    <div class="hp-grid hp-grid-3 hp-why-grid">
-      <div class="hp-why">
-        <span class="hp-icon hp-icon-light">{{ icon('scale') }}</span>
-        <h3>Correct double entry</h3>
-        <p>Compound entries, automatic Dr/Cr totals, a difference indicator and posting blocked
-          until the voucher balances.</p>
-      </div>
-      <div class="hp-why">
-        <span class="hp-icon hp-icon-light">{{ icon('file-text') }}</span>
-        <h3>Statements in the right order</h3>
-        <p>Trial balance → adjustments → adjusted trial balance → trading → P&amp;L → balance sheet,
-          then closing entries and a post-closing trial balance.</p>
-      </div>
-      <div class="hp-why">
-        <span class="hp-icon hp-icon-light">{{ icon('sliders') }}</span>
-        <h3>Eleven adjustment types</h3>
-        <p>Accruals, prepayments, depreciation, closing stock, bad debts and more — each posted
-          with its own voucher number.</p>
-      </div>
-      <div class="hp-why">
-        <span class="hp-icon hp-icon-light">{{ icon('search') }}</span>
-        <h3>Traceable to the ledger</h3>
-        <p>Every amount can be followed back to the voucher, the account and the running balance
-          in the general ledger.</p>
-      </div>
-      <div class="hp-why">
-        <span class="hp-icon hp-icon-light">{{ icon('download') }}</span>
-        <h3>Professional exports</h3>
-        <p>Letterhead PDFs, editable Word documents and a 17-sheet Excel workbook generated from
-          your live database.</p>
-      </div>
-      <div class="hp-why">
-        <span class="hp-icon hp-icon-light">{{ icon('lock') }}</span>
-        <h3>Data you control</h3>
-        <p>Download a backup at any time, restore it with integrity validation, and review every
-          action in the audit log.</p>
-      </div>
-    </div>
-
-    <div class="hp-facts">
-      <div class="hp-fact"><strong>32</strong><span>accounts in the default chart</span></div>
-      <div class="hp-fact"><strong>17</strong><span>sheets in the full Excel export</span></div>
-      <div class="hp-fact"><strong>11</strong><span>adjustment types supported</span></div>
-      <div class="hp-fact"><strong>53</strong><span>automated tests passing</span></div>
+    <div class="h3-why">
+      {% set whys = [
+        ('shield', 'Correct double entry', 'Debits must equal credits before a voucher can be posted.'),
+        ('layers', 'Statements in order', 'TB → adjustments → adjusted TB → trading → P&L → balance sheet.'),
+        ('sliders', 'Eleven adjustments', 'Accruals, prepayments, depreciation, bad debts and more.'),
+        ('search', 'Traceable to the ledger', 'Every figure links back to its voucher and account.'),
+        ('lock', 'Your data only', 'Each business is isolated; nothing is shared or simulated.')
+      ] %}
+      {% for ico, title, text in whys %}
+      <article class="h3-why-item">
+        <span class="h3-why-ico">{{ icon(ico) }}</span>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+      </article>
+      {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- ============================= CONTACT ============================= -->
-<section class="hp-section hp-section-tint" id="contact">
-  <div class="hp-container hp-contact">
-    <div class="hp-contact-copy">
-      <span class="hp-eyebrow">Contact</span>
-      <h2>Questions about ACCOUNTING PRO?</h2>
-      <p>Send a message using the form and it is recorded in the application's contact log.
-        For account access, sign in or create a free account — no message needed.</p>
-
-      <ul class="hp-contact-points">
-        <li>
-          <span class="hp-icon">{{ icon('user') }}</span>
-          <div><strong>Already have an account?</strong><span>Sign in to reach your dashboard.</span></div>
-        </li>
-        <li>
-          <span class="hp-icon">{{ icon('users') }}</span>
-          <div><strong>New here?</strong><span>Registration is free and takes under a minute.</span></div>
-        </li>
-        <li>
-          <span class="hp-icon">{{ icon('clock') }}</span>
-          <div><strong>Support hours</strong><span>Monday to Saturday, 9:00 – 18:00 (PKT).</span></div>
-        </li>
-      </ul>
+<!-- ============================== PRICING ============================== -->
+<section class="h3-section h3-section-tint" id="pricing">
+  <div class="hp-container">
+    <div class="h3-head">
+      <span class="h3-eyebrow">Pricing</span>
+      <h2>Simple &amp; honest <span class="h3-grad-text">plans</span></h2>
+      <p>ACCOUNTING PRO is final-year project software: the full system is free to use. Paid
+        options only cover deployment and support — exact figures come from the developer, never
+        from a marketing page.</p>
     </div>
 
-    <div class="hp-card hp-contact-card">
-      {% if contact_sent %}
-        <div class="alert alert-success" role="status">
-          Thank you — your message has been recorded. We will get back to you.
+    <div class="h3-pricing">
+      <article class="h3-plan">
+        <h3>Starter</h3>
+        <p class="h3-plan-note">For students &amp; single businesses</p>
+        <div class="h3-plan-price"><strong>Free</strong><span>no card, no limit</span></div>
+        <ul>
+          <li>{{ icon('check') }} All 17 modules</li>
+          <li>{{ icon('check') }} Unlimited vouchers</li>
+          <li>{{ icon('check') }} PDF · Word · Excel exports</li>
+          <li>{{ icon('check') }} Backup &amp; audit log</li>
+        </ul>
+        <a class="h3-btn h3-btn-outline" href="{{ url_for('register') }}">Create free account</a>
+      </article>
+
+      <article class="h3-plan is-popular">
+        <span class="h3-popular-tag">{{ icon('target') }} Most popular</span>
+        <h3>Business</h3>
+        <p class="h3-plan-note">For shops and trading businesses</p>
+        <div class="h3-plan-price"><strong>Contact</strong><span>price on request from the developer</span></div>
+        <ul>
+          <li>{{ icon('check') }} Everything in Starter</li>
+          <li>{{ icon('check') }} Multiple accounting periods</li>
+          <li>{{ icon('check') }} Multi-year reporting</li>
+          <li>{{ icon('check') }} Priority support</li>
+        </ul>
+        <a class="h3-btn h3-btn-primary" href="#contact">Contact for pricing</a>
+      </article>
+
+      <article class="h3-plan">
+        <h3>Institution</h3>
+        <p class="h3-plan-note">For colleges &amp; training centres</p>
+        <div class="h3-plan-price"><strong>Custom</strong><span>quoted per deployment</span></div>
+        <ul>
+          <li>{{ icon('check') }} Everything in Business</li>
+          <li>{{ icon('check') }} Separate admin panel</li>
+          <li>{{ icon('check') }} Deployment assistance</li>
+          <li>{{ icon('check') }} Documentation &amp; handover</li>
+        </ul>
+        <a class="h3-btn h3-btn-outline" href="#contact">Request a quote</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PROOF ============================== -->
+<section class="h3-section" id="proof">
+  <div class="hp-container">
+    <div class="h3-head">
+      <span class="h3-eyebrow">Verified, not promised</span>
+      <h2>What is actually <span class="h3-grad-text">working today</span></h2>
+    </div>
+
+    <div class="h3-proof">
+      <div class="h3-proof-stats">
+        <div class="h3-stat"><strong>17</strong><span>modules implemented</span></div>
+        <div class="h3-stat"><strong>09</strong><span>financial reports</span></div>
+        <div class="h3-stat"><strong>53</strong><span>automated tests passing</span></div>
+        <div class="h3-stat"><strong>0</strong><span>figures ever forced</span></div>
+      </div>
+      <div class="h3-quote">
+        <p>“Debit equals credit, opening balances carry forward, adjustments stay separate and
+          closing entries move the result into capital. If the books do not balance, the report
+          says so — the system never hides it.”</p>
+        <div class="h3-quote-by">
+          <span class="h3-quote-avatar">MI</span>
+          <span><strong>Muzamil Iqbal</strong><small>Developer · Final year project</small></span>
         </div>
-      {% endif %}
-      {% if contact_errors %}
-        <div class="alert alert-danger" role="alert">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CTA ============================== -->
+<section class="h3-cta-wrap">
+  <div class="hp-container">
+    <div class="h3-cta">
+      <div class="h3-cta-copy">
+        <h2>Ready to organise your books?</h2>
+        <p>Join thousands of calculations, not guesses — create your account and post your first
+          balanced voucher in under a minute.</p>
+        <div class="h3-hero-actions">
+          <a class="h3-btn h3-btn-white" href="{{ url_for('register') }}">Get Started Free {{ icon('arrow-right') }}</a>
+          <a class="h3-btn h3-btn-ghost-2" href="{{ url_for('login') }}">Login</a>
+        </div>
+      </div>
+      <div class="h3-cta-art" aria-hidden="true">
+        <svg viewBox="0 0 220 160" role="img">
+          <defs>
+            <linearGradient id="ctaG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#2457d6"/>
+            </linearGradient>
+          </defs>
+          <circle cx="150" cy="60" r="52" fill="url(#ctaG)" opacity=".35"/>
+          <path d="M96 108c8-30 31-54 62-62-4 30-18 56-44 70Z" fill="url(#ctaG)"/>
+          <circle cx="158" cy="46" r="8" fill="#fff" opacity=".85"/>
+          <path d="M84 118c14 2 24 10 28 24" stroke="#a855f7" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONTACT ============================== -->
+<section class="h3-section h3-section-tint" id="contact">
+  <div class="hp-container">
+    <div class="h3-contact">
+      <div class="h3-contact-copy">
+        <span class="h3-eyebrow">Contact</span>
+        <h2>Talk to the developer</h2>
+        <p>Questions about deployment, pricing or the accounting logic? Send a message — it lands
+          straight in the admin panel.</p>
+        <ul class="h3-contact-points">
+          <li><span class="h3-ico h3-ico-soft">{{ icon('building') }}</span>
+            <span><strong>Project</strong><small>Final year project · ACCOUNTING PRO</small></span></li>
+          <li><span class="h3-ico h3-ico-soft">{{ icon('user') }}</span>
+            <span><strong>Developer</strong><small>Muzamil Iqbal</small></span></li>
+          <li><span class="h3-ico h3-ico-soft">{{ icon('lock') }}</span>
+            <span><strong>Privacy</strong><small>Your details are used only to reply</small></span></li>
+        </ul>
+        <div class="h3-contact-bot">
+          <span class="h3-ico h3-ico-violet">{{ icon('activity') }}</span>
+          <div>
+            <strong>Need an answer right now?</strong>
+            <p>Ask <b>Pro Bot</b> — the assistant on this page answers questions about vouchers,
+              reports, inventory and your account instantly.</p>
+            <button class="h3-btn h3-btn-violet h3-btn-sm" type="button"
+                    onclick="window.ProBot ? window.ProBot.open() : null">Open assistant</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="h3-card h3-contact-card">
+        {% if contact_sent %}
+        <div class="h3-alert ok">{{ icon('check') }} Thank you — your message has been received. The developer will reply by email.</div>
+        {% endif %}
+        {% if contact_errors %}
+        <div class="h3-alert bad">
           <strong>Please fix the following:</strong>
-          <ul class="mb-0 mt-1">
-            {% for error in contact_errors %}<li>{{ error }}</li>{% endfor %}
-          </ul>
+          <ul>{% for error in contact_errors %}<li>{{ error }}</li>{% endfor %}</ul>
         </div>
-      {% endif %}
+        {% endif %}
 
-      <form method="post" action="{{ url_for('contact') }}" id="contactForm" novalidate>
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-        {# honeypot: hidden from people, tempting for bots #}
-        <div class="hp-hp-field" aria-hidden="true">
-          <label for="website">Website</label>
-          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
-        </div>
-
-        <div class="hp-form-row">
-          <div class="hp-field">
-            <label for="cname">Full name <span class="req">*</span></label>
-            <input type="text" id="cname" name="name" required minlength="2" maxlength="80"
-                   placeholder="e.g. Ali Raza" value="{{ (form or {}).get('name','') }}">
+        <form method="post" action="{{ url_for('contact') }}" id="contactForm" novalidate>
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <div class="hp-hp-field" aria-hidden="true">
+            <label for="website">Website</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
           </div>
-          <div class="hp-field">
-            <label for="cemail">Email address <span class="req">*</span></label>
-            <input type="email" id="cemail" name="email" required maxlength="120"
-                   placeholder="you@business.com" value="{{ (form or {}).get('email','') }}">
+
+          <div class="h3-form-row">
+            <div class="h3-field">
+              <label for="cname">Full name <span class="req">*</span></label>
+              <input type="text" id="cname" name="name" required minlength="2" maxlength="80"
+                     placeholder="e.g. Ali Raza" value="{{ (form or {}).get('name','') }}">
+            </div>
+            <div class="h3-field">
+              <label for="cemail">Email address <span class="req">*</span></label>
+              <input type="email" id="cemail" name="email" required maxlength="120"
+                     placeholder="you@business.com" value="{{ (form or {}).get('email','') }}">
+            </div>
           </div>
-        </div>
 
-        <div class="hp-field">
-          <label for="csubject">Subject</label>
-          <input type="text" id="csubject" name="subject" maxlength="120"
-                 placeholder="What is this about?" value="{{ (form or {}).get('subject','') }}">
-        </div>
+          <div class="h3-field">
+            <label for="csubject">Subject</label>
+            <input type="text" id="csubject" name="subject" maxlength="120"
+                   placeholder="What is this about?" value="{{ (form or {}).get('subject','') }}">
+          </div>
 
-        <div class="hp-field">
-          <label for="cmessage">Message <span class="req">*</span></label>
-          <textarea id="cmessage" name="message" rows="5" required minlength="10" maxlength="2000"
-                    placeholder="Write your message (at least 10 characters)">{{ (form or {}).get('message','') }}</textarea>
-        </div>
+          <div class="h3-field">
+            <label for="cmessage">Message <span class="req">*</span></label>
+            <textarea id="cmessage" name="message" rows="5" required minlength="10" maxlength="2000"
+                      placeholder="Write your message (at least 10 characters)">{{ (form or {}).get('message','') }}</textarea>
+          </div>
 
-        <button class="hp-btn hp-btn-primary hp-btn-block" type="submit">Send message</button>
-        <p class="hp-form-note">Your details are used only to reply to this message.</p>
-      </form>
+          <button class="h3-btn h3-btn-primary h3-btn-block" type="submit">Send message {{ icon('arrow-right') }}</button>
+          <p class="h3-form-note">Protected by CSRF and stored in the admin panel · no third-party service.</p>
+        </form>
+      </div>
     </div>
   </div>
 </section>

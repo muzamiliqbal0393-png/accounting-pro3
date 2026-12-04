@@ -589,3 +589,27 @@ class AuditLog(db.Model):
     new_values = db.Column(Text)
     ip_address = db.Column(String(60))
     created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+
+# ---------------------------------------------------------------------------
+# Chatbot transcript (new, additive - no existing table is touched)
+# ---------------------------------------------------------------------------
+class ChatMessage(db.Model):
+    """Every question asked in the site chat widget and the answer given.
+
+    Stored so the assistant's history is auditable: admin panel -> Chats.
+    """
+    __tablename__ = "chat_messages"
+    __table_args__ = (Index("ix_chat_session_time", "session_id", "created_at"),)
+
+    id = db.Column(Integer, primary_key=True)
+    session_id = db.Column(String(64), nullable=False, index=True)
+    role = db.Column(String(12), nullable=False)          # user | bot
+    content = db.Column(Text, nullable=False)
+    intent = db.Column(String(40))
+    page = db.Column(String(120))
+    user_id = db.Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    business_id = db.Column(Integer, ForeignKey("businesses.id", ondelete="SET NULL"))
+    ip_address = db.Column(String(60))
+    created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False,
+                           index=True)

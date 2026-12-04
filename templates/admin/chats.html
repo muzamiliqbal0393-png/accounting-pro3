@@ -1,0 +1,53 @@
+{% extends 'admin/base.html' %}
+{% block title %}Chats{% endblock %}
+{% block content %}
+
+<div class="adm-hero">
+  <div><h1>Pro Bot chats</h1>
+    <p>Every question asked in the site assistant, with the answer that was given.
+       Transcripts are stored in the <code>chat_messages</code> table — nothing leaves the
+       application, and no external AI service is involved.</p></div>
+  <div class="ms-auto">
+    <span class="adm-tag">{{ total }} message{{ '' if total == 1 else 's' }}</span>
+  </div>
+</div>
+
+{% if not sessions %}
+<section class="adm-card">
+  <div class="body">
+    <p class="hint" style="margin:0">No conversations yet. Open the public home page and press
+      <strong>Ask Pro Bot</strong> — the conversation appears here immediately.</p>
+  </div>
+</section>
+{% endif %}
+
+{% for s in sessions %}
+<section class="adm-card" style="margin-bottom:14px">
+  <header>
+    <h3>
+      {% if s.user_id and users.get(s.user_id) %}{{ users[s.user_id].email }}
+      {% else %}Visitor{% endif %}
+    </h3>
+    <span class="adm-tag muted">{{ s.messages|length // 2 if s.messages|length % 2 == 0 else (s.messages|length // 2) + 1 }} question(s)</span>
+    <span class="adm-tag ok">{{ s.intent }}</span>
+    <span class="spacer"></span>
+    <span class="adm-tag muted">{{ s.updated.strftime('%d %b %Y · %H:%M') }}</span>
+  </header>
+  <div class="body">
+    <div class="adm-list">
+      {% for m in s.messages %}
+      <li>
+        <span class="adm-tag {{ 'ok' if m.role == 'bot' else 'muted' }}">{{ 'bot' if m.role == 'bot' else 'user' }}</span>
+        <span>{{ m.content|mdfmt }}</span>
+        <span class="when">{{ m.created_at.strftime('%H:%M') }}</span>
+      </li>
+      {% endfor %}
+    </div>
+    <p class="hint" style="margin:10px 0 0">
+      Page: {{ s.page or '—' }} · IP: {{ s.ip or '—' }} · session {{ s.session_id[:10] }}…
+    </p>
+  </div>
+</section>
+{% endfor %}
+
+{% endblock %}

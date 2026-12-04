@@ -5,6 +5,7 @@ Run:  python app.py      ->  http://127.0.0.1:5000
 """
 import json
 import os
+import re
 import secrets
 import shutil
 import sqlite3
@@ -21,7 +22,7 @@ from config import Config, ensure_dirs, prepare_data_dir, IS_SERVERLESS
 from extensions import db
 
 import models
-from models import (Account, AccountingPeriod, Adjustment, AuditLog, Budget,
+from models import (Account, AccountingPeriod, Adjustment, AuditLog, Budget, ChatMessage,
                     Business, ClosingEntry, JournalEntry, JournalLine, Product,
                     Sale, Purchase, InventoryTransaction, User, UserSettings,
                     ACTIVE_ENTRY_STATUS, ADJUSTMENT_KINDS, ACCOUNTING_METHODS,
@@ -325,6 +326,20 @@ def register_jinja(app):
             return f"{Decimal(str(value)):,.2f}"
         except (InvalidOperation, ValueError):
             return "0.00"
+
+    @app.template_filter("mdfmt")
+    def mdfmt_filter(value):
+        """Tiny, safe markdown for chat transcripts (**bold**, *italic*, `code`).
+
+        The text is escaped first, then the markers are turned into tags, so no
+        user input can ever inject HTML.
+        """
+        from markupsafe import Markup, escape
+        text = str(escape(str(value or "")))
+        text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+        text = re.sub(r"(?<![*])\*([^*\n]+)\*(?![*])", r"<em>\1</em>", text)
+        text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+        return Markup(text)
 
     @app.template_filter("dt")
     def dt_filter(value, fmt="%d %b %Y"):
@@ -1610,6 +1625,90 @@ def register_routes(app):
         return jsonify({"series": series,
                         "current": {k: str(v) for k, v in comparison["current"].items()
                                     if isinstance(v, Decimal)}})
+
+    # -- assistant (local rules engine, transcripts stored in chat_messages) --
+    def _chat_context():
+        """Live figures for the assistant — only ever the caller's own business."""
+        ctx = {"business": None, "vouchers": None, "tb": None,
+               "net_profit": None, "cash": None}
+        business = get_business()
+        if not business:
+            return ctx
+        start, end = period_range()
+        active = business.active_period()
+        ctx["business"] = {
+            "name": business.name,
+            "period": (f"{start.strftime('%d %b %Y')} – {end.strftime('%d %b %Y')}"
+                       if start and end else None),
+            "currency": business.currency,
+        }
+        ctx["business_id"] = business.id
+        ctx["vouchers"] = (JournalEntry.query
+                           .filter_by(business_id=business.id, status="posted").count())
+        tb = trial_balance(business.id, start, end)
+        ctx["tb"] = {"debit": tb["total_debit"], "credit": tb["total_credit"],
+                     "balanced": tb["is_balanced"]}
+        try:
+            pl = profit_and_loss(business.id, start, end)
+            ctx["net_profit"] = pl.get("net_profit", pl.get("net_loss"))
+        except Exception:
+            pass
+        try:
+            ctx["cash"] = cash_balance(business.id, start, end)
+        except Exception:
+            pass
+        return ctx
+
+    @app.route("/api/chat", methods=["POST"])
+    def api_chat():
+        """Local assistant endpoint. No external AI service, no API key.
+
+        POST {"message": "...", "session": "..."} -> JSON reply.
+        Both the question and the answer are written to chat_messages so the
+        conversation is auditable from the admin panel.
+        """
+        import chatbot as assistant
+
+        payload = request.get_json(silent=True) or {}
+        text = (payload.get("message") or "").strip()
+        session_id = (payload.get("session") or "").strip()[:64]
+        page = (payload.get("page") or "")[:120]
+        if not text:
+            return jsonify({"error": "empty message"}), 400
+        if len(text) > 800:
+            text = text[:800]
+        if not session_id or not re.match(r"^[A-Za-z0-9_-]{8,64}$", session_id):
+            session_id = secrets.token_urlsafe(16)
+
+        ctx = _chat_context()
+        user = current_user()
+        result = assistant.answer(text, ctx)
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr or "")[:60]
+
+        def _store(role, content, intent=None):
+            db.session.add(ChatMessage(
+                session_id=session_id, role=role, content=content[:4000],
+                intent=intent, page=page,
+                user_id=user.id if user else None,
+                business_id=ctx.get("business_id"),
+                ip_address=ip.split(",")[0].strip()))
+        _store("user", text)
+        _store("bot", result["reply"], result["intent"])
+        db.session.commit()
+
+        return jsonify({"reply": result["reply"], "intent": result["intent"],
+                        "quick": result.get("quick", []), "session": session_id})
+
+    @app.route("/api/chat/history")
+    def api_chat_history():
+        session_id = (request.args.get("session") or "")[:64]
+        if not session_id:
+            return jsonify({"messages": []})
+        rows = (ChatMessage.query.filter_by(session_id=session_id)
+                .order_by(ChatMessage.id.asc()).limit(200).all())
+        return jsonify({"messages": [
+            {"role": r.role, "content": r.content,
+             "at": r.created_at.strftime("%d %b %Y %H:%M")} for r in rows]})
 
     # -- products / inventory / budgets ------------------------------------
     @app.route("/products", methods=["GET", "POST"])
