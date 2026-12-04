@@ -108,9 +108,11 @@ def _bootstrap_demo_accounts(app):
         if len(present) == len(demo_emails):
             return
         # each dataset is optional: a deployment may ship only some of them
-        for module_name, runner in (("seed_mayo", "seed"),
+        # order matters: the smallest, most-used set first, so a slow hosted
+        # database still ends up with a usable demo login after one cold start
+        for module_name, runner in (("seed_showcase", "build"),
                                     ("seed_demo", "build"),
-                                    ("seed_showcase", "build")):
+                                    ("seed_mayo", "seed")):
             try:
                 module = __import__(module_name)
                 getattr(module, runner)(app=app)
