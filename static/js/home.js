@@ -1,50 +1,165 @@
 /* ==========================================================================
    ACCOUNTING PRO — public home page behaviour
-   New file. Small, dependency-free: hero background slider, mobile menu,
-   contact-form validation check and a light scroll reveal.
+   --------------------------------------------------------------------------
+   hero slider v2  · one shared slide state drives the background photograph
+                     AND the text (badge, headline line, description, chips)
+                     so the two can never drift apart
+   mobile menu     · unchanged behaviour
+   contact form    · unchanged behaviour
+   The old duplicate scroll-reveal that lived here is gone: the page has one
+   reveal system (.rv in anim.css + home-anim.js) so nothing is animated twice.
    ========================================================================== */
 (function () {
   "use strict";
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root = document.documentElement;
+
+  /* run once the curtain is up (or immediately when there is no curtain) */
+  function afterIntro(fn) {
+    if (!root.classList.contains("pl-js") || root.classList.contains("pl-done")) {
+      fn();
+      return;
+    }
+    document.addEventListener("pl:done", fn, { once: true });
+    /* if the preloader script dies, never leave the hero frozen */
+    window.setTimeout(function () {
+      if (!root.classList.contains("pl-done")) return;
+      fn();
+    }, 7000);
+  }
 
   /* ------------------------------ hero slider ---------------------------- */
   function initHero() {
     var hero = document.querySelector(".hero");
     var slides = Array.prototype.slice.call(document.querySelectorAll(".hero-slide"));
     var dots = Array.prototype.slice.call(document.querySelectorAll("#heroDots button"));
+    var dataEl = document.getElementById("heroSlideData");
     if (!hero || slides.length < 2) return;
+
+    var data = [];
+    try { data = JSON.parse(dataEl.textContent); } catch (e) { data = []; }
+    if (!data.length) return;
+
+    /* interval: default 2 s, clamped to the allowed 1.5 – 2 s range */
+    var DWELL = parseInt(hero.getAttribute("data-interval") || "2000", 10) || 2000;
+    DWELL = Math.min(2000, Math.max(1500, DWELL));
+
+    var badgeText = document.getElementById("heroBadgeText");
+    var sub = document.getElementById("heroSub");
+    var desc = document.getElementById("heroDesc");
+    var chips = Array.prototype.slice.call(document.querySelectorAll("#heroChips li"));
+    var textEls = Array.prototype.slice.call(document.querySelectorAll(".h3-hero [data-hs]"));
 
     var index = 0;
     var timer = null;
-    var DWELL = 2500; // each background stays ~2.5 seconds (slower, easier to read)
+    var swapTimer = null;
+    var visible = true;
+    var busy = false;
 
-    function show(next, restart) {
-      index = (next + slides.length) % slides.length;
-      slides.forEach(function (slide, i) {
-        slide.classList.toggle("is-active", i === index);
+    /* stagger: 0.1 s between the text elements, from index1 to 6 */
+    textEls.forEach(function (el, i) {
+      el.style.setProperty("--hs-delay", (i * 100) + "ms");
+    });
+
+    /* ---------- keep the CTA row perfectly still ----------
+       the longest description reserves the height, so the buttons under it
+       never move when the words change */
+    function reserveHeight() {
+      if (!desc) return;
+      desc.style.minHeight = "";
+      var max = 0;
+      data.forEach(function (slide) {
+        desc.textContent = slide.desc || "";
+        max = Math.max(max, desc.offsetHeight);
       });
-      dots.forEach(function (dot, i) {
-        dot.classList.toggle("is-active", i === index);
-        dot.setAttribute("aria-selected", i === index ? "true" : "false");
+      desc.style.minHeight = max + "px";
+      writeText(index);
+    }
+
+    function writeText(i) {
+      var slide = data[i];
+      if (!slide) return;
+      if (badgeText) badgeText.textContent = slide.badge || "";
+      if (sub) sub.textContent = slide.sub || "";
+      if (desc) desc.textContent = slide.desc || "";
+      chips.forEach(function (li, k) {
+        var span = li.querySelector(".hs-chip");
+        if (span && slide.chips && slide.chips[k] != null) span.textContent = slide.chips[k];
       });
-      if (restart) start();
+    }
+
+    function paintBackground(i) {
+      slides.forEach(function (slide, k) {
+        slide.classList.toggle("is-active", k === i);
+      });
+      dots.forEach(function (dot, k) {
+        dot.classList.toggle("is-active", k === i);
+        dot.setAttribute("aria-selected", k === i ? "true" : "false");
+      });
+    }
+
+    /* text: out 0.3 s (staggered) → swap → in 0.6 s (staggered) */
+    function swapText(i) {
+      if (reduceMotion || !textEls.length) { writeText(i); return; }
+      busy = true;
+      textEls.forEach(function (el) { el.classList.add("hs-out"); });
+
+      window.clearTimeout(swapTimer);
+      swapTimer = window.setTimeout(function () {
+        writeText(i);
+        textEls.forEach(function (el) {
+          el.classList.remove("hs-out");
+          el.classList.add("hs-pre");
+        });
+        /* force the parked state to be painted before the fade-in runs */
+        void (desc ? desc.offsetHeight : 0);
+        window.requestAnimationFrame(function () {
+          textEls.forEach(function (el) { el.classList.remove("hs-pre"); });
+          window.setTimeout(function () { busy = false; }, 700);
+        });
+      }, 270);
+    }
+
+    function goTo(next, animate) {
+      var target = ((next % slides.length) + slides.length) % slides.length;
+      if (target === index && animate !== "force") return;
+      index = target;
+      paintBackground(index);
+      if (animate === false) { writeText(index); return; }
+      swapText(index);
+      warmUp(index + 1);
+    }
+
+    /* the next photograph is already decoded before it is needed */
+    function warmUp(next) {
+      var slide = slides[((next % slides.length) + slides.length) % slides.length];
+      if (!slide) return;
+      var img = slide.querySelector("img");
+      if (img && !img.complete) {
+        img.loading = "eager";
+      }
+      var source = slide.querySelector('source');
+      var url = (source && source.getAttribute("srcset")) || (img && img.getAttribute("src"));
+      if (url) { var pre = new Image(); pre.decoding = "async"; pre.src = url; }
     }
 
     function start() {
       stop();
-      if (reduceMotion) return;              // no autoplay for reduced motion
-      timer = window.setInterval(function () { show(index + 1, false); }, DWELL);
+      if (reduceMotion) return;          /* no autoplay for reduced motion */
+      if (!visible || document.hidden) return;
+      timer = window.setInterval(function () { goTo(index + 1, true); }, DWELL);
     }
     function stop() {
       if (timer) { window.clearInterval(timer); timer = null; }
     }
+    function restart() { stop(); start(); }
 
     dots.forEach(function (dot, i) {
-      dot.addEventListener("click", function () { show(i, true); });
+      dot.addEventListener("click", function () { goTo(i, "force"); restart(); });
     });
 
-    // pause while the visitor is reading, resume afterwards
+    /* pause while the visitor is reading, resume afterwards */
     hero.addEventListener("mouseenter", stop);
     hero.addEventListener("mouseleave", start);
     hero.addEventListener("focusin", stop);
@@ -53,13 +168,35 @@
       if (document.hidden) { stop(); } else { start(); }
     });
 
-    // keyboard: left / right arrows move between backgrounds
+    /* no work while the hero is off screen */
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) { start(); } else { stop(); }
+      }, { threshold: 0.12 }).observe(hero);
+    }
+
     hero.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowRight") { show(index + 1, true); }
-      if (event.key === "ArrowLeft") { show(index - 1, true); }
+      if (event.key === "ArrowRight") { goTo(index + 1, "force"); restart(); }
+      if (event.key === "ArrowLeft") { goTo(index - 1, "force"); restart(); }
     });
 
-    start();
+    /* first paint: background 0 + text 0 are already in the markup, and the
+       height of the longest description is reserved before anything moves */
+    paintBackground(0);
+    reserveHeight();
+    writeText(0);
+    warmUp(1);
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(function () {
+        if (!busy) reserveHeight();
+      }, 220);
+    }, { passive: true });
+
+    afterIntro(function () { start(); });
   }
 
   /* --------------------------- mobile navigation ------------------------- */
@@ -113,7 +250,6 @@
       }
     });
 
-    // keep the "valid" styling honest while typing
     form.querySelectorAll("input, textarea").forEach(function (field) {
       field.addEventListener("input", function () {
         if (field.validity.quitevalid !== undefined) return;
@@ -122,35 +258,10 @@
     });
   }
 
-  /* ---------------------------- scroll reveal ---------------------------- */
-  function initReveal() {
-    if (reduceMotion || !("IntersectionObserver" in window)) return;
-    var targets = document.querySelectorAll(".hp-card, .hp-about-panel, .hp-why, .hp-fact");
-    if (!targets.length) return;
-
-    targets.forEach(function (el) {
-      el.style.opacity = "0";
-      el.style.transform = "translateY(14px)";
-      el.style.transition = "opacity .5s ease, transform .5s ease";
-    });
-
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.style.opacity = "1";
-        entry.target.style.transform = "none";
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-
-    targets.forEach(function (el) { observer.observe(el); });
-  }
-
   function boot() {
     initHero();
     initNav();
     initContactForm();
-    initReveal();
   }
 
   if (document.readyState === "loading") {

@@ -23,8 +23,43 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home3.css') }}?v=20261204a">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/anim.css') }}?v=20261122">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261122" >
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/intro.css') }}?v=20261122">
 </head>
+<script>
+  /* preloader bootstrap — runs before first paint so the page never flashes */
+  (function () {
+    var d = document.documentElement;
+    d.className += " pl-js";
+    /* if intro.js is blocked, lift the curtain anyway */
+    window.setTimeout(function () {
+      if (!d.classList.contains("pl-done")) {
+        d.classList.add("pl-done");
+        window.setTimeout(function () { d.classList.add("pl-off"); }, 800);
+        try { document.dispatchEvent(new CustomEvent("pl:done")); } catch (e) {}
+      }
+    }, 5000);
+  })();
+</script>
 <body class="hp-body">
+
+<!-- ===================== PRELOADER ===================== -->
+<div class="pl" id="plRoot" role="status" aria-live="polite" aria-label="Loading ACCOUNTING PRO">
+  <div class="pl-box">
+    <img class="pl-logo" src="{{ url_for('static', filename='images/brand/logo-mark.png') }}"
+         alt="ACCOUNTING PRO" width="76" height="76">
+    <p class="pl-word">
+      <strong>ACCOUNTING PRO</strong>
+      <span>Business Management</span>
+    </p>
+    <div class="pl-bar" id="plBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="pl-fill" id="plFill"></span>
+    </div>
+    <div class="pl-meta">
+      <span><i class="pl-dot"></i><span id="plState">Preparing workspace</span></span>
+      <b id="plPct">0%</b>
+    </div>
+  </div>
+</div>
 
 <!-- ===================== HEADER / NAVIGATION ===================== -->
 <header class="hp-nav" id="hpNav">
@@ -153,8 +188,9 @@
 </footer>
 
 <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/home.js') }}?v=20261124b" defer></script>
-<script src="{{ url_for('static', filename='js/home-anim.js') }}?v=20261204b" defer></script>
+<script src="{{ url_for('static', filename='js/intro.js') }}?v=20261122" defer></script>
+<script src="{{ url_for('static', filename='js/home.js') }}?v=20261122" defer></script>
+<script src="{{ url_for('static', filename='js/home-anim.js') }}?v=20261122" defer></script>
 <script>
 (function () {
   var KEY = "hp_theme";

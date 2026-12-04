@@ -59,9 +59,7 @@
   var RULES = [
     /* ---------- public home page: header (hero children are choreographed
        separately in HERO, everything below the fold uses the .rv system) --- */
-    [".hp-nav-inner > .hp-brand", "mo mo-down"],
-    [".hp-nav-inner > .hp-links", "mo mo-fade"],
-    [".hp-nav-inner > .hp-nav-cta", "mo mo-down"],
+    [".hp-nav-inner", "mo mo-down"],
 
     /* ---------- page headings ------------------------------------------- */
     [".content-inner > .page-head, .page-header, .page-head", "mo mo-down"],
@@ -113,14 +111,14 @@
      supporting chips fade-in. The hero is above the fold, so this plays as a
      short entrance on load — measured from the first paint, not from a scroll. */
   var HERO = [
-    [".h3-hero-title", "mo mo-up", 0],
-    [".h3-hero-sub", null, 0],                 /* inline span — rides with h1 */
-    [".h3-hero-desc", "mo mo-up", 150],
-    [".h3-hero-points", "mo mo-fade", 300],
-    [".h3-hero .h3-hero-actions > :first-child", "mo mo-scale", 430],
-    [".h3-hero .h3-hero-actions > :nth-child(2)", "mo mo-fade", 530],
-    [".h3-hero-chips", "mo mo-fade", 630],
-    [".h3-badge", "mo mo-fade", 0]
+    [".h3-badge", "mo mo-fade", 0],
+    [".h3-hero-title", "mo mo-up", 150],
+    [".h3-hero-sub", null, 0],                 /* inline span — rides with the h1 */
+    [".h3-hero-desc", "mo mo-up", 300],
+    [".h3-hero-points", "mo mo-fade", 450],
+    [".h3-hero .h3-hero-actions > :first-child", "mo mo-scale", 600],
+    [".h3-hero .h3-hero-actions > :nth-child(2)", "mo mo-fade", 750],
+    [".h3-hero-chips", "mo mo-fade", 900]
   ];
 
   /* ----------------------------- tagging --------------------------------- */
@@ -271,8 +269,21 @@
     settled.delete(el);
   }
 
+  /* while the preloader curtain is up, the entrance is parked: the hero and
+     the navigation wait for the `pl:done` event instead of animating unseen */
+  function heldItems() {
+    return Array.prototype.slice.call(all(".h3-hero .mo, .hp-nav-inner.mo"));
+  }
+
+  function releaseEntrance() {
+    heldItems().forEach(function (el) {
+      el.classList.remove("mo-wait");
+      reveal(el);
+    });
+  }
+
   function startReveal() {
-    var items = Array.prototype.slice.call(all(".mo:not(.is-in)"));
+    var items = Array.prototype.slice.call(all(".mo:not(.is-in):not(.mo-wait)"));
     if (!items.length) return;
 
     if (reduce || !("IntersectionObserver" in window)) {
@@ -317,7 +328,7 @@
        replay pass has already played is left to the observer) */
     window.setTimeout(function () {
       each(all(".mo:not(.is-in)"), function (el) {
-        if (el.__moSeen) return;
+        if (el.__moSeen || el.classList.contains("mo-wait")) return;
         el.classList.add("is-in");
         el.__moSeen = true;
       });
@@ -342,6 +353,23 @@
     }
 
     applyStagger();
+
+    var pendingCurtain = root.classList.contains("pl-js") && !root.classList.contains("pl-done");
+    if (pendingCurtain) {
+      heldItems().forEach(function (el) { el.classList.add("mo-wait"); });
+      document.addEventListener("pl:done", function () {
+        releaseEntrance();
+        startReveal();
+      }, { once: true });
+      /* hard safety net: never leave the hero invisible */
+      window.setTimeout(function () {
+        if (root.classList.contains("pl-done") || root.classList.contains("pl-off")) return;
+        root.classList.add("pl-done");
+        releaseEntrance();
+        startReveal();
+      }, 6000);
+    }
+
     startReveal();
 
     if (parallaxItems.length && !mobile) {

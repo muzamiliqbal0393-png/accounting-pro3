@@ -1,0 +1,195 @@
+/* ==========================================================================
+   ACCOUNTING PRO — intro layer (public pages only)
+   --------------------------------------------------------------------------
+   1. Preloader ......... logo (fade + zoom 0.8s) · realistic progress bar ·
+                          0.7s curtain exit · brand colours only
+   2. Hero entrance ..... navigation 0.6s fade-down · heading 0.8s · copy 1.0s
+                          slide-in from the right · buttons 0.7s
+   3. Hero text slider .. 0.6s text transition, 0.1s stagger, driven by the
+                          same slide state as the background photo
+   Nothing here hides content on its own: the hidden states only exist while
+   <html> carries .pl-js / .mo-ready, so a broken script or reduced-motion
+   visitor always sees a complete page.
+   ========================================================================== */
+
+/* ------------------------------- preloader ------------------------------- */
+.pl {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(900px 520px at 50% 12%, rgba(124, 92, 255, .30), transparent 62%),
+    radial-gradient(700px 420px at 82% 88%, rgba(36, 87, 214, .28), transparent 60%),
+    #0b1730;
+  color: #fff;
+  text-align: center;
+}
+html.pl-js .pl { display: grid; }
+/* while the curtain is up the page underneath must not scroll */
+html.pl-js:not(.pl-done) { overflow: hidden; }
+html.pl-js:not(.pl-done) body { overflow: hidden; }
+/* the floating chatbot must not sit on top of the curtain */
+html.pl-js:not(.pl-done) .pb-root,
+html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidden !important; }
+
+.pl-box { width: min(84vw, 360px); }
+
+.pl-logo {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: #fff;
+  padding: 9px;
+  object-fit: contain;
+  box-shadow: 0 24px 48px -22px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .12);
+  opacity: 0;
+  transform: scale(.82);
+  animation: plLogo .8s cubic-bezier(.215, .61, .355, 1) .05s forwards;
+}
+@keyframes plLogo {
+  to { opacity: 1; transform: scale(1); }
+}
+
+.pl-word { margin: 16px 0 0; opacity: 0; animation: plFade .8s ease .18s forwards; }
+.pl-word strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: .16em;
+  font-weight: 800;
+}
+.pl-word span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #93a4c6;
+}
+
+.pl-bar {
+  position: relative;
+  height: 4px;
+  margin: 26px auto 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .13);
+  overflow: hidden;
+  opacity: 0;
+  animation: plFade .6s ease .3s forwards;
+}
+.pl-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2457d6, #7c5cff 55%, #a855f7);
+  box-shadow: 0 0 16px rgba(124, 92, 255, .75);
+  transition: width .34s cubic-bezier(.3, .7, .3, 1);
+}
+/* a soft sweep keeps the bar alive while a slow request is still landing */
+.pl-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: translateX(-100%);
+  animation: plSweep 1.4s ease-in-out infinite;
+}
+@keyframes plSweep { to { transform: translateX(100%); } }
+
+.pl-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #8fa2c6;
+  opacity: 0;
+  animation: plFade .6s ease .36s forwards;
+}
+.pl-meta b { color: #fff; font-variant-numeric: tabular-nums; }
+.pl-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 10px rgba(168, 85, 247, .9);
+  animation: plPulse 1.1s ease-in-out infinite;
+}
+@keyframes plPulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes plFade { to { opacity: 1; } }
+
+/* curtain exit — 0.7s */
+html.pl-done .pl {
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity .7s cubic-bezier(.4, 0, .2, 1), transform .7s cubic-bezier(.4, 0, .2, 1);
+  pointer-events: none;
+}
+html.pl-off .pl { display: none; }
+
+/* ---------------------------- hero background ---------------------------- */
+/* the photographs themselves are unchanged — only a gentle entrance */
+.hero-slides.hs-enter { animation: hsEnter 1s cubic-bezier(.215, .61, .355, 1) both; }
+@keyframes hsEnter {
+  from { opacity: 0; transform: translate3d(40px, 0, 0) scale(1.06); }
+  to   { opacity: 1; transform: none; }
+}
+/* crossfade length between two photographs (spec: hero image 0.7s) */
+.hero-slide { transition: opacity .7s ease; }
+
+/* ----------------------------- hero text sync ---------------------------- */
+/* badge · headline second line · description · three chips share one state */
+.hs-item {
+  transition:
+    opacity .6s cubic-bezier(.215, .61, .355, 1),
+    transform .6s cubic-bezier(.215, .61, .355, 1);
+  transition-delay: var(--hs-delay, 0ms);
+  will-change: opacity, transform;
+}
+/* leaving: quick, upward, 0.3s so the 2s slide never feels stalled */
+.hs-item.hs-out {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition-duration: .25s;   /* short gap: the hero is never textless for long */
+  transition-delay: 0ms;
+}
+/* parked below, invisible, while the new words are written in */
+.hs-item.hs-pre {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: none;
+}
+
+/* ------------------------- navigation (0.6s) ----------------------------- */
+html.mo-ready .hp-nav-inner.mo { --mo-dur: 600ms; }
+
+/* ---------------------- hero entrance durations (spec) --------------------
+   heading 0.8s · description 0.8s · CTA buttons 0.7s · background 1.0s
+   (the paragraph and the headline share the same 0.8s so they read as one) */
+html.mo-ready .h3-hero-copy .mo-up,
+html.mo-ready .h3-hero-copy .mo-fade { --mo-dur: 800ms; }
+html.mo-ready .h3-hero-copy .mo-scale { --mo-dur: 700ms; }
+/* a parked hero element must stay out of the observer's way */
+html.mo-ready .mo.mo-wait { opacity: 0; }
+
+/* ------------------------------ responsive ------------------------------- */
+@media (max-width: 640px) {
+  .pl-logo { width: 64px; height: 64px; border-radius: 17px; }
+  .pl-word strong { font-size: 13.5px; letter-spacing: .13em; }
+}
+
+/* --------------------------- reduced motion ------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .pl-logo, .pl-word, .pl-bar, .pl-meta { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .pl-fill::after { animation: none !important; }
+  html.pl-done .pl { transition: none !important; }
+  .hero-slides.hs-enter { animation: none !important; }
+  .hs-item, .hs-item.hs-out { transition: none !important; transform: none !important; }
+  .hero-slide { transition: none !important; }
+}

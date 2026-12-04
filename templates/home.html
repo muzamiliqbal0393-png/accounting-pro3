@@ -4,8 +4,8 @@
 {% block home_content %}
 
 <!-- ============================== HERO ============================== -->
-<section class="hero h3-hero" id="home" aria-label="Introduction">
-  <div class="hero-slides" id="heroSlides" data-parallax="0.12" aria-hidden="true">
+<section class="hero h3-hero" id="home" aria-label="Introduction" data-interval="2000">
+  <div class="hero-slides" id="heroSlides" aria-hidden="true">
     <div class="hero-slide is-active">
       <picture>
         <source type="image/webp" srcset="{{ url_for('static', filename='images/home/hero-5.webp') }}">
@@ -30,29 +30,9 @@
         <img src="{{ url_for('static', filename='images/home/hero-4.jpg') }}" alt="" width="1672" height="941" loading="lazy">
       </picture>
     </div>
-    <div class="hero-slide">
-      <picture>
-        <source type="image/webp" srcset="{{ url_for('static', filename='images/home/hero-1.webp') }}">
-        <img src="{{ url_for('static', filename='images/home/hero-1.jpg') }}" alt="" width="1672" height="941" loading="lazy">
-      </picture>
-    </div>
-    <div class="hero-slide">
-      <picture>
-        <source type="image/webp" srcset="{{ url_for('static', filename='images/home/hero-3.webp') }}">
-        <img src="{{ url_for('static', filename='images/home/hero-3.jpg') }}" alt="" width="1672" height="941" loading="lazy">
-      </picture>
-    </div>
-    {% for extra in ['hero-7', 'hero-8', 'hero-9'] %}
-    <div class="hero-slide">
-      <picture>
-        <source type="image/webp" srcset="{{ url_for('static', filename='images/home/' ~ extra ~ '.webp') }}">
-        <img src="{{ url_for('static', filename='images/home/' ~ extra ~ '.jpg') }}" alt="" width="1672" height="941" loading="lazy">
-      </picture>
-    </div>
-    {% endfor %}
   </div>
   <div class="hero-overlay h3-hero-overlay" aria-hidden="true"></div>
-  <div class="h3-hero-glow" aria-hidden="true"></div>
+  <div class="h3-hero-glow" aria-hidden="true" data-parallax="0.10"></div>
 
   <!-- 2D floating props (pure CSS/SVG, decorative only) -->
   <div class="h3-float" aria-hidden="true">
@@ -62,17 +42,17 @@
 
   <div class="hero-inner h3-hero-inner">
     <div class="hero-copy h3-hero-copy">
-      <span class="h3-badge">
+      <span class="h3-badge" id="heroBadge">
         <span class="h3-badge-ico">{{ icon('target') }}</span>
-        Final Year Project · Computerized Accounting
+        <span class="hs-item" id="heroBadgeText" data-hs="0">Final Year Project · Computerized Accounting</span>
       </span>
 
       <h1 class="h3-hero-title">
         Accounting <span class="h3-grad">Pro</span>
-        <span class="h3-hero-sub">Smart. Secure. Scalable.</span>
+        <span class="h3-hero-sub hs-item" id="heroSub" data-hs="1">Smart. Secure. Scalable.</span>
       </h1>
 
-      <p class="h3-hero-desc">
+      <p class="h3-hero-desc hs-item" id="heroDesc" data-hs="2">
         A complete double-entry accounting and business management system for small and medium
         businesses — manage your accounts, vouchers, inventory, budgets and financial statements
         with confidence.
@@ -100,22 +80,52 @@
         </button>
       </div>
 
-      <ul class="hero-chips h3-hero-chips">
-        <li>{{ icon('shield') }} Double-entry bookkeeping</li>
-        <li>{{ icon('wallet') }} PKR · Decimal accuracy</li>
-        <li>{{ icon('file-text') }} PDF · Word · Excel</li>
+      <ul class="hero-chips h3-hero-chips" id="heroChips">
+        <li class="hs-item" data-hs="3">{{ icon('shield') }} <span class="hs-chip">Double-entry bookkeeping</span></li>
+        <li class="hs-item" data-hs="4">{{ icon('wallet') }} <span class="hs-chip">PKR · Decimal accuracy</span></li>
+        <li class="hs-item" data-hs="5">{{ icon('file-text') }} <span class="hs-chip">PDF · Word · Excel</span></li>
       </ul>
     </div>
 
   </div>
 
-  <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero background images">
-    {% for i in range(9) %}
+  <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides">
+    {% for i in range(4) %}
     <button type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
             class="{{ 'is-active' if loop.first else '' }}"
-            aria-label="Background image {{ loop.index }}"></button>
+            aria-label="Slide {{ loop.index }}"></button>
     {% endfor %}
   </div>
+
+  {# one shared slide state for the background photo and the text #}
+  <script type="application/json" id="heroSlideData">
+  [
+    {
+      "badge": "Final Year Project · Computerized Accounting",
+      "sub": "Smart. Secure. Scalable.",
+      "desc": "A complete double-entry accounting and business management system for small and medium businesses — manage your accounts, vouchers, inventory, budgets and financial statements with confidence.",
+      "chips": ["Double-entry bookkeeping", "PKR · Decimal accuracy", "PDF · Word · Excel"]
+    },
+    {
+      "badge": "Double-entry core · 17 working modules",
+      "sub": "Every voucher, posted twice.",
+      "desc": "Each transaction is recorded as a balanced debit and credit, so your ledger, trial balance and financial statements always agree — with an immutable audit trail behind every posting.",
+      "chips": ["Debits always equal credits", "Posted entries are locked", "Full audit trail"]
+    },
+    {
+      "badge": "Reporting · 9 financial statements",
+      "sub": "Statements built from your own entries.",
+      "desc": "Trading account, profit and loss, balance sheet, cash flow, adjusted and post-closing trial balance — generated from the vouchers you already posted, for any accounting period.",
+      "chips": ["Profit & loss in seconds", "Balance sheet that balances", "PDF · Word · Excel"]
+    },
+    {
+      "badge": "Inventory · Budgets · Multi-period",
+      "sub": "Stock, budgets and books together.",
+      "desc": "Track products, stock in and stock out with product-wise profit, compare budget against actual, and keep several accounting periods side by side — no spreadsheets to stitch together.",
+      "chips": ["Product-wise performance", "Budget vs actual", "Multi-period support"]
+    }
+  ]
+  </script>
 </section>
 
 <!-- ============================== FEATURES ============================== -->
