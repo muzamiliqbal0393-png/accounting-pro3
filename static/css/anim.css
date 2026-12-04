@@ -8,24 +8,36 @@
 /* ------------------------- scroll reveal (fade + rise) -------------------- */
 .anim-ready .rv {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity .62s cubic-bezier(.22, .65, .3, 1),
-              transform .62s cubic-bezier(.22, .65, .3, 1);
+  transform: translateY(26px);
+  transition: opacity .72s cubic-bezier(.16, .84, .3, 1),
+              transform .72s cubic-bezier(.16, .84, .3, 1);
   transition-delay: var(--rv-delay, 0ms);
   will-change: opacity, transform;
 }
 .anim-ready .rv.is-in { opacity: 1; transform: none; }
 
-.anim-ready .rv-left { transform: translateX(-26px); }
-.anim-ready .rv-right { transform: translateX(26px); }
+/* sections and cards arrive from the side of the page when you scroll */
+.anim-ready .rv-left { transform: translate3d(-64px, 0, 0); }
+.anim-ready .rv-right { transform: translate3d(64px, 0, 0); }
 .anim-ready .rv-zoom { transform: scale(.94); }
 .anim-ready .rv-left.is-in,
 .anim-ready .rv-right.is-in,
 .anim-ready .rv-zoom.is-in { transform: none; }
 
+/* a card waiting off to the side must not create a horizontal scrollbar */
+.h3-section, .h3-insights, .h3-cta-wrap, .hero.h3-hero {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 /* on phones the horizontal reveals would stick out sideways: rise only */
 @media (max-width: 900px) {
-  .anim-ready .rv-left, .anim-ready .rv-right { transform: translateY(22px); }
+  .anim-ready .rv-left, .anim-ready .rv-right { transform: translateY(26px); }
+}
+/* very wide screens: a longer travel reads better */
+@media (min-width: 1500px) {
+  .anim-ready .rv-left { transform: translate3d(-88px, 0, 0); }
+  .anim-ready .rv-right { transform: translate3d(88px, 0, 0); }
 }
 
 /* --------------------------- hero entrance -------------------------------- */

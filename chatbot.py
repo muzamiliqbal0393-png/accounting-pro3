@@ -121,158 +121,152 @@ def _kb(ctx: dict) -> dict:
     )
     return {
         "greeting": (
-            "Assalam-o-Alaikum! Main **Pro Bot** hoon — ACCOUNTING PRO ka assistant.\n\n"
-            "Aap pooch sakte hain: vouchers, trial balance, adjustments, closing entries, "
-            "reports (PDF/Word/Excel), inventory, budgets, backup ya login ke baare mein.\n\n"
-            "Hello! I'm **Pro Bot**, the ACCOUNTING PRO assistant — ask me about vouchers, "
-            "trial balance, reports, inventory, budgets or your account."
+            "Hello! I'm **Pro Bot**, the ACCOUNTING PRO assistant.\n\n"
+            "Ask me about vouchers, trial balance, adjustments, closing entries, "
+            "reports (PDF/Word/Excel), inventory, budgets, backup or your account."
         ),
         "thanks": (
-            "Khushi hui! Kuch aur poochna ho to main yahin hoon.\n"
             "Happy to help — ask anything else about ACCOUNTING PRO."
         ),
         "bye": (
-            "Allah Hafiz! Jab bhi zaroorat ho, main is corner par mojood hoon.\n"
-            "Goodbye — the assistant stays available on every page."
+            "Goodbye — the assistant stays available on every page, whenever you need it."
         ),
         "identity": (
-            "Main **Pro Bot** hoon — ACCOUNTING PRO ke andar chalta hua local assistant.\n"
-            "• Koi external AI service ya API key nahi — jawab isee application ke "
-            "knowledge base aur aap ke apne books se aate hain.\n"
-            "• Har sawal aur jawab database mein save hota hai (admin panel → Chats).\n\n"
-            "I'm **Pro Bot**, a local assistant built into ACCOUNTING PRO. Answers come from "
-            "the app's own knowledge base and your own books — no external AI service, and "
-            "every conversation is stored for review."
+            "I'm **Pro Bot**, a local assistant built into ACCOUNTING PRO.\n"
+            "• No external AI service and no API key — answers come from the application's "
+            "own knowledge base and your own books.\n"
+            "• Every question and answer is stored in the database (admin panel → Chats).\n\n"
+            "Ask me about any module and I'll walk you through the steps."
         ),
         "modules": (
-            "ACCOUNTING PRO mein 17 modules hain:\n\n" + modules +
-            "\n\nKisi bhi module ka naam likhein, main step-by-step bata dunga."
+            "ACCOUNTING PRO includes 17 modules:\n\n" + modules +
+            "\n\nType the name of any module and I'll give you the steps."
         ),
         "voucher": (
-            "**Voucher post karna (double entry):**\n"
+            "**Posting a voucher (double entry):**\n"
             "1. Sidebar → *New Voucher*\n"
-            "2. Date aur type chunein (Cash / Credit / Bank …)\n"
-            "3. Kam az kam 2 lines: debit account + amount, credit account + amount\n"
-            "4. Total debit = total credit hona chahiye, warna system post nahi karega\n"
-            "5. **Post** dabaein — posted voucher edit ya delete nahi hota, sirf reverse "
-            "ya correct hota hai (audit trail ke liye).\n\n"
-            "Tip: har voucher ka apna number (JV-0001 …) hota hai."
+            "2. Choose the date and voucher type (Cash / Bank / Credit / Journal)\n"
+            "3. Add at least two lines: debit account + amount, credit account + amount\n"
+            "4. Total debit must equal total credit, otherwise the system will not post it\n"
+            "5. Press **Post** — a posted voucher cannot be edited or deleted, it can only be "
+            "reversed or corrected (this keeps the audit trail honest).\n\n"
+            "Tip: every voucher gets its own number (JV-0001, JV-0002, …)."
         ),
         "trial_balance": (
-            "**Trial balance** har account ka closing balance dikhata hai — debit column "
-            "aur credit column barabar hone chahiye.\n"
-            "• Reports → *Trial Balance* (live, posted entries se)\n"
-            "• Agar farq aa raha hai to *General Journal / Ledger* se entry check karein; "
-            "system kabhi figure ko force nahi karta.\n\n"
+            "**Trial balance** shows the closing balance of every account — the debit column "
+            "and the credit column must match.\n"
+            "• Reports → *Trial Balance* (live, built from posted entries)\n"
+            "• If the totals differ, check the entry in *General Journal / Ledger*; the system "
+            "never forces a figure to match.\n\n"
             "Balance sheet check: Assets = Liabilities + Equity."
         ),
         "adjustments": (
-            "**Adjusting entries** (period end) — 11 types support hote hain: accruals, "
+            "**Adjusting entries** (period end) — 11 types are supported: accruals, "
             "prepayments, depreciation, outstanding expenses, prepaid income, closing stock, "
-            "bad debts, provision for doubtful debts, interest on capital/drawings waghera.\n\n"
+            "bad debts, provision for doubtful debts, interest on capital and drawings, and more.\n\n"
             "1. *Adjusting Entries* → New adjustment\n"
-            "2. Type chunein, accounts aur amount bharein\n"
-            "3. Post karein → **Adjusted Trial Balance** automatically ban jata hai\n"
-            "4. Adjusted TB se Trading A/c, P&L aur Balance Sheet nikalte hain."
+            "2. Choose the type, fill in the accounts and the amount\n"
+            "3. Post it → the **Adjusted Trial Balance** is produced automatically\n"
+            "4. Trading A/c, P&L and the balance sheet are built from the adjusted TB."
         ),
         "closing": (
-            "**Closing entries** period ke end par revenue/expense accounts band karke "
-            "profit ko capital mein le jati hain.\n"
+            "**Closing entries** close the revenue and expense accounts at the end of a period "
+            "and move the result into capital.\n"
             "1. *Closing Entries* → **Generate**\n"
-            "2. Entries review karein → **Post**\n"
-            "3. Phir *Post-Closing Trial Balance* kholein — sirf assets, liabilities aur "
-            "capital rehte hain.\n\n"
-            "Agar aap ne generate kar diya hai magar post nahi kiya, post-closing TB "
-            "purana result dega."
+            "2. Review the entries → **Post**\n"
+            "3. Then open the *Post-Closing Trial Balance* — only assets, liabilities and "
+            "capital remain.\n\n"
+            "If you generate the entries but never post them, the post-closing TB still shows "
+            "the old result."
         ),
         "reports": (
-            "**Reports** (sb ledger se live bante hain): Trial Balance, Adjusted TB, Trading "
-            "A/c, Profit & Loss, Balance Sheet, Cash Flow, Post-Closing TB, Business Analysis.\n\n"
-            "Export: har report ke saath **PDF / Word / Excel** — letterhead aap ke business "
-            "profile se aata hai. *Export Center* se full project ki 17-sheet Excel workbook "
-            "bhi milti hai."
+            "**Reports** (all built live from the ledger): Trial Balance, Adjusted TB, Trading "
+            "A/c, Profit & Loss, Balance Sheet, Cash Flow, Post-Closing TB and Business Analysis.\n\n"
+            "Export: every report supports **PDF / Word / Excel** — the letterhead comes from "
+            "your business profile. The *Export Center* also produces a complete 17-sheet Excel "
+            "workbook of the whole project."
         ),
         "inventory": (
             "**Products & Inventory**:\n"
-            "• *Products* → naya product (code, name, unit, sale/purchase price, opening qty)\n"
-            "• *Inventory* → stock in / stock out movements, har movement ka record\n"
-            "• Product ki purchase/sale voucher se link karne par stock khud adjust hota hai."
+            "• *Products* → add a product (code, name, unit, sale/purchase price, opening quantity)\n"
+            "• *Inventory* → stock-in and stock-out movements, every movement is recorded\n"
+            "• When a purchase or sale voucher is linked to a product, stock adjusts automatically."
         ),
         "budget": (
-            "**Budgets**: planned income aur planned expenses ka period set karein "
-            "(*Budgets* → New budget). Report mein actual vs planned comparison milta hai, "
-            "tāke aap dekh sakein kitna budget pe chal rahe hain."
+            "**Budgets**: set the planned income and planned expenses for a period "
+            "(*Budgets* → New budget). The report shows actual versus planned so you can see how "
+            "close you are running to budget."
         ),
         "import": (
-            "**Import**: Excel/CSV se opening balances ya vouchers laa sakte hain.\n"
-            "1. *Import* → file upload\n"
-            "2. Columns auto-map hote hain, preview mein har row validate hoti hai\n"
-            "3. Confirm dabane se pehle kuch bhi database mein nahi jata."
+            "**Import**: bring opening balances or vouchers in from Excel/CSV.\n"
+            "1. *Import* → upload the file\n"
+            "2. Columns are mapped automatically and every row is validated in the preview\n"
+            "3. Nothing is written to the database until you confirm."
         ),
         "backup": (
-            "**Backup**: *Backup* → *Download backup* (poora database). Restore bhi wahin se "
-            "hota hai aur system file validate karta hai — galat file aap ka data replace "
-            "nahi karegi.\n\nIsi ke saath *Audit Log* har action ka record rakhta hai."
+            "**Backup**: *Backup* → *Download backup* (the whole database). Restore works from "
+            "the same screen and the file is validated first — a wrong file cannot replace your "
+            "data.\n\nThe *Audit Log* records every action alongside it."
         ),
         "security": (
             "**Data security:**\n"
-            "• Passwords PBKDF2-SHA256 hash ho kar store hote hain (plain text kabhi nahi)\n"
-            "• Har business ka data alag — doosre business ka data nazar nahi aata\n"
-            "• Posted voucher immutable, reverse/correct ka record audit log mein\n"
-            "• Forms CSRF-protected, session secure\n"
-            "• Chat transcripts bhi database mein store hote hain, admin panel se review."
+            "• Passwords are stored as PBKDF2-SHA256 hashes (never plain text)\n"
+            "• Each business is isolated — you cannot see another business's data\n"
+            "• Posted vouchers are immutable; reversals and corrections are logged in the audit log\n"
+            "• Forms are CSRF-protected and sessions are secure\n"
+            "• Chat transcripts are stored in the database and can be reviewed from the admin panel."
         ),
         "login": (
             "**Account:**\n"
-            "• Naya account: *Register* (business name + email + password)\n"
+            "• New account: *Register* (business name + email + password)\n"
             "• Login: email + password\n"
-            "• Password bhool gaye: *Forgot Password* — reset link email par jata hai "
-            "(dev mode mein link screen par bhi dikhta hai)\n"
-            "• Demo dekhna hai? `demo@accountingpro.local` / `Demo12345`"
+            "• Forgot your password: *Forgot Password* — a reset link is emailed (in dev mode the "
+            "link is also shown on screen)\n"
+            "• Want to look around first? `demo@accountingpro.local` / `Demo12345`"
         ),
         "admin": (
-            "**Admin panel** app se alag URL par hai: `/admin` (alag login, magar **same "
+            "**Admin panel** lives at a separate URL: `/admin` (separate login, **same "
             "database**).\n"
-            "Admin dekh sakta hai: users, businesses, vouchers count, live activity feed, "
-            "contact messages aur chat transcripts. Admin books ko change nahi karta — "
-            "read-only monitoring.\n\nApp ke andar sidebar aur user menu se bhi "
-            "*Admin Dashboard* khul jata hai."
+            "The admin can see users, businesses, voucher counts, the live activity feed, contact "
+            "messages and chat transcripts. The admin cannot change the books — monitoring is "
+            "read-only.\n\nYou can also open the *Admin Dashboard* from the sidebar or the user "
+            "menu inside the app."
         ),
         "pricing": (
-            "**Cost:** ACCOUNTING PRO is final-year project software — koi subscription "
-            "nahi.\n"
-            "• Register karein → poore 17 modules, sab reports, PDF/Word/Excel export — free\n"
-            "• Kisi institute/deployment ke liye plan chahiye to *Contact* form bhej dein\n\n"
-            "Page par *Pricing* section mein bhi yehi likha hai — koi hidden charge nahi."
+            "**Cost:** ACCOUNTING PRO is final-year project software — there is no "
+            "subscription.\n"
+            "• Register and use all 17 modules, every report and PDF/Word/Excel export — free\n"
+            "• If you need a plan for an institute or a deployment, send the *Contact* form\n\n"
+            "The *Pricing* section of the home page says the same thing — there are no hidden "
+            "charges."
         ),
         "contact": (
             "**Contact:**\n"
-            "• Home page par *Contact* form — message seedha admin panel → Messages mein "
-            "aa jata hai\n"
+            "• *Contact* form on the home page — the message lands in admin panel → Messages\n"
             "• Developer: Muzamil Iqbal (final year project)\n"
-            "Aap yahan bhi pooch sakte hain, main guide kar dunga."
+            "You can also ask me here and I'll point you to the right screen."
         ),
         "error": (
-            "Masla ho gaya? Ye 3 cheezein sab se pehle check karein:\n"
-            "1. Form submit karte waqt page reload hua? (CSRF token expire) — page refresh "
-            "kar ke dobara koshish karein\n"
-            "2. Period selected hai? (top bar se financial period)\n"
-            "3. Voucher balanced hai? (debit = credit)\n\n"
-            "Phir bhi na ho to exact screen ka naam batayein, main us module ke steps de dunga."
+            "Something not working? Check these three things first:\n"
+            "1. Did the page reload while you were submitting? (expired CSRF token) — refresh the "
+            "page and try again\n"
+            "2. Is a period selected? (financial period in the top bar)\n"
+            "3. Is the voucher balanced? (debit = credit)\n\n"
+            "If it still fails, tell me the exact screen name and I'll give you the steps for that "
+            "module."
         ),
         "business": (
             "**Business profile:**\n"
-            "1. Register karein → pehla business khud ban jata hai\n"
-            "2. *Business Profile* mein naam, address, phone, NTN, logo, currency, "
-            "accounting method set karein — yehi letterhead par aata hai\n"
-            "3. *Accounting Periods* se naya year/period bana kar activate karein "
-            "(multi-year supported)"
+            "1. Register — your first business is created for you\n"
+            "2. In *Business Profile* set the name, address, phone, NTN, logo, currency and "
+            "accounting method — this is what appears on the letterhead\n"
+            "3. Create and activate a new year/period in *Accounting Periods* "
+            "(multi-year is supported)"
         ),
         "period": (
-            "**Periods:** har business ke multiple accounting periods ho sakte hain "
-            "(*Business Profile* → Accounting periods). Active period top bar mein dikhta "
-            "hai; reports usi period ke hote hain. Purana period dekhna ho to activate "
-            "kar dein — data delete nahi hota."
+            "**Periods:** every business can hold multiple accounting periods "
+            "(*Business Profile* → Accounting periods). The active period is shown in the top bar "
+            "and reports follow it. To look at an older period, activate it — no data is deleted."
         ),
         "who_am_i": None,   # filled from live data, see live_answer()
     }
@@ -282,10 +276,9 @@ def _format_live(ctx: dict) -> str | None:
     """Answers that use the signed-in user's own figures."""
     if not ctx.get("business"):
         return (
-            "Abhi aap signed in nahi hain, is liye main aap ke books nahi dekh sakta.\n"
-            "*Login* karein phir poochein — main aap ke trial balance, profit aur cash "
-            "ke asli figures bata dunga.\n\n"
-            "Sign in and ask again — I can then read your own trial balance, profit and cash."
+            "You are not signed in yet, so I cannot read your books.\n"
+            "*Login* and ask again — I can then show your own trial balance, profit and cash "
+            "figures."
         )
     b = ctx["business"]
     tb = ctx.get("tb") or {}
@@ -302,7 +295,7 @@ def _format_live(ctx: dict) -> str | None:
         lines.append(f"• Profit & loss result: {_rs(ctx['net_profit'])}")
     if ctx.get("cash") is not None:
         lines.append(f"• Cash in hand + bank: {_rs(ctx['cash'])}")
-    lines.append("\nDetailed view: *Dashboard* ya *Trial Balance* screen.")
+    lines.append("\nDetailed view: the *Dashboard* or *Trial Balance* screen.")
     return "\n".join(lines)
 
 
@@ -345,8 +338,6 @@ def answer(text: str, ctx: dict | None = None) -> dict:
         if score > best_score:
             best, best_score = intent, score
 
-    roman = _is_roman_urdu(text)
-
     # live-data questions
     if best == "who_am_i" or (best_score == 0 and re.search(r"\b(my|mera|meri)\b", raw)):
         live = _format_live(ctx)
@@ -357,12 +348,10 @@ def answer(text: str, ctx: dict | None = None) -> dict:
 
     if best is None:
         reply = (
-            "Main samajh nahi paaya — thora saaf likhein?\n"
-            "Aap in cheezon ke baare mein pooch sakte hain: *vouchers*, *trial balance*, "
-            "*adjustments*, *closing entries*, *reports (PDF/Word/Excel)*, *inventory*, "
-            "*budgets*, *import*, *backup*, *login* ya *admin panel*.\n\n"
-            "I didn't catch that — ask me about vouchers, trial balance, reports, inventory, "
-            "budgets, backup or your account."
+            "I didn't catch that — could you say it a little differently?\n"
+            "You can ask me about *vouchers*, *trial balance*, *adjustments*, *closing entries*, "
+            "*reports (PDF/Word/Excel)*, *inventory*, *budgets*, *import*, *backup*, *login* or "
+            "*admin panel*."
         )
         return {"reply": reply, "intent": "unknown", "quick": FALLBACK_QUICK}
 
@@ -372,12 +361,9 @@ def answer(text: str, ctx: dict | None = None) -> dict:
     if best in ("trial_balance", "reports") and ctx.get("business") and ctx.get("tb"):
         tb = ctx["tb"]
         reply += (
-            f"\n\n**Aap ke books abhi:** debit {_rs(tb.get('debit'))} · "
+            f"\n\n**Your books right now:** debit {_rs(tb.get('debit'))} · "
             f"credit {_rs(tb.get('credit'))} · "
             f"{'balanced ✅' if tb.get('balanced') else 'not balanced ⚠️'}"
         )
-
-    if roman and best in ("greeting",):
-        reply = kb["greeting"].split("\n\nHello!")[0]
 
     return {"reply": reply, "intent": best, "quick": QUICK_BY_INTENT.get(best, FALLBACK_QUICK)}

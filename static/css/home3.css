@@ -683,3 +683,15 @@ body.hp-dark .h3-alert.ok { background: #0d2f22; border-color: #1c5c41; color: #
   .h3-modal-box { border-radius: 16px 16px 0 0; }
   .h3-modal video { max-height: 52vh; }
 }
+
+/* the desktop nav overflows just above the 900px burger breakpoint: tighten it */
+@media (max-width: 1120px) and (min-width: 901px) {
+  .hp-nav-inner { gap: 10px; }
+  .hp-links { gap: 9px; margin-left: 4px; }
+  .hp-links a { font-size: 12.5px; }
+  .hp-nav-cta { gap: 8px; }
+}
+@media (max-width: 1040px) and (min-width: 901px) {
+  /* the round launcher already gives access to Pro Bot */
+  .h3-nav-bot { display: none; }
+}

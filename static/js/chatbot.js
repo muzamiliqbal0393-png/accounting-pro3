@@ -121,12 +121,12 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         hideTyping();
-        bubble("bot", data.reply || "Sorry — kuch masla ho gaya. Dobara koshish karein.");
+        bubble("bot", data.reply || "Sorry — something went wrong. Please try again.");
         setQuick(data.quick);
       })
       .catch(function () {
         hideTyping();
-        bubble("bot", "Connection issue lag raha hai. Page refresh kar ke dobara try karein.");
+        bubble("bot", "Connection problem — refresh the page and try again.");
       })
       .finally(function () {
         busy = false;
@@ -152,9 +152,9 @@
 
   function greet() {
     bubble("bot",
-      "Assalam-o-Alaikum! Main **Pro Bot** hoon — ACCOUNTING PRO ka assistant.\n\n" +
-      "Vouchers, trial balance, adjustments, reports (PDF/Word/Excel), inventory, " +
-      "budgets ya aap ke account ke baare mein kuch bhi poochein.");
+      "Hello! I'm **Pro Bot**, the ACCOUNTING PRO assistant.\n\n" +
+      "Ask me about vouchers, trial balance, adjustments, reports (PDF/Word/Excel), " +
+      "inventory, budgets or your own account.");
     setQuick(["What modules are included?", "How do I post a voucher?",
               "Is my data secure?"]);
   }
