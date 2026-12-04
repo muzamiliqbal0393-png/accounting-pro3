@@ -8,5 +8,4 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .git/
-seed_demo.py
 reset_db.py

@@ -103,13 +103,18 @@ def _bootstrap_demo_accounts(app):
         with app.app_context():
             if User.query.count() > 0:
                 return
-            import seed_mayo
-            import seed_demo
-            import seed_showcase
-            seed_mayo.seed(app=app)
-            seed_demo.build(app=app)
-            seed_showcase.build(app=app)
-            app.logger.info("demo datasets seeded for this instance")
+        # each dataset is optional: a deployment may ship only some of them
+        for module_name, runner in (("seed_mayo", "seed"),
+                                    ("seed_demo", "build"),
+                                    ("seed_showcase", "build")):
+            try:
+                module = __import__(module_name)
+                getattr(module, runner)(app=app)
+            except Exception:
+                app.logger.exception("seed %s failed", module_name)
+        with app.app_context():
+            count = User.query.count()
+        app.logger.info("demo bootstrap finished: %s users", count)
     except Exception:                                   # never break a cold start
         app.logger.exception("demo bootstrap failed")
 

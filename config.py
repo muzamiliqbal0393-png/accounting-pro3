@@ -67,15 +67,22 @@ def prepare_data_dir():
         shutil.copyfile(bundled, target)
         return target
 
-    # The target already exists.  Refresh it when it holds no accounts at all,
-    # and always on a serverless cold start: each Vercel instance gets its own
-    # /tmp, so the seeded demo accounts must exist on every instance (otherwise
-    # a login can land on an instance that never saw the demo data).
-    try:
-        if _user_count(bundled) > 0 and (IS_SERVERLESS or _user_count(target) == 0):
-            shutil.copyfile(bundled, target)
-    except Exception:
-        pass
+    # The target already exists: refresh it.
+    #   • serverless  → every boot (each instance has its own /tmp and the
+    #     bundle is the only trustworthy copy of the seeded demo data)
+    #   • local       → only when it holds no accounts at all
+    if IS_SERVERLESS:
+        try:
+            if os.path.getsize(bundled) > 0:
+                shutil.copyfile(bundled, target)
+        except Exception:
+            pass
+    else:
+        try:
+            if _user_count(target) == 0 and _user_count(bundled) > 0:
+                shutil.copyfile(bundled, target)
+        except Exception:
+            pass
     return target
 
 
