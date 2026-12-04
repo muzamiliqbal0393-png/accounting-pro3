@@ -64,6 +64,118 @@ def _asset_version():
 
 ASSET_V = _asset_version()
 
+# ---------------------------------------------------------------------------
+# Smart voucher entry — templates built from the business's own chart of accounts
+# ---------------------------------------------------------------------------
+#: subcategory key -> role name used by the voucher templates
+_VOUCHER_ROLES = {
+    "cash": "cash",
+    "bank": "bank",
+    "accounts_receivable": "receivable",
+    "accounts_payable": "payable",
+    "sales": "sales",
+    "purchases": "purchases",
+    "inventory": "inventory",
+    "capital": "capital",
+    "drawings": "drawings",
+    "direct_expenses": "direct_expense",
+    "indirect_expenses": "indirect_expense",
+}
+
+#: label, transaction type, description, debit role, credit role, hint
+_VOUCHER_TEMPLATE_SPECS = [
+    ("Cash Sale", "Cash Sale of goods", "cash", "sales", "Customer pays cash today",
+     "Cash Sale"),
+    ("Credit Sale", "Credit sale - invoice raised to customer", "receivable", "sales",
+     "Customer will pay later", "Credit Sale"),
+    ("Cash Purchase", "Cash purchase of goods", "purchases", "cash",
+     "Goods bought and paid for", "Cash Purchase"),
+    ("Credit Purchase", "Credit purchase - supplier bill received", "purchases", "payable",
+     "Supplier will be paid later", "Credit Purchase"),
+    ("Receive from customer", "Cash received from customer against receivables", "cash",
+     "receivable", "Settles a credit sale", "Cash Receipt"),
+    ("Pay supplier", "Payment made to supplier", "payable", "cash",
+     "Settles a credit purchase", "Cash Payment"),
+    ("Owner investment", "Capital introduced by the owner", "cash", "capital",
+     "Owner puts money into the business", "Capital"),
+    ("Owner drawing", "Cash withdrawn by the owner", "drawings", "cash",
+     "Owner takes money out", "Drawings"),
+    ("Cash to bank", "Cash deposited into the bank account", "bank", "cash",
+     "Moves cash into bank", "Bank Deposit"),
+    ("Bank to cash", "Cash withdrawn from the bank", "cash", "bank",
+     "Moves bank money into cash", "Cash Receipt"),
+]
+
+
+def _build_voucher_templates(accounts):
+    """Return quick-entry templates that fit *this* business's own accounts.
+
+    A template is only offered when both of its accounts exist, so a business
+    with a trimmed chart of accounts still gets a clean, truthful list.
+    """
+    by_role = {}
+    for account in accounts:
+        role = _VOUCHER_ROLES.get(account.subcategory or "")
+        if role and role not in by_role:
+            by_role[role] = account
+
+    # expenses need a choice: list the usual running expenses first so the
+    # default is something a shop owner actually records (rent, salaries, bills)
+    _preferred = ("salar", "rent", "electric", "utilit", "wages", "carriage", "advertis")
+
+    def _expense_rank(account):
+        name = (account.name or "").lower()
+        for pos, word in enumerate(_preferred):
+            if word in name:
+                return pos
+        return (len(_preferred) + 1) if account.subcategory == "indirect_expenses" \
+            else (len(_preferred) + 2)
+
+    expense_options = sorted(
+        (a for a in accounts
+         if (a.subcategory or "") in ("indirect_expenses", "direct_expenses")),
+        key=_expense_rank)
+
+    templates = []
+    for label, desc, debit_role, credit_role, hint, entry_type in _VOUCHER_TEMPLATE_SPECS:
+        debit = by_role.get(debit_role)
+        credit = by_role.get(credit_role)
+        if not debit or not credit:
+            continue
+        templates.append({
+            "key": label.lower().replace(" ", "_"),
+            "label": label,
+            "type": entry_type,
+            "desc": desc,
+            "hint": hint,
+            "debit": debit.id,
+            "credit": credit.id,
+            "debit_label": f"{debit.code} · {debit.name}",
+            "credit_label": f"{credit.code} · {credit.name}",
+        })
+
+    # "pay an expense" is handled separately because the debit side is a choice
+    cash = by_role.get("cash")
+    bank = by_role.get("bank") or cash
+    if expense_options and bank:
+        templates.insert(5, {
+            "key": "pay_expense",
+            "label": "Pay an expense",
+            "type": "Expense",
+            "desc": "Expense paid",
+            "hint": "Pick which expense, then the amount",
+            "debit": expense_options[0].id,
+            "credit": bank.id,
+            "debit_label": f"{expense_options[0].code} · {expense_options[0].name}",
+            "credit_label": f"{bank.code} · {bank.name}",
+            "expense_picker": True,
+        })
+
+    expenses = [{"id": a.id, "label": f"{a.code} · {a.name}"} for a in expense_options]
+    return templates, expenses
+
+
+
 
 from accounting.trial_balance import (trial_balance, adjusted_trial_balance,
                                       post_closing_trial_balance)
@@ -1297,12 +1409,25 @@ def register_routes(app):
             except (JournalError, ValueError) as exc:
                 db.session.rollback()
                 flash(str(exc), "danger")
+                voucher_templates, expense_accounts = _build_voucher_templates(accounts_list)
+                products_list = (Product.query.filter_by(business_id=business.id,
+                                                         is_active=True)
+                                 .order_by(Product.name).all())
                 return render_template("transaction_entry.html", accounts=accounts_list,
                                        form=request.form, entry=None,
+                                       voucher_templates=voucher_templates,
+                                       expense_accounts=expense_accounts,
+                                       products=products_list,
                                        suggested_no=journal_engine.next_voucher_no(business.id),
                                        default_date=default_entry_date())
+        voucher_templates, expense_accounts = _build_voucher_templates(accounts_list)
+        products_list = (Product.query.filter_by(business_id=business.id, is_active=True)
+                         .order_by(Product.name).all())
         return render_template("transaction_entry.html", accounts=accounts_list, form={},
                                entry=None,
+                               voucher_templates=voucher_templates,
+                               expense_accounts=expense_accounts,
+                               products=products_list,
                                suggested_no=journal_engine.next_voucher_no(business.id),
                                default_date=default_entry_date())
 

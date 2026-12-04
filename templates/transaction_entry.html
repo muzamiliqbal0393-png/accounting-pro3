@@ -3,6 +3,9 @@
 {% block title %}{{ 'Edit ' ~ entry.voucher_no if entry else 'New Voucher' }}{% endblock %}
 {% block page_title %}{{ 'Edit Draft ' ~ entry.voucher_no if entry else 'New Transaction Voucher' }}{% endblock %}
 {% block crumb %}Transactions · Double-entry voucher{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/voucher.css') }}?v={{ asset_v }}">
+{% endblock %}
 
 {% block content %}
 {% if not accounts|length %}
@@ -24,6 +27,45 @@
 {% endif %}
   <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
+  {% if voucher_templates %}
+  <div class="card mb-3 quickstart-card" id="quickstart">
+    <div class="card-header">
+      <h3>What happened?</h3>
+      <span class="spacer"></span>
+      <span class="hint">Pick one &mdash; the accounts fill in for you</span>
+    </div>
+    <div class="card-body">
+      <div class="qs-grid" id="qs-grid" role="group" aria-label="Transaction templates">
+        {% for t in voucher_templates %}
+        <button class="qs-chip" type="button" data-template
+                data-key="{{ t.key }}" data-type="{{ t.type }}" data-desc="{{ t.desc }}"
+                data-debit="{{ t.debit }}" data-credit="{{ t.credit }}"
+                data-debit-label="{{ t.debit_label }}" data-credit-label="{{ t.credit_label }}"
+                data-expense-picker="{{ '1' if t.expense_picker else '0' }}"
+                title="{{ t.hint }}">
+          <strong>{{ t.label }}</strong>
+          <span>Dr {{ t.debit_label }}<br>Cr {{ t.credit_label }}</span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="qs-expense d-none" id="qs-expense">
+        <label class="form-label" for="qs-expense-select">Which expense?</label>
+        <select class="form-select form-select-sm" id="qs-expense-select">
+          {% for e in expense_accounts %}
+            <option value="{{ e.id }}" data-label="{{ e.label }}">{{ e.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="qs-active d-none" id="qs-active">
+        <span class="qs-active-label" id="qs-active-label"></span>
+        <button class="btn btn-sm btn-ghost" type="button" id="qs-clear">Clear entry</button>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <div class="card mb-3">
     <div class="card-header">
       <h3>Voucher details</h3>
@@ -35,7 +77,7 @@
         <div class="col-6 col-md-2">
           <label class="form-label" for="voucher_no">Voucher No.</label>
           <input class="form-control" id="voucher_no" name="voucher_no"
-                 value="{{ entry.voucher_no if entry else suggested_no }}">
+                 value="{{ entry.voucher_no if entry else (form.get('voucher_no') or suggested_no) }}">
           <div class="form-text">Must be unique.</div>
         </div>
         <div class="col-6 col-md-2">
@@ -47,8 +89,9 @@
           <label class="form-label" for="entry_type">Transaction Type</label>
           <select class="form-select" id="entry_type" name="entry_type">
             {% for t in entry_types %}
+              {% set chosen_type = entry.entry_type if entry else (form.get('entry_type') or 'General Journal') %}
               <option value="{{ t }}"
-                {{ 'selected' if (entry and entry.entry_type == t) or (not entry and t == 'General Journal') }}>
+                {{ 'selected' if chosen_type == t }}>
                 {{ t }}</option>
             {% endfor %}
           </select>
@@ -62,12 +105,13 @@
         <div class="col-12 col-md-4">
           <label class="form-label" for="reference">Reference Number</label>
           <input class="form-control" id="reference" name="reference"
-                 value="{{ entry.reference if entry else '' }}" placeholder="Invoice / bill / cheque no.">
+                 value="{{ entry.reference if entry else form.get('reference','') }}"
+                 placeholder="Invoice / bill / cheque no.">
         </div>
         <div class="col-12 col-md-5">
           <label class="form-label" for="narration">Narration</label>
           <input class="form-control" id="narration" name="narration"
-                 value="{{ entry.narration if entry else '' }}"
+                 value="{{ entry.narration if entry else form.get('narration','') }}"
                  placeholder="Explanation that appears in the journal">
         </div>
         <div class="col-12 col-md-3">
@@ -84,6 +128,39 @@
       <span class="spacer"></span>
       <button class="btn btn-sm btn-ghost" type="button" id="add-line">{{ icon('plus') }} Add line</button>
     </div>
+
+    {% if products %}
+    {% set sales_acct = accounts|selectattr('subcategory','equalto','sales')|list|first %}
+    {% set purch_acct = accounts|selectattr('subcategory','equalto','purchases')|list|first %}
+    <div class="goods-bar" id="goods-bar"
+         data-sales="{{ sales_acct.id if sales_acct else '' }}"
+         data-purchases="{{ purch_acct.id if purch_acct else '' }}">
+      <span class="goods-title">Selling or buying goods?</span>
+      <select class="form-select form-select-sm" id="goods-product" aria-label="Product">
+        <option value="">— choose item —</option>
+        {% for p in products %}
+          <option value="{{ p.id }}"
+                  data-name="{{ p.name }}"
+                  data-cost="{{ '%.2f'|format(p.purchase_cost or 0) }}"
+                  data-price="{{ '%.2f'|format(p.selling_price or 0) }}"
+                  data-discount="{{ p.discount_percent or 0 }}">{{ p.name }}</option>
+        {% endfor %}
+      </select>
+      <input class="form-control form-control-sm" id="goods-qty" type="number" min="0" step="any"
+             value="1" aria-label="Quantity" title="Quantity">
+      <input class="form-control form-control-sm" id="goods-rate" type="number" min="0" step="any"
+             placeholder="Rate" aria-label="Rate" title="Rate (pick an item to fill it)">
+      <input class="form-control form-control-sm" id="goods-disc" type="number" min="0" max="100"
+             step="any" placeholder="Disc %" aria-label="Discount percent" title="Discount %">
+      <select class="form-select form-select-sm" id="goods-side" aria-label="Add as">
+        <option value="credit">I am selling (credit Sales)</option>
+        <option value="debit">I am buying (debit Purchases)</option>
+      </select>
+      <button class="btn btn-sm btn-soft" type="button" id="goods-add">Add to voucher</button>
+      <span class="goods-amount" id="goods-amount">Rs. 0.00</span>
+    </div>
+    {% endif %}
+
     <div class="table-wrap">
       <table class="table align-middle mb-0" id="line-table">
         <thead>
@@ -102,26 +179,32 @@
               <td data-label="Account">
                 <select class="form-select form-select-sm" name="account_id_{{ i }}" aria-label="Account">
                   <option value="">— select account —</option>
-                  {% for a in accounts %}
-                    <option value="{{ a.id }}" {{ 'selected' if line and line.account_id == a.id }}>
-                      {{ a.code }} · {{ a.name }} ({{ a.category }})
-                    </option>
+                  {% for category, group in accounts|groupby('category') %}
+                  <optgroup label="{{ category }}">
+                    {% for a in group %}
+                      {% set picked_id = (line.account_id if line else (form.get('account_id_' ~ i) or ''))|string %}
+                      <option value="{{ a.id }}" {{ 'selected' if picked_id == a.id|string }}>
+                        {{ a.code }} · {{ a.name }}
+                      </option>
+                    {% endfor %}
+                  </optgroup>
                   {% endfor %}
                 </select>
               </td>
               <td data-label="Debit">
                 <input class="form-control form-control-sm text-end" name="debit_{{ i }}"
                        data-field="debit" inputmode="decimal" placeholder="0.00"
-                       value="{{ '%.2f'|format(line.debit) if line and line.debit else '' }}">
+                       value="{{ '%.2f'|format(line.debit) if line and line.debit else (form.get('debit_' ~ i, '') if form else '') }}">
               </td>
               <td data-label="Credit">
                 <input class="form-control form-control-sm text-end" name="credit_{{ i }}"
                        data-field="credit" inputmode="decimal" placeholder="0.00"
-                       value="{{ '%.2f'|format(line.credit) if line and line.credit else '' }}">
+                       value="{{ '%.2f'|format(line.credit) if line and line.credit else (form.get('credit_' ~ i, '') if form else '') }}">
               </td>
               <td data-label="Description">
                 <input class="form-control form-control-sm" name="description_{{ i }}"
-                       value="{{ line.description or '' if line else '' }}" placeholder="Optional">
+                       value="{{ (line.description or '') if line else (form.get('description_' ~ i, '') if form else '') }}"
+                       placeholder="Optional">
               </td>
             </tr>
           {% endfor %}
@@ -134,7 +217,12 @@
         <div class="item"><span>Total Credit</span><strong id="total-credit">Rs. 0.00</strong></div>
         <div class="item"><span>Difference</span><strong id="total-diff">Rs. 0.00</strong></div>
         <div class="item"><span class="status-pill bad" id="balance-status">Enter amounts</span></div>
+        <div class="item">
+          <button class="btn btn-sm btn-soft" type="button" id="auto-balance"
+                  title="Put the missing amount on the other side">Auto-balance</button>
+        </div>
       </div>
+      <p class="amount-words" id="amount-words">In words: —</p>
       <div class="d-flex flex-wrap gap-2 mt-3">
         <button class="btn btn-primary" type="submit" name="action" value="post" id="post-btn" disabled>
           {{ icon('check') }} Post Entry
@@ -151,4 +239,8 @@
     </div>
   </div>
 </form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/voucher.js') }}?v={{ asset_v }}"></script>
 {% endblock %}
