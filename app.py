@@ -77,7 +77,41 @@ def create_app(config_object=Config):
     register_admin(app)
     with app.app_context():
         db.create_all()
+    _bootstrap_demo_accounts(app)
     return app
+
+
+def _bootstrap_demo_accounts(app):
+    """On a serverless deploy, give every fresh instance the demo accounts.
+
+    Vercel (and any read-only bundle host) starts with an empty writable /tmp
+    per instance, so the seeded logins would only exist on the instance that
+    happened to copy the bundled database.  When the database has no users at
+    all, the demo datasets are created through the normal accounting engine —
+    the same code path as `python seed_*.py`.
+    """
+    if os.environ.get("ACCOUNTING_PRO_AUTO_SEED", "1") == "0":
+        return
+    try:
+        from config import IS_SERVERLESS
+    except Exception:
+        return
+    if not IS_SERVERLESS:
+        return
+    from models import User
+    try:
+        with app.app_context():
+            if User.query.count() > 0:
+                return
+            import seed_mayo
+            import seed_demo
+            import seed_showcase
+            seed_mayo.seed(app=app)
+            seed_demo.build(app=app)
+            seed_showcase.build(app=app)
+            app.logger.info("demo datasets seeded for this instance")
+    except Exception:                                   # never break a cold start
+        app.logger.exception("demo bootstrap failed")
 
 
 # ---------------------------------------------------------------------------

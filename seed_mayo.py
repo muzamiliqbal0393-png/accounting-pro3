@@ -128,8 +128,8 @@ PRODUCTS = [
 ]
 
 
-def seed(reset=False):
-    app = create_app()
+def seed(reset=False, app=None):
+    app = app or create_app()
     with app.app_context():
         existing = Business.query.filter_by(name=BUSINESS_NAME).first()
         if existing and not reset:

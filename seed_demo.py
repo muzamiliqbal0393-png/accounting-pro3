@@ -25,8 +25,8 @@ DEMO_EMAIL = "demo@accountingpro.local"
 DEMO_PASSWORD = "Demo12345"
 
 
-def build():
-    app = create_app()
+def build(app=None):
+    app = app or create_app()
     with app.app_context():
         if User.query.filter_by(email=DEMO_EMAIL).first():
             print("Demo user already exists - nothing to do.")

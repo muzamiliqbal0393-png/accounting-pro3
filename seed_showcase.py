@@ -32,8 +32,8 @@ DEMO_PASSWORD = "Demo12345"
 BUSINESS_NAME = "Al-Noor Traders"
 
 
-def build():
-    app = create_app()
+def build(app=None):
+    app = app or create_app()
     with app.app_context():
         if User.query.filter_by(email=DEMO_EMAIL).first():
             print("Showcase user already exists — nothing to do.")
