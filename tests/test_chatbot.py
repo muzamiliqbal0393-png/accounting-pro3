@@ -70,3 +70,63 @@ def test_engine_has_no_external_dependency():
     source = open(chatbot.__file__).read()
     for forbidden in ("requests", "openai", "anthropic", "http://", "https://"):
         assert forbidden not in source
+
+
+# ---------------------------------------------------------------------------
+# language handling and business knowledge (v2 engine)
+# ---------------------------------------------------------------------------
+def test_urdu_question_gets_an_urdu_answer(client):
+    data = _ask(client, "ٹرائل بیلنس کیا ہے؟")
+    assert data["lang"] == "ur"
+    assert data["intent"] == "trial_balance"
+    assert any("\u0600" <= ch <= "\u06ff" for ch in data["reply"])
+
+
+def test_roman_urdu_gets_a_roman_answer(client):
+    data = _ask(client, "depreciation kaise lagate hain?")
+    assert data["lang"] == "roman"
+    assert data["intent"] == "depreciation"
+    assert "Depreciation" in data["reply"]
+
+
+def test_english_stays_english(client):
+    data = _ask(client, "How do I post a voucher?")
+    assert data["lang"] == "en"
+    assert data["intent"] == "voucher"
+
+
+def test_language_question_is_answered(client):
+    data = _ask(client, "aap kis language me baat karte hain?")
+    assert data["intent"] == "language"
+    assert "English" in data["reply"] and "اردو" in data["reply"]
+
+
+def test_knows_business_concepts(client):
+    for question, intent in (("what is debit and credit", "debit_credit"),
+                             ("accrual basis kya hota hai", "accrual"),
+                             ("capital aur drawings me farq", "capital"),
+                             ("sales tax kaise record karun", "tax"),
+                             ("salary ka voucher kaise banao", "payroll")):
+        assert _ask(client, question)["intent"] == intent
+
+
+def test_live_business_snapshot_uses_own_books(client, seeded):
+    data = _ask(client, "my business figures")
+    assert data["intent"] == "who_am_i"
+    assert "Test Traders" in data["reply"]
+    assert "Revenue" in data["reply"]
+
+
+def test_live_urdu_snapshot(client, seeded):
+    data = _ask(client, "میرے کاروبار کے اعداد بتائیں")
+    assert data["intent"] == "who_am_i"
+    assert "Test Traders" in data["reply"]
+    assert "آمدنی" in data["reply"] or "نقدی" in data["reply"]
+
+
+def test_live_profit_figures(client, seeded):
+    data = _ask(client, "mera profit kitna hai")
+    assert data["intent"] == "who_am_i"
+    assert "Net profit" in data["reply"]
+    data = _ask(client, "show my top products")
+    assert "Top products" in data["reply"] or "No products" in data["reply"]

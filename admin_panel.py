@@ -241,6 +241,19 @@ def _admin_clear(ip):
 
 
 def register_admin(app):
+    # every admin route hangs off one secret, configurable prefix
+    ADMIN_PREFIX = app.config.get("ADMIN_PATH", "/admin-portal-7h2k").rstrip("/")
+
+
+    @app.after_request
+    def _admin_noindex(response):
+        try:
+            if request.path.startswith(ADMIN_PREFIX):
+                response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+                response.headers["Cache-Control"] = "no-store"
+        except Exception:
+            pass
+        return response
 
     @app.context_processor
     def admin_context():
@@ -248,7 +261,7 @@ def register_admin(app):
         return {"admin_email": email, "admin_name": name,
                 "admin_signed_in": bool(session.get("admin_ok"))}
 
-    @app.route("/admin/login", methods=["GET", "POST"])
+    @app.route(f"{ADMIN_PREFIX}/login", methods=["GET", "POST"])
     def admin_login():
         email, password, name = _admin_credentials(app)
         if session.get("admin_ok"):
@@ -273,7 +286,7 @@ def register_admin(app):
                 session.permanent = True
                 _audit_admin("login", {"email": email, "ip": request.remote_addr})
                 nxt = request.args.get("next") or url_for("admin_dashboard")
-                if not nxt.startswith("/admin"):
+                if not nxt.startswith(ADMIN_PREFIX):
                     nxt = url_for("admin_dashboard")
                 return redirect(nxt)
             error = ("Email or password is incorrect. The administrator sign-in is "
@@ -283,7 +296,7 @@ def register_admin(app):
                                                   "ip": client_ip})
         return render_template("admin/login.html", error=error)
 
-    @app.route("/admin/logout", methods=["POST", "GET"])
+    @app.route(f"{ADMIN_PREFIX}/logout", methods=["POST", "GET"])
     def admin_logout():
         if session.get("admin_ok"):
             _audit_admin("logout", {"email": session.get("admin_email")})
@@ -292,7 +305,7 @@ def register_admin(app):
         flash("Signed out of the administrator panel.", "success")
         return redirect(url_for("admin_login"))
 
-    @app.route("/admin")
+    @app.route(f"{ADMIN_PREFIX}")
     @admin_required
     def admin_dashboard():
         stats = _overview()
@@ -333,13 +346,13 @@ def register_admin(app):
         session["admin_seen_at"] = datetime.utcnow().isoformat()
         return template
 
-    @app.route("/admin/messages")
+    @app.route(f"{ADMIN_PREFIX}/messages")
     @admin_required
     def admin_messages():
         return render_template("admin/messages.html",
                                messages=_contact_messages())
 
-    @app.route("/admin/chats")
+    @app.route(f"{ADMIN_PREFIX}/chats")
     @admin_required
     def admin_chats():
         """Pro Bot transcripts — every question asked on the site, grouped by session."""
@@ -367,7 +380,7 @@ def register_admin(app):
         return render_template("admin/chats.html", sessions=ordered, users=users,
                                total=len(rows), today=date.today())
 
-    @app.route("/admin/businesses")
+    @app.route(f"{ADMIN_PREFIX}/businesses")
     @admin_required
     def admin_businesses():
         q = (request.args.get("q") or "").strip()
@@ -390,7 +403,7 @@ def register_admin(app):
         return render_template("admin/businesses.html", rows=rows, q=q,
                                show_empty=show_empty)
 
-    @app.route("/admin/business/<int:business_id>")
+    @app.route(f"{ADMIN_PREFIX}/business/<int:business_id>")
     @admin_required
     def admin_business_detail(business_id):
         business = db.session.get(Business, business_id)
@@ -420,7 +433,7 @@ def register_admin(app):
                                books=books, adjusted=adjusted,
                                post_closing=post_closing, pl=pl)
 
-    @app.route("/admin/users")
+    @app.route(f"{ADMIN_PREFIX}/users")
     @admin_required
     def admin_users():
         q = (request.args.get("q") or "").strip()
@@ -439,7 +452,7 @@ def register_admin(app):
                                business_counts=business_counts,
                                voucher_counts=voucher_counts)
 
-    @app.route("/admin/activity")
+    @app.route(f"{ADMIN_PREFIX}/activity")
     @admin_required
     def admin_activity():
         page = max(1, int(request.args.get("page", 1) or 1))
@@ -457,7 +470,7 @@ def register_admin(app):
                                page=page, pages=pages, action=action,
                                users=users, businesses=businesses)
 
-    @app.route("/admin/reports")
+    @app.route(f"{ADMIN_PREFIX}/reports")
     @admin_required
     def admin_reports():
         """Cross-business view: what every set of books adds up to."""

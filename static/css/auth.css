@@ -169,7 +169,7 @@
 }
 .ac-logo svg { width: 38px; height: 38px; color: #fff; }
 .ac-logo-img { background: none; box-shadow: none; }
-.ac-logo-img { width: 72px; height: 72px; }
+.ac-logo-img { width: 92px; height: 92px; }
 .ac-logo-img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 22px rgba(29, 78, 216, .28)); }
 .ac-brand {
   margin: 0;
@@ -355,7 +355,7 @@
   .auth-mini-brand { display: flex; }
 }
 @media (max-width: 575.98px) {
-  .ac-logo { width: 64px; height: 64px; margin-bottom: 10px; }
+  .ac-logo { width: 78px; height: 78px; margin-bottom: 12px; }
   .ac-logo svg { width: 30px; height: 30px; }
   .ac-field .form-control, .ac-btn-primary { height: 47px; }
   .ac-row { flex-wrap: wrap; }

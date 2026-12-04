@@ -134,9 +134,11 @@ ENGINE_OPTIONS = ({"connect_args": {"auth_token": TURSO_AUTH_TOKEN}}
 class Config:
     """Base configuration shared by every environment."""
 
-    # --- Administrator panel -------------------------------------------
-    # Separate sign-in for /admin. Change these (or set the environment
-    # variables) before putting the system in front of real users.
+    # --- Administrator area --------------------------------------------
+    # The admin area does not live at /admin any more: it sits on its own
+    # secret URL, with its own sign-in. Nothing inside the app links to it.
+    # Change the path (or the credentials) with environment variables.
+    ADMIN_PATH = os.environ.get("ACCOUNTING_PRO_ADMIN_PATH", "/admin-portal-7h2k").rstrip("/")
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@accountingpro.local")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@12345")
     ADMIN_NAME = os.environ.get("ADMIN_NAME", "System Administrator")

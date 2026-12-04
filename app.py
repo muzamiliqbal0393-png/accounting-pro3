@@ -848,7 +848,6 @@ def register_routes(app):
     def robots_txt():
         """Keep the administrator area out of search engines."""
         body = ("User-agent: *\n"
-                "Disallow: /admin\n"
                 "Disallow: /login\n"
                 "Disallow: /register\n"
                 "Disallow: /forgot-password\n"
@@ -1767,35 +1766,98 @@ def register_routes(app):
 
     # -- assistant (local rules engine, transcripts stored in chat_messages) --
     def _chat_context():
-        """Live figures for the assistant — only ever the caller's own business."""
+        """Live figures for the assistant — only ever the caller's own business.
+
+        The assistant answers from these numbers, so anything the dashboard or a
+        report can show is injected here: profile, period, income statement,
+        balance sheet totals, cash, stock, products, counts, latest activity.
+        """
         ctx = {"business": None, "vouchers": None, "tb": None,
                "net_profit": None, "cash": None}
         business = get_business()
         if not business:
             return ctx
         start, end = period_range()
-        active = business.active_period()
+        ctx["business_id"] = business.id
         ctx["business"] = {
             "name": business.name,
+            "owner": getattr(business, "owner_name", None),
+            "type": getattr(business, "business_type", None),
+            "address": getattr(business, "address", None),
+            "phone": getattr(business, "phone", None),
+            "email": getattr(business, "email", None),
+            "currency": business.currency,
+            "method": getattr(business, "accounting_method", None),
             "period": (f"{start.strftime('%d %b %Y')} – {end.strftime('%d %b %Y')}"
                        if start and end else None),
-            "currency": business.currency,
+            "logo": bool(getattr(business, "logo", None)),
+            "periods": len(business.periods) if hasattr(business, "periods") else None,
         }
-        ctx["business_id"] = business.id
         ctx["vouchers"] = (JournalEntry.query
                            .filter_by(business_id=business.id, status="posted").count())
         tb = trial_balance(business.id, start, end)
         ctx["tb"] = {"debit": tb["total_debit"], "credit": tb["total_credit"],
-                     "balanced": tb["is_balanced"]}
+                     "balanced": tb["is_balanced"],
+                     "accounts": len(tb.get("rows") or [])}
         try:
-            pl = profit_and_loss(business.id, start, end)
-            ctx["net_profit"] = pl.get("net_profit", pl.get("net_loss"))
+            summary = analytics.dashboard_summary(business.id, start, end)
+            ctx["summary"] = {
+                "revenue": summary["total_income"],
+                "expenses": summary["total_expenses"],
+                "gross_profit": (summary["gross_profit"] if summary["is_gross_profit"]
+                                 else -summary["gross_loss"]),
+                "net_profit": (summary["net_profit"] if summary["is_profit"]
+                               else -summary["net_loss"]),
+                "assets": summary["total_assets"],
+                "liabilities": summary.get("total_liabilities"),
+                "equity": summary.get("owner_capital"),
+                "receivable": summary.get("receivable"),
+                "payable": summary.get("payable"),
+                "cash_balance": summary.get("cash_balance"),
+                "has_data": summary.get("has_data"),
+            }
+            ctx["net_profit"] = ctx["summary"]["net_profit"]
+            ctx["cash"] = ctx["summary"]["cash_balance"]
         except Exception:
-            pass
+            ctx["summary"] = None
         try:
-            ctx["cash"] = cash_balance(business.id, start, end)
+            ctx["products"] = analytics.product_performance(business.id)[:5]
         except Exception:
-            pass
+            ctx["products"] = []
+        try:
+            ctx["counts"] = {
+                "accounts": Account.query.filter_by(business_id=business.id).count(),
+                "entries": JournalEntry.query.filter_by(business_id=business.id).count(),
+                "posted": JournalEntry.query.filter_by(business_id=business.id,
+                                                       status="posted").count(),
+                "drafts": JournalEntry.query.filter_by(business_id=business.id,
+                                                       status="draft").count(),
+                "adjustments": Adjustment.query.filter_by(business_id=business.id).count(),
+                "products": Product.query.filter_by(business_id=business.id).count(),
+                "budgets": Budget.query.filter_by(business_id=business.id).count(),
+            }
+        except Exception:
+            ctx["counts"] = None
+        try:
+            latest = (JournalEntry.query.filter_by(business_id=business.id)
+                      .order_by(JournalEntry.id.desc()).first())
+            ctx["latest_voucher"] = ({"no": latest.voucher_no,
+                                      "date": latest.entry_date.strftime("%d %b %Y"),
+                                      "amount": latest.total_debit,
+                                      "type": latest.entry_type,
+                                      "status": latest.status} if latest else None)
+        except Exception:
+            ctx["latest_voucher"] = None
+        try:
+            active = business.active_period()
+            ctx["period_active"] = bool(active)
+        except Exception:
+            ctx["period_active"] = None
+        if ctx["cash"] is None:
+            try:
+                ctx["cash"] = cash_balance(business.id, start, end)
+            except Exception:
+                pass
         return ctx
 
     @app.route("/api/chat", methods=["POST"])
@@ -1836,6 +1898,7 @@ def register_routes(app):
         db.session.commit()
 
         return jsonify({"reply": result["reply"], "intent": result["intent"],
+                        "lang": result.get("lang", "en"),
                         "quick": result.get("quick", []), "session": session_id})
 
     @app.route("/api/chat/history")
