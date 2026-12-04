@@ -110,6 +110,10 @@ def _bootstrap_demo_accounts(app):
     try:
         with app.app_context():
             present = {u.email for u in User.query.filter(User.email.in_(demo_emails))}
+            BOOTSTRAP_REPORT["before"] = sorted(present)
+            BOOTSTRAP_REPORT["uri_scheme"] = str(
+                app.config.get("SQLALCHEMY_DATABASE_URI", "")).split(":")[0]
+            BOOTSTRAP_REPORT["user_total"] = User.query.count()
         if len(present) == len(demo_emails):
             return
         # each dataset is optional: a deployment may ship only some of them
@@ -126,8 +130,10 @@ def _bootstrap_demo_accounts(app):
                 BOOTSTRAP_REPORT["errors"][module_name] = f"{type(exc).__name__}: {exc}"
                 app.logger.exception("seed %s failed", module_name)
         with app.app_context():
-            count = User.query.count()
-        app.logger.info("demo bootstrap finished: %s users", count)
+            done_emails = sorted(u.email for u in User.query.filter(User.email.in_(demo_emails)))
+            BOOTSTRAP_REPORT["after"] = done_emails
+            BOOTSTRAP_REPORT["user_total_after"] = User.query.count()
+        app.logger.info("demo bootstrap finished: %s", done_emails)
     except Exception:                                   # never break a cold start
         app.logger.exception("demo bootstrap failed")
 
