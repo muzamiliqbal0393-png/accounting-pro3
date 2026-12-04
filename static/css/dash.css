@@ -262,16 +262,16 @@
 .dx-table-prod tbody tr:last-child .dx-bar { display: none; }
 .dx-table-recent { table-layout: fixed; }
 .dx-table-recent th:nth-child(1), .dx-table-recent td:nth-child(1) { width: 15%; }
-.dx-table-recent th:nth-child(2), .dx-table-recent td:nth-child(2) { width: 27%; }
-.dx-table-recent th:nth-child(3), .dx-table-recent td:nth-child(3) { width: 18%; }
-.dx-table-recent th:nth-child(4), .dx-table-recent td:nth-child(4) { width: 22%; }
+.dx-table-recent th:nth-child(2), .dx-table-recent td:nth-child(2) { width: 25%; }
+.dx-table-recent th:nth-child(3), .dx-table-recent td:nth-child(3) { width: 21%; }
+.dx-table-recent th:nth-child(4), .dx-table-recent td:nth-child(4) { width: 21%; }
 .dx-table-recent th:nth-child(5), .dx-table-recent td:nth-child(5) { width: 18%; }
 .dx-table-recent td, .dx-table-recent th { padding: 6px 4px; overflow: hidden; }
 .dx-table-recent .dx-desc { max-width: 100%; }
 .dx-table-recent .dx-nowrap { font-size: 11px; }
 .dx-table-recent .dx-amount { font-size: 11px; letter-spacing: -.01em; }
 .dx-table-recent .dx-status { padding: 2px 6px; font-size: 9.5px; }
-.dx-table-recent .dx-pill { font-size: 9px; padding: 2px 5px; }
+.dx-table-recent .dx-pill { font-size: 9px; padding: 2px 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
 .dx-ptile {
   display: inline-grid; place-items: center; width: 24px; height: 24px;
   border-radius: 8px; background: linear-gradient(135deg, #eaf0ff, #f1ecff);
@@ -336,15 +336,39 @@
 }
 .dx-online i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .2); }
 
+/* the recent table sizes itself to its content; only the description clips */
+.dx-table-recent { table-layout: auto; }
+.dx-table-recent th, .dx-table-recent td { white-space: nowrap; padding: 6px 5px; }
+.dx-table-recent td:nth-child(2), .dx-table-recent th:nth-child(2) { width: 34%; }
+.dx-table-recent .dx-desc {
+  display: block; max-width: 104px; overflow: hidden; text-overflow: ellipsis;
+}
+.dx-table-recent .dx-amount { font-size: 11px; }
+.dx-table-recent .dx-nowrap { font-size: 11px; }
+.dx-table-recent .dx-pill { font-size: 8.8px; padding: 2px 5px; }
+.dx-table-recent .dx-status { font-size: 9.2px; padding: 2px 6px; }
+@media (max-width: 1440px) {
+  .dx-table-recent .dx-desc { max-width: 74px; }
+  .dx-table-recent .dx-amount, .dx-table-recent .dx-nowrap { font-size: 10.5px; }
+  .dx-table-recent .dx-pill { font-size: 8.2px; }
+}
+@media (max-width: 1380px) {
+  .dx-table-recent .dx-desc { max-width: 52px; }
+  .dx-table-recent th, .dx-table-recent td { padding: 6px 4px; }
+}
+
 /* ------------------------------ responsive ------------------------------- */
-@media (max-width: 1280px) {
-  .dx-row-a, .dx-row-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1439px) {
+  .dx-row-a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dx-quick { grid-column: span 2; }
   .dx-quick-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dx-row-b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dx-row-b > :first-child { grid-column: span 2; }
 }
 @media (max-width: 1080px) {
   .dx-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dx-row-a, .dx-row-b { grid-template-columns: minmax(0, 1fr); }
+  .dx-row-b > :first-child { grid-column: auto; }
   .dx-quick { grid-column: auto; }
   .dx-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -364,6 +388,13 @@
   .dx-foot-copy { margin-left: 0; }
   .dx-table td, .dx-table th { padding: 7px 5px; }
   .dx-desc { max-width: 130px; }
+}
+@media (max-width: 560px) {
+  /* phones: the type pill moves into the description line, the table fits */
+  .dx-table-recent th:nth-child(3), .dx-table-recent td:nth-child(3) { display: none; }
+  .dx-table-recent .dx-desc { max-width: 70px; }
+  .dx-table-recent .dx-amount, .dx-table-recent .dx-nowrap { font-size: 10px; }
+  .dx-table-recent .dx-status { font-size: 8.6px; padding: 2px 5px; }
 }
 @media (max-width: 430px) {
   .dx-kpis { grid-template-columns: minmax(0, 1fr); }
