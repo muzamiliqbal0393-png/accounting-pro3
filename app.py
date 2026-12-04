@@ -816,6 +816,34 @@ def register_routes(app):
                                previous_start=prev_start, previous_end=prev_end,
                                user_first_name=(current_user().name or "there").split(" ")[0])
 
+    # -- deployment diagnostics --------------------------------------------
+    @app.route("/healthz")
+    def healthz():
+        """Public, read-only facts about this instance (used to verify deploys)."""
+        import config as cfg
+        from models import JournalEntry
+        bundle = os.path.join(cfg.BASE_DIR, cfg.DB_FILENAME)
+        target = os.path.join(cfg.DATA_DIR, cfg.DB_FILENAME)
+        payload = {
+            "app": app.config.get("APP_NAME", "ACCOUNTING PRO"),
+            "serverless": cfg.IS_SERVERLESS,
+            "data_dir": cfg.DATA_DIR,
+            "db_target": target,
+            "db_target_exists": os.path.exists(target),
+            "db_target_bytes": os.path.getsize(target) if os.path.exists(target) else 0,
+            "bundle_db": bundle,
+            "bundle_db_exists": os.path.exists(bundle),
+            "bundle_db_bytes": os.path.getsize(bundle) if os.path.exists(bundle) else 0,
+            "seed_from_bundle": cfg.SEED_FROM_BUNDLE,
+        }
+        try:
+            from models import User
+            payload["users"] = User.query.count()
+            payload["vouchers"] = JournalEntry.query.count()
+        except Exception as exc:                        # pragma: no cover
+            payload["db_error"] = str(exc)
+        return jsonify(payload)
+
     # -- global search -----------------------------------------------------
     @app.route("/search")
     @login_required
