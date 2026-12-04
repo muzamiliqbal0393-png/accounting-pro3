@@ -38,6 +38,33 @@ from accounting.ledger import (account_balances, cash_balance, ledger_rows,
                                posted_journal_lines, subcategory_items,
                                sum_subcategories)
 from accounting.reports import journal_rows
+
+# ---------------------------------------------------------------------------
+# Asset versioning
+# ---------------------------------------------------------------------------
+def _asset_version():
+    """A short token that changes on every deployment.
+
+    Static files are served with a long cache lifetime, so a visitor who keeps
+    an old stylesheet can end up with new HTML + old CSS — which is exactly how
+    an un-sized inline SVG turns into a full-page icon. Tying every ?v= to the
+    deployed commit makes that pairing impossible.
+    """
+    sha = os.environ.get("VERCEL_GIT_COMMIT_SHA", "")
+    if not sha:
+        try:
+            import subprocess
+            sha = subprocess.check_output(
+                ["git", "rev-parse", "--short=8", "HEAD"],
+                stderr=subprocess.DEVNULL, timeout=3).decode().strip()
+        except Exception:
+            sha = ""
+    return (sha or "20261122")[:8]
+
+
+ASSET_V = _asset_version()
+
+
 from accounting.trial_balance import (trial_balance, adjusted_trial_balance,
                                       post_closing_trial_balance)
 from accounting.financial_statements import (trading_account, profit_and_loss,
@@ -455,6 +482,7 @@ def register_jinja(app):
             "csrf_token": lambda: session.get("_csrf", ""),
             "currency_symbol": "Rs.",
             "app_name": "ACCOUNTING PRO",
+            "asset_v": ASSET_V,
             "today": date.today(),
             "active_period": business.active_period() if business else None,
             "categories": CATEGORIES,

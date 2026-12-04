@@ -51,5 +51,5 @@
     <div class="pb-foot">Answers from your own data · every message is stored</div>
   </section>
 </div>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
-<script src="{{ url_for('static', filename='js/chatbot.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}?v={{ asset_v }}">
+<script src="{{ url_for('static', filename='js/chatbot.js') }}?v={{ asset_v }}" defer></script>

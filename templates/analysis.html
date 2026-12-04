@@ -138,8 +138,8 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
 <script>
 const C = {{ chart|tojson }};
 

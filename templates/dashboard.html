@@ -5,7 +5,7 @@
 {% block crumb %}Financial overview{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dash.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dash.css') }}?v={{ asset_v }}">
 {% endblock %}
 
 {% block content %}
@@ -242,12 +242,12 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
 <script>
   window.DX = {{ chart_data|tojson }};
   window.DX.profit_value = {{ (summary.net_profit if summary.is_profit else -summary.net_loss)|float }};
   window.DX.expense_split = {{ expense_breakdown|tojson }};
 </script>
-<script src="{{ url_for('static', filename='js/dash.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dash.js') }}?v={{ asset_v }}"></script>
 {% endblock %}

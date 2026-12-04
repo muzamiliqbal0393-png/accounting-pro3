@@ -13,10 +13,25 @@
   <link rel="manifest" href="{{ url_for('manifest') }}">
   <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    /* Inline safety net (deliberately duplicated from style.css): the page is
+       rendered fresh on every request, so this rule is always the newest copy.
+       If a browser still holds an older stylesheet that does not size an inline
+       SVG, that SVG renders at its default 300x150 — one missing rule turns a
+       13px chevron into a full-screen shape. These caps make that impossible;
+       real icon rules have higher specificity and still win. */
+    .topbar svg, .sidebar svg, .alert svg, .tbar-company svg, .fy-pill svg,
+    .bell-btn svg, .btn svg, .dx-btn svg, .nav-link svg,
+    .list-group-item svg {
+      max-width: 22px;
+      max-height: 22px;
+      flex-shrink: 0;
+    }
+  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
   {% block head %}{% endblock %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261122" >
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v={{ asset_v }}" >
 </head>
 <body>
 {% if current_user %}
@@ -138,8 +153,8 @@
             <small>Company</small>
             <strong>{{ business.name or 'Set up your business' }}</strong>
           </span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </a>
         <div class="dropdown fy-pill-wrap d-none d-xl-flex">
           <button class="fy-pill" type="button" data-bs-toggle="dropdown" aria-label="Accounting period">
@@ -232,11 +247,11 @@
   {% block auth %}{% endblock %}
 {% endif %}
 
-<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v={{ asset_v }}"></script>
 {% include "partials/probot.html" %}
 {% block scripts %}{% endblock %}
-<script src="{{ url_for('static', filename='js/app-shell.js') }}"></script>
-<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261122" defer></script>
+<script src="{{ url_for('static', filename='js/app-shell.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/motion.js') }}?v={{ asset_v }}" defer></script>
 </body>
 </html>

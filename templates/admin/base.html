@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#101D3A">
   <title>{% block title %}Administrator{% endblock %} · ACCOUNTING PRO Admin</title>
   <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
   <style>
     .adm-top { background:#101D3A; color:#fff; padding:8px 22px; display:flex; align-items:center;
                gap:14px; min-height:64px; flex-wrap:wrap; row-gap:8px;
@@ -129,7 +129,7 @@
       .adm-hero .ms-auto { margin-left:0 !important; }
     }
   </style>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261122">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v={{ asset_v }}">
 </head>
 <body style="background:#f4f6fb">
 
@@ -175,6 +175,6 @@
     {{ today|default('') }} {% if now %}· {{ now.strftime('%d %b %Y %H:%M') }} UTC{% endif %}
   </div>
 </main>
-<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261122" defer></script>
+<script src="{{ url_for('static', filename='js/motion.js') }}?v={{ asset_v }}" defer></script>
 </body>
 </html>

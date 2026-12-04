@@ -840,3 +840,28 @@ img { height: auto; }
   /* the banner and Quick Actions both carry this action on the dashboard */
   .topbar-actions > a.btn-primary { display: none !important; }
 }
+
+/* ==========================================================================
+   Icon safety net
+   --------------------------------------------------------------------------
+   An inline SVG with no explicit width/height renders at its default size
+   (300 × 150) the moment the stylesheet that sizes it is missing, cached or
+   out of date — one missing rule can turn a 13px chevron into a full-screen
+   shape. These caps are deliberately low-specificity and scoped to the app
+   chrome, so a real icon rule always wins and the chart sparklines are
+   untouched.
+   ========================================================================== */
+.topbar svg,
+.sidebar svg,
+.alert svg,
+.tbar-company svg,
+.fy-pill svg,
+.bell-btn svg,
+.btn svg,
+.dx-btn svg,
+.nav-link svg,
+.list-group-item svg {
+  max-width: 22px;
+  max-height: 22px;
+  flex-shrink: 0;
+}

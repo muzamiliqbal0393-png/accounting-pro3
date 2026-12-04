@@ -19,10 +19,10 @@
   <link rel="manifest" href="{{ url_for('manifest') }}">
   <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261122" >
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v={{ asset_v }}" >
 </head>
 <body class="auth-body">
 <div class="auth-shell">
@@ -90,9 +90,9 @@
     </div>
   </section>
 </div>
-<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}?v={{ asset_v }}"></script>
 {% include "partials/probot.html" %}
-<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261122" defer></script>
+<script src="{{ url_for('static', filename='js/motion.js') }}?v={{ asset_v }}" defer></script>
 </body>
 </html>

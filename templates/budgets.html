@@ -95,8 +95,8 @@
 
 {% block scripts %}
 {% if analyses %}
-<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
 <script>
 const B = {{ chart|tojson }};
 new Chart(document.getElementById("chartBudget"), {
