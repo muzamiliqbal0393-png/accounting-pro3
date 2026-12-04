@@ -182,6 +182,8 @@ html.mo-ready .mo.mo-wait { opacity: 0; }
 @media (max-width: 640px) {
   .pl-logo { width: 64px; height: 64px; border-radius: 17px; }
   .pl-word strong { font-size: 13.5px; letter-spacing: .13em; }
+  /* keep the last chip and the dots clear of the floating chatbot button */
+  .h3-hero-inner { padding-bottom: 54px; }
 }
 
 /* --------------------------- reduced motion ------------------------------ */
