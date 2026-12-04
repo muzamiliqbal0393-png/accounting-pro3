@@ -359,6 +359,7 @@
 
 /* ------------------------------ responsive ------------------------------- */
 @media (max-width: 1439px) {
+  .dx-table-recent .dx-desc { max-width: 160px; }
   .dx-row-a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dx-quick { grid-column: span 2; }
   .dx-quick-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -366,6 +367,7 @@
   .dx-row-b > :first-child { grid-column: span 2; }
 }
 @media (max-width: 1080px) {
+  .dx-table-recent .dx-desc { max-width: 240px; }
   .dx-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dx-row-a, .dx-row-b { grid-template-columns: minmax(0, 1fr); }
   .dx-row-b > :first-child { grid-column: auto; }
