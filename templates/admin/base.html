@@ -10,8 +10,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>
-    .adm-top { background:#101D3A; color:#fff; padding:0 22px; display:flex; align-items:center;
-               gap:18px; height:64px; position:sticky; top:0; z-index:20; }
+    .adm-top { background:#101D3A; color:#fff; padding:8px 22px; display:flex; align-items:center;
+               gap:14px; min-height:64px; flex-wrap:wrap; row-gap:8px;
+               position:sticky; top:0; z-index:20; }
     .adm-top .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; }
     .adm-top .brand img { width:34px; height:34px; border-radius:9px; }
     .adm-top .brand strong { font-size:14px; letter-spacing:.5px; display:block; line-height:1.1; }
@@ -45,8 +46,8 @@
                 font-weight:700; }
     .kpi strong { display:block; font-size:24px; line-height:1.25; color:#101D3A; font-weight:800; }
     .kpi small { color:#8a97b3; font-size:11.5px; }
-    .adm-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:16px; align-items:start; }
-    @media (max-width:1050px) { .adm-grid { grid-template-columns:1fr; } }
+    .adm-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; align-items:start; }
+    @media (max-width:1050px) { .adm-grid { grid-template-columns:minmax(0,1fr); } }
     .adm-card { background:#fff; border:1px solid #e3e8f2; border-radius:14px; overflow:hidden;
                 margin-bottom:16px; }
     .adm-card > header { padding:13px 16px; border-bottom:1px solid #eef1f7; display:flex;
@@ -70,6 +71,62 @@
                  font-size:10px; font-weight:800; border-radius:999px; padding:1px 6px;
                  vertical-align:1px; }
     .adm-foot { color:#8a97b3; font-size:11.5px; text-align:center; padding:18px 0 26px; }
+
+    /* ---------- fluid: every screen size, no horizontal scroll ---------- */
+    .adm-wrap { width:100%; }
+    .adm-grid > *, .kpi-grid > * { min-width:0; }
+    .adm-card .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch;
+                            scrollbar-width:thin; }
+    .adm-card .table-wrap > table { min-width:0; }
+    .adm-card .table th, .adm-card .table td { white-space:nowrap; }
+    @media (max-width: 780px) {
+      /* classic scroll-shadow so it is obvious the table scrolls sideways */
+      .adm-card .table-wrap {
+        background:
+          linear-gradient(90deg, #fff 30%, rgba(255,255,255,0)) left center,
+          linear-gradient(270deg, #fff 30%, rgba(255,255,255,0)) right center,
+          radial-gradient(farthest-side at 0 50%, rgba(16,29,58,.16), rgba(16,29,58,0)) left center,
+          radial-gradient(farthest-side at 100% 50%, rgba(16,29,58,.16), rgba(16,29,58,0)) right center;
+        background-repeat: no-repeat;
+        background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+        background-attachment: local, local, scroll, scroll;
+      }
+    }
+    .adm-hero h1 { font-size:clamp(17px, 2.2vw, 22px); }
+    .kpi strong { font-size:clamp(19px, 2.4vw, 24px); }
+    .adm-list li span { min-width:0; }
+    .adm-list li span:not(.when):not(.adm-tag) { overflow-wrap:anywhere; }
+
+    @media (max-width: 1024px) {
+      .adm-nav { order:3; width:100%; flex-wrap:nowrap; overflow-x:auto;
+                 padding-bottom:2px; scrollbar-width:thin; }
+      .adm-nav a { white-space:nowrap; }
+      .adm-right .who { display:none; }
+    }
+    @media (max-width: 780px) {
+      .adm-top { padding:8px 12px; gap:10px; }
+      .adm-wrap { padding:14px; }
+      .adm-hero { padding:16px 16px; border-radius:13px; }
+      .adm-hero .pill { font-size:11px; padding:5px 10px; }
+      .adm-card > header { flex-wrap:wrap; row-gap:8px; }
+      .adm-card > header form { width:100%; flex-wrap:wrap; row-gap:8px; }
+      .adm-card > header form .form-control { flex:1 1 auto; min-width:0; }
+      .adm-card > header form .btn { flex:0 0 auto; white-space:nowrap; }
+      .kpi-grid { grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+      .kpi { padding:12px 13px; }
+      .adm-list li { flex-wrap:wrap; }
+      .adm-list .when { margin-left:0; width:100%; }
+    }
+    @media (max-width: 520px) {
+      .adm-top .brand span span { display:none; }        /* keep the brand compact */
+      .adm-btn-open { display:none; }                    /* open-app button off on phones */
+      .adm-card > header form .form-control { flex:1 1 100%; }   /* search input on its own line */
+      .adm-card > header h3 { font-size:13.5px; }
+      .adm-card { border-radius:12px; }
+      .kpi-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .adm-hero { flex-direction:column; align-items:flex-start; }
+      .adm-hero .ms-auto { margin-left:0 !important; }
+    }
   </style>
 </head>
 <body style="background:#f4f6fb">
