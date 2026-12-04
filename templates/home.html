@@ -1,7 +1,6 @@
 {% extends 'home_layout.html' %}
 {% from 'partials/icons.html' import icon %}
 {% block title %}ACCOUNTING PRO — Smart. Secure. Scalable. Complete Accounting System{% endblock %}
-
 {% block home_content %}
 
 <!-- ============================== HERO ============================== -->
@@ -128,9 +127,12 @@
         <a class="h3-btn h3-btn-primary h3-btn-lg" href="{{ url_for('register') }}">
           {{ icon('arrow-right') }} Get Started Free
         </a>
-        <button class="h3-btn h3-btn-glass h3-btn-lg" type="button"
-                onclick="window.ProBot ? window.ProBot.open() : null">
-          {{ icon('user') }} Watch Demo
+        <button class="h3-btn h3-btn-glass h3-btn-lg" type="button" data-demo-open
+                aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px">
+            <path d="M8 5.5v13l11-6.5z"/>
+          </svg>
+          Watch Demo
         </button>
       </div>
 
@@ -603,4 +605,66 @@
   </div>
 </section>
 
+<!-- ============================== DEMO VIDEO ============================== -->
+<div class="h3-modal" id="demoModal" role="dialog" aria-modal="true"
+     aria-label="ACCOUNTING PRO product demo" aria-hidden="true">
+  <div class="h3-modal-box">
+    <div class="h3-modal-head">
+      <div>
+        <strong>60-second product tour</strong>
+        <small>Home page → sign in → vouchers → trial balance → statements → export → Pro Bot</small>
+      </div>
+      <button class="h3-modal-close" type="button" data-demo-close aria-label="Close the demo video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <video id="demoVideo" controls playsinline preload="none"
+           poster="{{ url_for('static', filename='video/demo-poster.jpg') }}">
+      <source src="{{ url_for('static', filename='video/demo.mp4') }}" type="video/mp4">
+      Your browser cannot play this video — the same tour is described in the Features section.
+    </video>
+    <div class="h3-modal-foot">
+      <span>{{ icon('shield') }} Recorded from the live application — real books, no mockups.</span>
+      <a class="h3-btn h3-btn-violet h3-btn-sm" href="{{ url_for('register') }}">Create free account</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal = document.getElementById("demoModal");
+  if (!modal) return;
+  var video = document.getElementById("demoVideo");
+  var lastFocus = null;
+
+  function open() {
+    lastFocus = document.activeElement;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".h3-modal-close").focus();
+  }
+  function close() {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (video) { video.pause(); }
+    if (lastFocus) { lastFocus.focus(); }
+  }
+
+  document.querySelectorAll("[data-demo-open]").forEach(function (btn) {
+    btn.addEventListener("click", open);
+  });
+  modal.querySelectorAll("[data-demo-close]").forEach(function (btn) {
+    btn.addEventListener("click", close);
+  });
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) close();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && modal.classList.contains("is-open")) close();
+  });
+})();
+</script>
 {% endblock %}

@@ -141,6 +141,7 @@
       <a href="{{ url_for('privacy') }}">Privacy Policy</a>
       <a href="{{ url_for('terms') }}">Terms &amp; Conditions</a>
       <a href="{{ url_for('index') }}#pricing">Pricing</a>
+      {% if request.endpoint == 'index' %}<a href="#" data-demo-open>Watch demo</a>{% endif %}
     </div>
   </div>
 
