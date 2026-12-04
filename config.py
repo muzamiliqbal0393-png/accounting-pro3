@@ -32,20 +32,47 @@ SEED_FROM_BUNDLE = os.environ.get("ACCOUNTING_PRO_SEED_FROM_BUNDLE", "1") != "0"
 DB_FILENAME = "accounting_pro.db"
 
 
+def _user_count(path):
+    """Number of user rows in a SQLite file (0 when unreadable / not a DB)."""
+    import sqlite3
+    try:
+        con = sqlite3.connect(path)
+        try:
+            return int(con.execute("SELECT COUNT(*) FROM users").fetchone()[0])
+        finally:
+            con.close()
+    except Exception:
+        return 0
+
+
 def prepare_data_dir():
-    """Make sure the writable data directory exists and holds a database.
+    """Make sure the writable data directory exists and holds the demo database.
 
     On a normal install this is a no-op: the database already sits next to the
     code.  In a serverless deployment the bundle is read-only, so the bundled
     demo database is copied into the temp directory once per instance.
+
+    A previously created *empty* shell (a /tmp volume that survived from an
+    earlier boot) is refreshed from the bundle, so the seeded demo accounts
+    (mayo@ / demo@ / ahmed@) are always present after a deploy.
     """
     os.makedirs(DATA_DIR, exist_ok=True)
     target = os.path.join(DATA_DIR, DB_FILENAME)
-    if os.path.exists(target):
-        return target
     bundled = os.path.join(BASE_DIR, DB_FILENAME)
-    if SEED_FROM_BUNDLE and os.path.exists(bundled):
+
+    if not (SEED_FROM_BUNDLE and os.path.exists(bundled)):
+        return target
+
+    if not os.path.exists(target):
         shutil.copyfile(bundled, target)
+        return target
+
+    # the target exists — replace it only when it holds no accounts at all
+    try:
+        if _user_count(target) == 0 and _user_count(bundled) > 0:
+            shutil.copyfile(bundled, target)
+    except Exception:
+        pass
     return target
 
 
