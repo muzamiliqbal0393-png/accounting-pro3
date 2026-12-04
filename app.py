@@ -81,6 +81,9 @@ def create_app(config_object=Config):
     return app
 
 
+BOOTSTRAP_REPORT = {"ran": False, "done": [], "errors": {}}
+
+
 def _bootstrap_demo_accounts(app):
     """On a serverless deploy, give every fresh instance the demo accounts.
 
@@ -90,7 +93,9 @@ def _bootstrap_demo_accounts(app):
     all, the demo datasets are created through the normal accounting engine —
     the same code path as `python seed_*.py`.
     """
+    BOOTSTRAP_REPORT["ran"] = True
     if os.environ.get("ACCOUNTING_PRO_AUTO_SEED", "1") == "0":
+        BOOTSTRAP_REPORT["errors"]["disabled"] = "ACCOUNTING_PRO_AUTO_SEED=0"
         return
     try:
         from config import IS_SERVERLESS
@@ -116,7 +121,9 @@ def _bootstrap_demo_accounts(app):
             try:
                 module = __import__(module_name)
                 getattr(module, runner)(app=app)
-            except Exception:
+                BOOTSTRAP_REPORT["done"].append(module_name)
+            except Exception as exc:
+                BOOTSTRAP_REPORT["errors"][module_name] = f"{type(exc).__name__}: {exc}"
                 app.logger.exception("seed %s failed", module_name)
         with app.app_context():
             count = User.query.count()
@@ -849,6 +856,7 @@ def register_routes(app):
             "bundle_db_exists": os.path.exists(bundle),
             "bundle_db_bytes": os.path.getsize(bundle) if os.path.exists(bundle) else 0,
             "seed_from_bundle": cfg.SEED_FROM_BUNDLE,
+            "bootstrap": BOOTSTRAP_REPORT,
             "db_kind": ("libsql" if str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).startswith("sqlite+libsql")
                         else "sqlite"),
             "commit": os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:12],
