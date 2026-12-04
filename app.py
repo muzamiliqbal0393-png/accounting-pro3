@@ -110,7 +110,7 @@ def _bootstrap_demo_accounts(app):
     try:
         with app.app_context():
             present = {u.email for u in User.query.filter(User.email.in_(demo_emails))}
-            BOOTSTRAP_REPORT["before"] = sorted(present)
+            BOOTSTRAP_REPORT["demo_present"] = len(present)
             BOOTSTRAP_REPORT["uri_scheme"] = str(
                 app.config.get("SQLALCHEMY_DATABASE_URI", "")).split(":")[0]
             BOOTSTRAP_REPORT["user_total"] = User.query.count()
@@ -131,7 +131,7 @@ def _bootstrap_demo_accounts(app):
                 app.logger.exception("seed %s failed", module_name)
         with app.app_context():
             done_emails = sorted(u.email for u in User.query.filter(User.email.in_(demo_emails)))
-            BOOTSTRAP_REPORT["after"] = done_emails
+            BOOTSTRAP_REPORT["demo_present_after"] = len(done_emails)
             BOOTSTRAP_REPORT["user_total_after"] = User.query.count()
         app.logger.info("demo bootstrap finished: %s", done_emails)
     except Exception:                                   # never break a cold start
@@ -873,9 +873,6 @@ def register_routes(app):
             from models import User
             payload["users"] = User.query.count()
             payload["vouchers"] = JournalEntry.query.count()
-            from models import Business
-            payload["businesses"] = [b.name for b in Business.query.order_by(Business.id).all()]
-            payload["user_emails"] = [u.email for u in User.query.order_by(User.id).all()]
         except Exception as exc:                        # pragma: no cover
             payload["db_error"] = str(exc)
         return jsonify(payload)
