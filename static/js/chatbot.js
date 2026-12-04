@@ -171,6 +171,10 @@
   }
 
   launcher.addEventListener("click", open);
+  /* any element in the page can open the assistant: data-pb-open */
+  document.querySelectorAll("[data-pb-open]").forEach(function (el) {
+    el.addEventListener("click", function (ev) { ev.preventDefault(); open(); });
+  });
   closeBtn.addEventListener("click", close);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && root.classList.contains("is-open")) close();

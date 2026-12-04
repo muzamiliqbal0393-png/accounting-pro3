@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
 {% from 'partials/icons.html' import icon %}
-{% from 'partials/macros.html' import status_badge %}
 {% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 {% block crumb %}Financial overview{% endblock %}
@@ -62,14 +61,12 @@
 </section>
 
 {% if not summary.has_data %}
-<div class="alert alert-info d-flex flex-wrap gap-2 align-items-center mt-3">
+<div class="dx-note">
   {{ icon('info') }}
-  <span class="flex-grow-1">
-    <strong>No transactions yet.</strong> All figures show Rs. 0.00 because nothing has been posted
-    in {{ period_label }}. Start by loading the standard chart of accounts, then record your vouchers.
-  </span>
-  <a class="btn btn-sm btn-primary" href="{{ url_for('accounts') }}">Chart of Accounts</a>
-  <a class="btn btn-sm btn-ghost" href="{{ url_for('transaction_new') }}">New Voucher</a>
+  <span><strong>No transactions yet.</strong> Every figure shows Rs. 0.00 because nothing has been
+    posted in {{ period_label }}. Load the standard chart of accounts, then record your vouchers.</span>
+  <a href="{{ url_for('accounts') }}">Chart of Accounts</a>
+  <a href="{{ url_for('transaction_new') }}">New Voucher</a>
 </div>
 {% endif %}
 
@@ -85,69 +82,80 @@
   ] %}
   {% for label, value, tone, ico, series_key, chip_text, hint in cards %}
   <article class="dx-kpi {{ tone }}" title="{{ hint }}">
-    <header>
+    <div class="dx-kpi-top">
       <span class="dx-kpi-ico">{{ icon(ico) }}</span>
       <span class="dx-kpi-label">{{ label }}</span>
-    </header>
+    </div>
     <strong class="dx-kpi-value">{{ value|rs0 }}</strong>
-    <div class="dx-kpi-foot">
-      {% if chip_text %}
-      <span class="dx-chip is-flat">{{ chip_text }}</span>
-      {% else %}
-      <span class="dx-chip" data-chip="{{ series_key }}">—</span>
-      {% endif %}
+    <div class="dx-kpi-bot">
+      <span class="dx-chip {{ 'is-flat' if chip_text else '' }}"
+            {% if not chip_text %}data-chip="{{ series_key }}"{% endif %}>{{ chip_text or '—' }}</span>
       {% if series_key %}
-      <svg class="dx-spark" viewBox="0 0 120 34" preserveAspectRatio="none"
+      <svg class="dx-spark" viewBox="0 0 120 40" preserveAspectRatio="none"
            data-spark="{{ series_key }}" aria-hidden="true"></svg>
       {% endif %}
-      <span class="dx-kpi-cap">{{ hint }}</span>
     </div>
   </article>
   {% endfor %}
 </div>
 
-<!-- ================= FINANCIAL PERFORMANCE · PROFIT TREND ================= -->
-<div class="dx-grid dx-grid-3">
+<!-- ============= FINANCIAL PERFORMANCE · PROFIT TREND · QUICK ACTIONS ====== -->
+<div class="dx-row dx-row-a">
 
-  <section class="dx-card dx-span-2">
+  <section class="dx-card">
     <header class="dx-card-head">
       <h3>{{ icon('chart') }} Financial Performance</h3>
-      <span class="dx-card-tag">Revenue vs Expenses · {{ period_label }}</span>
+      <span class="dx-card-tag">{{ period_label }}</span>
     </header>
     <div class="dx-chart dx-chart-bars"><canvas id="dxPerformance"></canvas></div>
+    <ul class="dx-key"><li><i class="k-rev"></i> Revenue</li><li><i class="k-exp"></i> Expenses</li></ul>
   </section>
 
   <section class="dx-card">
     <header class="dx-card-head">
       <h3>{{ icon('trending') }} Profit Trend</h3>
-      <span class="dx-card-tag">Net profit per month</span>
+      <span class="dx-key"><i class="k-net"></i> Net profit</span>
     </header>
     <div class="dx-chart"><canvas id="dxProfit"></canvas></div>
   </section>
+
+  <section class="dx-card dx-quick">
+    <header class="dx-card-head">
+      <h3>{{ icon('target') }} Quick Actions</h3>
+    </header>
+    <div class="dx-quick-grid">
+      <a href="{{ url_for('transaction_new') }}"><span class="qb qb-violet">{{ icon('plus') }}</span><b>New Voucher</b></a>
+      <a href="{{ url_for('ledger') }}"><span class="qb qb-blue">{{ icon('file-text') }}</span><b>View Ledger</b></a>
+      <a href="{{ url_for('account_create') }}"><span class="qb qb-green">{{ icon('layers') }}</span><b>Add Account</b></a>
+      <a href="{{ url_for('inventory') }}"><span class="qb qb-amber">{{ icon('box') }}</span><b>Manage Inventory</b></a>
+      <a href="{{ url_for('export_center') }}"><span class="qb qb-pink">{{ icon('download') }}</span><b>Generate Report</b></a>
+      <a href="{{ url_for('settings') }}"><span class="qb qb-slate">{{ icon('settings') }}</span><b>Settings</b></a>
+    </div>
+  </section>
 </div>
 
-<!-- ==================== RECENT TRANSACTIONS · QUICK ACTIONS ================ -->
-<div class="dx-grid dx-grid-3 mt-3">
+<!-- ========== RECENT TRANSACTIONS · TOP PRODUCTS · BUSINESS OVERVIEW ======== -->
+<div class="dx-row dx-row-b">
 
-  <section class="dx-card dx-span-2">
+  <section class="dx-card">
     <header class="dx-card-head">
       <h3>{{ icon('list') }} Recent Transactions</h3>
       <a class="dx-link" href="{{ url_for('transactions') }}">View All {{ icon('arrow-right') }}</a>
     </header>
     <div class="dx-table-wrap">
-      <table class="dx-table">
+      <table class="dx-table dx-table-recent">
         <thead>
-          <tr><th>Date</th><th>Description</th><th class="ta-r">Amount</th><th>Status</th></tr>
+          <tr><th>Date</th><th>Description</th><th>Type</th><th class="ta-r">Amount</th><th>Status</th></tr>
         </thead>
         <tbody>
-          {% for entry in recent[:6] %}
+          {% for entry in recent[:5] %}
           <tr>
             <td class="dx-nowrap">{{ entry.entry_date.strftime('%d %b %Y') }}</td>
             <td>
               <a class="dx-vno" href="{{ url_for('transaction_view', entry_id=entry.id) }}">{{ entry.voucher_no }}</a>
-              <span class="dx-desc">{{ entry.description or entry.entry_type }}
-                · <span class="dx-pill">{{ entry.entry_type }}</span></span>
+              <span class="dx-desc">{{ entry.description or '—' }}</span>
             </td>
+            <td><span class="dx-pill">{{ entry.entry_type }}</span></td>
             <td class="ta-r dx-amount">{{ entry.total_debit|rs0 }}</td>
             <td>
               {% if entry.status == 'posted' %}
@@ -160,30 +168,12 @@
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="4" class="dx-empty">No vouchers recorded in this period yet.</td></tr>
+          <tr><td colspan="5" class="dx-empty">No vouchers recorded in this period yet.</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </section>
-
-  <section class="dx-card dx-quick">
-    <header class="dx-card-head">
-      <h3>{{ icon('target') }} Quick Actions</h3>
-    </header>
-    <div class="dx-quick-grid">
-      <a href="{{ url_for('transaction_new') }}"><span class="qb qb-violet">{{ icon('plus') }}</span>New Voucher</a>
-      <a href="{{ url_for('ledger') }}"><span class="qb qb-blue">{{ icon('file-text') }}</span>View Ledger</a>
-      <a href="{{ url_for('account_create') }}"><span class="qb qb-green">{{ icon('layers') }}</span>Add Account</a>
-      <a href="{{ url_for('inventory') }}"><span class="qb qb-amber">{{ icon('box') }}</span>Manage Inventory</a>
-      <a href="{{ url_for('export_center') }}"><span class="qb qb-pink">{{ icon('download') }}</span>Generate Report</a>
-      <a href="{{ url_for('settings') }}"><span class="qb qb-slate">{{ icon('settings') }}</span>Settings</a>
-    </div>
-  </section>
-</div>
-
-<!-- ============ TOP PRODUCTS · BUSINESS OVERVIEW · EXPENSE ANALYSIS ========= -->
-<div class="dx-grid dx-grid-3 mt-3">
 
   <section class="dx-card">
     <header class="dx-card-head">
@@ -191,19 +181,27 @@
       <a class="dx-link" href="{{ url_for('products') }}">Manage</a>
     </header>
     {% if products %}
-    <ul class="dx-products">
-      {% set best = products[0].revenue if products[0].revenue else 1 %}
-      {% for p in products[:5] %}
-      <li>
-        <div class="dx-prod-row">
-          <span class="dx-prod-name">{{ p.name }}</span>
-          <span class="dx-prod-rev">{{ p.revenue|rs0 }}</span>
-        </div>
-        <div class="dx-prod-bar"><i style="width: {{ ((p.revenue / best) * 100)|round(1) }}%"></i></div>
-        <small>{{ p.stock }} in stock · profit {{ p.profit|rs0 }}</small>
-      </li>
-      {% endfor %}
-    </ul>
+    <div class="dx-table-wrap">
+      <table class="dx-table dx-table-prod">
+        <thead>
+          <tr><th>Product</th><th class="ta-r">Stock</th><th class="ta-r">Revenue</th></tr>
+        </thead>
+        <tbody>
+          {% set best = products[0].revenue if products[0].revenue else 1 %}
+          {% for p in products[:5] %}
+          <tr>
+            <td>
+              <span class="dx-ptile">{{ p.name[:2]|upper }}</span>
+              <span class="dx-pname">{{ p.name }}</span>
+              <span class="dx-bar"><i style="width: {{ ((p.revenue / best) * 100)|round(1) }}%"></i></span>
+            </td>
+            <td class="ta-r dx-nowrap">{{ p.stock }}</td>
+            <td class="ta-r dx-amount">{{ p.revenue|rs0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% else %}
     <p class="dx-empty">{{ icon('box') }} Add products to see which ones sell best.</p>
     {% endif %}
@@ -218,104 +216,28 @@
       <div class="dx-donut-canvas"><canvas id="dxOverview"></canvas>
         <span class="dx-donut-center">
           <small>Net Profit</small>
-          <strong>{{ np|rs_short }}</strong>
+          <strong>{{ (np / 100000)|round(1) }} lac</strong>
         </span>
       </div>
       <ul class="dx-legend" id="dxOverviewLegend"></ul>
     </div>
   </section>
-
-  <section class="dx-card">
-    <header class="dx-card-head">
-      <h3>{{ icon('pie') }} Expense Analysis</h3>
-      <a class="dx-link" href="{{ url_for('profit_loss_page') }}">P&amp;L</a>
-    </header>
-    {% if expense_breakdown %}
-    <ul class="dx-expense">
-      {% for row in expense_breakdown %}
-      <li>
-        <span class="dx-exp-label">{{ row.label }}</span>
-        <span class="dx-exp-bar"><i style="width: {{ row.percent }}%"></i></span>
-        <span class="dx-exp-val">{{ row.amount|rs0 }}<small>{{ row.percent|round(1) }}%</small></span>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="dx-empty">{{ icon('info') }} No expenses posted in this period.</p>
-    {% endif %}
-  </section>
 </div>
 
-<!-- ============== POSITION · FINANCIAL REPORTS · DRAFTS/ADJUSTMENTS ======== -->
-<div class="dx-grid dx-grid-3 mt-3">
-
-  <section class="dx-card">
-    <header class="dx-card-head">
-      <h3>{{ icon('wallet') }} Position</h3>
-      <span class="dx-card-tag">{{ period_label }}</span>
-    </header>
-    <ul class="dx-position">
-      <li><span>{{ icon('wallet') }} Cash &amp; bank</span><strong>{{ summary.cash_balance|rs0 }}</strong></li>
-      <li><span>{{ icon('arrow-down') }} Receivable</span><strong>{{ summary.receivable|rs0 }}</strong></li>
-      <li><span>{{ icon('arrow-up') }} Payable</span><strong>{{ summary.payable|rs0 }}</strong></li>
-      <li><span>{{ icon('briefcase') }} Owner's capital</span><strong>{{ summary.owner_capital|rs0 }}</strong></li>
-    </ul>
-    <div class="dx-counts">
-      <span><strong>{{ counts.accounts }}</strong> accounts</span>
-      <span><strong>{{ counts.posted }}</strong> posted</span>
-      <span><strong>{{ counts.entries }}</strong> vouchers</span>
-      <span><strong>{{ counts.adjustments }}</strong> adjustments</span>
-    </div>
-  </section>
-
-  <section class="dx-card">
-    <header class="dx-card-head">
-      <h3>{{ icon('file-text') }} Financial Reports</h3>
-      <a class="dx-link" href="{{ url_for('export_center') }}">All reports</a>
-    </header>
-    <div class="dx-report-links">
-      <a href="{{ url_for('trial_balance_page') }}">{{ icon('scale') }} Trial Balance</a>
-      <a href="{{ url_for('trading_account_page') }}">{{ icon('chart') }} Trading Account</a>
-      <a href="{{ url_for('profit_loss_page') }}">{{ icon('trending') }} Profit &amp; Loss</a>
-      <a href="{{ url_for('balance_sheet_page') }}">{{ icon('briefcase') }} Balance Sheet</a>
-      <a href="{{ url_for('cash_flow_page') }}">{{ icon('activity') }} Cash Flow</a>
-      <a href="{{ url_for('adjusted_trial_balance_page') }}">{{ icon('scale') }} Adjusted TB</a>
-      <a href="{{ url_for('closing_entries_page') }}">{{ icon('lock') }} Closing Entries</a>
-      <a href="{{ url_for('analysis_page') }}">{{ icon('pie') }} Business Analysis</a>
-    </div>
-  </section>
-
-  <section class="dx-card">
-    <header class="dx-card-head">
-      <h3>{{ icon('clock') }} Pending &amp; Adjustments</h3>
-      <span class="dx-card-tag">{{ counts.adjustments }} adjustments</span>
-    </header>
-    <div class="dx-lists">
-      <div>
-        <h4>Draft vouchers ({{ drafts|length }})</h4>
-        <ul class="dx-mini">
-          {% for d in drafts %}
-          <li><a href="{{ url_for('transaction_edit', entry_id=d.id) }}">{{ d.voucher_no }}</a>
-            <span>{{ d.total_debit|rs0 }}</span></li>
-          {% else %}
-          <li class="dx-mini-empty">No drafts — every voucher is posted.</li>
-          {% endfor %}
-        </ul>
-      </div>
-      <div>
-        <h4>Recent adjustments</h4>
-        <ul class="dx-mini">
-          {% for a in recent_adjustments %}
-          <li><a href="{{ url_for('adjustments') }}">{{ a.adj_no }}</a>
-            <span>{{ a.adj_date.strftime("%d %b") }}</span></li>
-          {% else %}
-          <li class="dx-mini-empty">No adjusting entries yet.</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </section>
-</div>
+<!-- ============================== FOOTER STRIP ============================ -->
+<footer class="dx-foot">
+  <span class="dx-foot-brand">
+    <span class="dx-foot-mark">A</span>
+    <span><strong>{{ app_name }}</strong><small>Business Management</small></span>
+  </span>
+  <nav class="dx-foot-links">
+    <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+    <a href="{{ url_for('terms') }}">Terms of Service</a>
+    <a href="{{ url_for('index') }}#contact">Help Center</a>
+  </nav>
+  <span class="dx-foot-copy">© {{ period_end.strftime('%Y') }} {{ app_name }}. All rights reserved.</span>
+  <span class="dx-online"><i></i> System Online</span>
+</footer>
 
 {% endblock %}
 
