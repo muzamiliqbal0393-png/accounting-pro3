@@ -128,7 +128,7 @@ hr { border-top: 1px solid var(--line); opacity: 1; }
 .topbar .page-heading .crumb { font-size: 11.5px; color: var(--muted); }
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .content { padding: 22px; flex: 1 1 auto; }
-.content-inner { max-width: 1500px; margin: 0 auto; }
+.content-inner { max-width: min(1680px, 100%); margin: 0 auto; }
 
 .hamburger {
   display: none; width: 40px; height: 40px; border-radius: 10px;
@@ -773,4 +773,9 @@ img { height: auto; }
   .search-hero h2 { font-size: 1.08rem; }
   .topbar { padding: 8px 10px; }
   .content { padding: 10px; }
+}
+
+@media (min-width: 1700px) {
+  .content-inner { max-width: min(1680px, 100%); }
+  .content { padding: 22px 28px; }
 }
