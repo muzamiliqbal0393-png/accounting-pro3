@@ -144,8 +144,10 @@
       if (url) { var pre = new Image(); pre.decoding = "async"; pre.src = url; }
     }
 
+    /* idempotent: any stray hover/visibility event must never restart the
+       cycle half-way, which would stretch a 2 s slide into 3.7 s */
     function start() {
-      stop();
+      if (timer) return;
       if (reduceMotion) return;          /* no autoplay for reduced motion */
       if (!visible || document.hidden) return;
       timer = window.setInterval(function () { goTo(index + 1, true); }, DWELL);
