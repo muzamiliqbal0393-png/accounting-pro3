@@ -816,6 +816,14 @@ def register_routes(app):
                                previous_start=prev_start, previous_end=prev_end,
                                user_first_name=(current_user().name or "there").split(" ")[0])
 
+    def _md5(path):
+        try:
+            import hashlib
+            with open(path, "rb") as fh:
+                return hashlib.md5(fh.read()).hexdigest()
+        except Exception:
+            return ""
+
     # -- deployment diagnostics --------------------------------------------
     @app.route("/healthz")
     def healthz():
@@ -835,6 +843,9 @@ def register_routes(app):
             "bundle_db_exists": os.path.exists(bundle),
             "bundle_db_bytes": os.path.getsize(bundle) if os.path.exists(bundle) else 0,
             "seed_from_bundle": cfg.SEED_FROM_BUNDLE,
+            "commit": os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:12],
+            "bundle_db_md5": _md5(bundle),
+            "db_target_md5": _md5(target),
         }
         try:
             from models import User
