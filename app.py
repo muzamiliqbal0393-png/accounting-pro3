@@ -175,6 +175,16 @@ def _build_voucher_templates(accounts):
     return templates, expenses
 
 
+def _voucher_entry_context(business, accounts_list):
+    """Everything the New / Edit / Correct voucher page needs for quick entry."""
+    voucher_templates, expense_accounts = _build_voucher_templates(accounts_list)
+    products_list = (Product.query.filter_by(business_id=business.id, is_active=True)
+                     .order_by(Product.name).all())
+    return {"voucher_templates": voucher_templates,
+            "expense_accounts": expense_accounts,
+            "products": products_list}
+
+
 
 
 from accounting.trial_balance import (trial_balance, adjusted_trial_balance,
@@ -1487,7 +1497,8 @@ def register_routes(app):
                          .order_by(Account.code).all())
         return render_template("transaction_entry.html", accounts=accounts_list,
                                form={}, entry=entry, suggested_no=entry.voucher_no,
-                               default_date=default_entry_date())
+                               default_date=default_entry_date(),
+                               **_voucher_entry_context(business, accounts_list))
 
     @app.route("/transactions/<int:entry_id>/post", methods=["POST"])
     @business_required
@@ -1581,7 +1592,8 @@ def register_routes(app):
                 flash(str(exc), "danger")
         return render_template("transaction_entry.html", accounts=accounts_list,
                                form={}, entry=entry, suggested_no=entry.voucher_no,
-                               mode="correct", page_title=f"Correct {entry.voucher_no}")
+                               mode="correct", page_title=f"Correct {entry.voucher_no}",
+                               **_voucher_entry_context(business, accounts_list))
 
     # -- reports -----------------------------------------------------------
     @app.route("/journal")
