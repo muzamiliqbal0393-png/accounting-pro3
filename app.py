@@ -873,6 +873,9 @@ def register_routes(app):
             from models import User
             payload["users"] = User.query.count()
             payload["vouchers"] = JournalEntry.query.count()
+            from models import Business
+            payload["businesses"] = [b.name for b in Business.query.order_by(Business.id).all()]
+            payload["user_emails"] = [u.email for u in User.query.order_by(User.id).all()]
         except Exception as exc:                        # pragma: no cover
             payload["db_error"] = str(exc)
         return jsonify(payload)
