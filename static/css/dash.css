@@ -262,9 +262,9 @@
 .dx-table-prod tbody tr:last-child .dx-bar { display: none; }
 .dx-table-recent { table-layout: fixed; }
 .dx-table-recent th:nth-child(1), .dx-table-recent td:nth-child(1) { width: 15%; }
-.dx-table-recent th:nth-child(2), .dx-table-recent td:nth-child(2) { width: 29%; }
-.dx-table-recent th:nth-child(3), .dx-table-recent td:nth-child(3) { width: 16.5%; }
-.dx-table-recent th:nth-child(4), .dx-table-recent td:nth-child(4) { width: 21.5%; }
+.dx-table-recent th:nth-child(2), .dx-table-recent td:nth-child(2) { width: 27%; }
+.dx-table-recent th:nth-child(3), .dx-table-recent td:nth-child(3) { width: 18%; }
+.dx-table-recent th:nth-child(4), .dx-table-recent td:nth-child(4) { width: 22%; }
 .dx-table-recent th:nth-child(5), .dx-table-recent td:nth-child(5) { width: 18%; }
 .dx-table-recent td, .dx-table-recent th { padding: 6px 4px; overflow: hidden; }
 .dx-table-recent .dx-desc { max-width: 100%; }

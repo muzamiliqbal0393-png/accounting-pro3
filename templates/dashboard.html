@@ -155,7 +155,7 @@
               <a class="dx-vno" href="{{ url_for('transaction_view', entry_id=entry.id) }}">{{ entry.voucher_no }}</a>
               <span class="dx-desc">{{ entry.description or '—' }}</span>
             </td>
-            <td><span class="dx-pill">{{ entry.entry_type }}</span></td>
+            <td><span class="dx-pill" title="{{ entry.entry_type }}">{{ entry.entry_type }}</span></td>
             <td class="ta-r dx-amount">{{ entry.total_debit|rs0 }}</td>
             <td>
               {% if entry.status == 'posted' %}
