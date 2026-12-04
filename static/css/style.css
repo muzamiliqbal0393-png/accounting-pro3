@@ -779,3 +779,14 @@ img { height: auto; }
   .content-inner { max-width: min(1680px, 100%); }
   .content { padding: 22px 28px; }
 }
+
+/* --------------------------- subtle app motion ---------------------------- */
+@keyframes appFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.content-inner { animation: appFadeUp .42s cubic-bezier(.22, .65, .3, 1) both; }
+.card, .stat-card { transition: box-shadow .22s ease, transform .22s ease, border-color .22s ease; }
+.card:hover { box-shadow: 0 18px 38px -28px rgba(16, 29, 58, .5); }
+.stat-card:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .content-inner { animation: none; }
+  .card, .stat-card, .card:hover, .stat-card:hover { transition: none; transform: none; }
+}

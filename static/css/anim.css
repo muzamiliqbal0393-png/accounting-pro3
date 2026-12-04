@@ -1,0 +1,226 @@
+/* ==========================================================================
+   ACCOUNTING PRO — motion + 2D illustration layer (home page)
+   Loaded after home3.css. Everything degrades gracefully:
+   the hidden-until-revealed state only exists when JS adds .anim-ready,
+   and every animation is disabled for prefers-reduced-motion.
+   ========================================================================== */
+
+/* ------------------------- scroll reveal (fade + rise) -------------------- */
+.anim-ready .rv {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .62s cubic-bezier(.22, .65, .3, 1),
+              transform .62s cubic-bezier(.22, .65, .3, 1);
+  transition-delay: var(--rv-delay, 0ms);
+  will-change: opacity, transform;
+}
+.anim-ready .rv.is-in { opacity: 1; transform: none; }
+
+.anim-ready .rv-left { transform: translateX(-26px); }
+.anim-ready .rv-right { transform: translateX(26px); }
+.anim-ready .rv-zoom { transform: scale(.94); }
+.anim-ready .rv-left.is-in,
+.anim-ready .rv-right.is-in,
+.anim-ready .rv-zoom.is-in { transform: none; }
+
+/* on phones the horizontal reveals would stick out sideways: rise only */
+@media (max-width: 900px) {
+  .anim-ready .rv-left, .anim-ready .rv-right { transform: translateY(22px); }
+}
+
+/* --------------------------- hero entrance -------------------------------- */
+@keyframes heroRise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.h3-hero-copy > * { animation: heroRise .7s cubic-bezier(.22,.65,.3,1) both; }
+.h3-hero-copy > :nth-child(1) { animation-delay: .08s; }
+.h3-hero-copy > :nth-child(2) { animation-delay: .17s; }
+.h3-hero-copy > :nth-child(3) { animation-delay: .26s; }
+.h3-hero-copy > :nth-child(4) { animation-delay: .34s; }
+.h3-hero-copy > :nth-child(5) { animation-delay: .42s; }
+.h3-hero-copy > :nth-child(6) { animation-delay: .5s; }
+.h3-hero-title { animation-name: heroRise, titleGlow; animation-duration: .7s, 9s; }
+
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 0 rgba(168, 85, 247, 0); }
+  50% { text-shadow: 0 12px 40px rgba(168, 85, 247, .30); }
+}
+
+/* ------------------------- floating 2D hero props ------------------------- */
+.h3-float { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.h3-float > * { position: absolute; }
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes floatY2 {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: .55; transform: scale(1); }
+  50% { opacity: .9; transform: scale(1.06); }
+}
+
+.h3-orb {
+  border-radius: 50%; filter: blur(26px); animation: glowPulse 7s ease-in-out infinite;
+}
+.h3-orb-1 { width: 260px; height: 260px; right: 6%; top: 12%; background: rgba(124, 92, 255, .5); }
+.h3-orb-2 {
+  width: 180px; height: 180px; right: 32%; bottom: 8%;
+  background: rgba(36, 87, 214, .45); animation-delay: 1.6s;
+}
+
+.h3-fcard {
+  background: rgba(255, 255, 255, .96);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 16px;
+  box-shadow: 0 26px 50px -26px rgba(4, 10, 28, .85);
+  padding: 12px 14px; color: #101d3a; min-width: 0;
+  animation: floatY 7.5s ease-in-out infinite;
+}
+.h3-fcard small {
+  display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .07em;
+  text-transform: uppercase; color: #8493ae; margin-bottom: 6px;
+}
+.h3-fcard strong { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.h3-fcard em { font-style: normal; font-size: 10px; color: #6f7f9c; }
+
+.h3-fcard-chart { right: 4%; top: 42%; width: 178px; animation-delay: .2s; }
+.h3-mini-bars { display: flex; align-items: flex-end; gap: 5px; height: 46px; margin-top: 4px; }
+.h3-mini-bars span {
+  flex: 1 1 auto; border-radius: 4px 4px 0 0; height: var(--h);
+  background: linear-gradient(180deg, #a855f7, #2457d6);
+  transform-origin: bottom; animation: barGrow 1s cubic-bezier(.2,.7,.3,1) both;
+  animation-delay: calc(.5s + var(--i) * .08s);
+}
+@keyframes barGrow { from { transform: scaleY(.05); opacity: .3; } to { transform: scaleY(1); opacity: 1; } }
+
+.h3-fcard-check {
+  right: 41%; top: 7%; width: 176px; display: flex; align-items: center; gap: 10px;
+  animation: floatY2 8.5s ease-in-out infinite; animation-delay: .9s;
+}
+.h3-fcard-check .tick {
+  width: 30px; height: 30px; border-radius: 50%; flex: 0 0 30px; display: grid;
+  place-items: center; color: #fff;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  box-shadow: 0 10px 18px -10px rgba(16, 185, 129, .9);
+}
+.h3-fcard-check .tick svg { width: 15px; height: 15px; }
+.h3-fcard-check b { display: block; font-size: 12.5px; color: #101d3a; }
+.h3-fcard-check span { font-size: 10px; color: #6f7f9c; }
+
+.h3-fcard-coins {
+  right: 9%; bottom: 9%; width: 168px; animation-delay: 1.4s;
+}
+.h3-fcard-coins svg { width: 100%; height: auto; display: block; }
+
+@media (max-width: 1400px) {
+  .h3-float { display: none; }
+}
+
+/* ------------------------- 2D illustrations ------------------------------- */
+.h3-illus {
+  display: grid; place-items: center; width: 100%;
+}
+.h3-illus svg { width: min(420px, 100%); height: auto; overflow: visible; }
+
+/* dashed "movement" lines that draw themselves */
+@keyframes dashDraw { to { stroke-dashoffset: 0; } }
+.h3-draw {
+  stroke-dasharray: 6 8; stroke-dashoffset: 90;
+  animation: dashDraw 2.4s linear infinite;
+}
+
+/* soft floating isometric layers */
+@keyframes layerFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.h3-iso-top { animation: layerFloat 5.5s ease-in-out infinite; }
+.h3-iso-mid { animation: layerFloat 6.5s ease-in-out infinite; animation-delay: .4s; }
+.h3-iso-base { animation: layerFloat 7.5s ease-in-out infinite; animation-delay: .8s; }
+
+/* animated chart in the insights panel */
+.h3-an-card .h3-spark svg polyline {
+  stroke-dasharray: 240; stroke-dashoffset: 240;
+  animation: sparkDraw 1.6s cubic-bezier(.3,.7,.3,1) forwards;
+}
+.anim-ready .h3-an-card:nth-child(1) .h3-spark svg polyline { animation-delay: .25s; }
+.anim-ready .h3-an-card:nth-child(2) .h3-spark svg polyline { animation-delay: .4s; }
+.anim-ready .h3-an-card:nth-child(3) .h3-spark svg polyline { animation-delay: .55s; }
+.anim-ready .h3-an-card:nth-child(4) .h3-spark svg polyline { animation-delay: .7s; }
+@keyframes sparkDraw { to { stroke-dashoffset: 0; } }
+
+/* -------------------------- counters & micro effects --------------------- */
+.h3-stat strong { font-variant-numeric: tabular-nums; }
+
+.h3-btn-primary::after,
+.h3-btn-violet::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.42) 45%, transparent 70%);
+  transform: translateX(-120%); transition: transform .7s ease; pointer-events: none;
+}
+.h3-btn-primary, .h3-btn-violet { position: relative; overflow: hidden; }
+.h3-btn-primary:hover::after,
+.h3-btn-violet:hover::after { transform: translateX(120%); }
+
+.h3-feature .h3-ico { transition: transform .3s cubic-bezier(.2,.7,.3,1); }
+.h3-feature:hover .h3-ico { transform: translateY(-3px) rotate(-4deg) scale(1.06); }
+
+.h3-module .h3-ico { transition: transform .3s cubic-bezier(.2,.7,.3,1); }
+.h3-module:hover .h3-ico { transform: translateY(-2px) scale(1.06); }
+
+.h3-why-ico { transition: transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease; }
+.h3-why-item:hover .h3-why-ico {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: 0 22px 34px -18px rgba(96, 66, 220, .95);
+}
+
+.h3-plan { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.h3-plan:hover { transform: translateY(-5px); box-shadow: var(--h3-shadow-lg); }
+
+.h3-quote-avatar { animation: glowPulse 6s ease-in-out infinite; }
+
+/* nav underline slides in */
+.hp-links a { position: relative; }
+.hp-links a::after {
+  content: ""; position: absolute; left: 2px; right: 2px; bottom: 0; height: 2px;
+  border-radius: 2px; background: linear-gradient(90deg, #7c5cff, #a855f7);
+  transform: scaleX(0); transform-origin: left; transition: transform .26s ease;
+}
+.hp-links a:hover::after, .hp-links a.is-current::after { transform: scaleX(1); }
+
+/* hero dots */
+.hero-dots button { transition: background .25s ease, width .25s ease, transform .2s ease; }
+.hero-dots button:hover { transform: scaleY(1.4); }
+
+/* CTA rocket: gentle bob + flame flicker */
+@keyframes rocketBob {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-4px, -8px) rotate(-3deg); }
+}
+.h3-cta-art svg { animation: rocketBob 6s ease-in-out infinite; }
+.h3-flame { transform-origin: 96px 122px; animation: flameFlicker .55s ease-in-out infinite alternate; }
+@keyframes flameFlicker {
+  from { transform: scale(1, 1); opacity: .9; }
+  to { transform: scale(.86, 1.18); opacity: 1; }
+}
+.h3-star { animation: twinkle 3.4s ease-in-out infinite; }
+.h3-star:nth-of-type(2) { animation-delay: .8s; }
+.h3-star:nth-of-type(3) { animation-delay: 1.6s; }
+@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+/* --------------------------- reduced motion ------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .anim-ready .rv { opacity: 1 !important; transform: none !important; }
+  .h3-hero-copy > *,
+  .h3-float > *,
+  .h3-cta-art svg,
+  .h3-flame,
+  .h3-star,
+  .h3-quote-avatar,
+  .h3-mini-bars span,
+  .h3-an-card .h3-spark svg polyline,
+  .h3-draw { animation: none !important; }
+  .h3-btn-primary::after, .h3-btn-violet::after { display: none; }
+}

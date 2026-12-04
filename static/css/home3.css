@@ -581,3 +581,61 @@ body.hp-dark .h3-alert.ok { background: #0d2f22; border-color: #1c5c41; color: #
   .h3-card, .h3-btn, .h3-mock { transition: none !important; }
   .h3-feature:hover, .h3-module:hover, .h3-btn:hover { transform: none; }
 }
+
+/* ------------------- why section: 2D illustration + columns ---------------- */
+.h3-why-wrap {
+  display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: clamp(24px, 3vw, 56px); align-items: center;
+}
+.h3-why { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 1.8vw, 26px); text-align: left; }
+.h3-why-item { display: grid; gap: 2px; }
+.h3-why-ico { justify-self: start; }
+@media (max-width: 1024px) {
+  .h3-why-wrap { grid-template-columns: minmax(0, 1fr); }
+  .h3-illus { order: 2; }
+  .h3-why { order: 1; }
+}
+@media (max-width: 560px) {
+  .h3-why { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --------------- stagger for card grids (pure CSS, no extra JS) ------------ */
+.h3-grid-features > .h3-feature:nth-child(1),
+.h3-grid-modules > .h3-module:nth-child(1),
+.h3-why > .h3-why-item:nth-child(1) { --rv-delay: 0ms; }
+.h3-grid-features > .h3-feature:nth-child(2),
+.h3-grid-modules > .h3-module:nth-child(2),
+.h3-why > .h3-why-item:nth-child(2) { --rv-delay: 70ms; }
+.h3-grid-features > .h3-feature:nth-child(3),
+.h3-grid-modules > .h3-module:nth-child(3),
+.h3-why > .h3-why-item:nth-child(3) { --rv-delay: 140ms; }
+.h3-grid-features > .h3-feature:nth-child(4),
+.h3-grid-modules > .h3-module:nth-child(4),
+.h3-why > .h3-why-item:nth-child(4) { --rv-delay: 210ms; }
+.h3-grid-features > .h3-feature:nth-child(5),
+.h3-grid-modules > .h3-module:nth-child(5),
+.h3-why > .h3-why-item:nth-child(5) { --rv-delay: 280ms; }
+.h3-grid-features > .h3-feature:nth-child(6),
+.h3-grid-modules > .h3-module:nth-child(6) { --rv-delay: 350ms; }
+.h3-grid-modules > .h3-module:nth-child(7) { --rv-delay: 60ms; }
+.h3-grid-modules > .h3-module:nth-child(8) { --rv-delay: 120ms; }
+.h3-grid-modules > .h3-module:nth-child(9) { --rv-delay: 180ms; }
+.h3-grid-modules > .h3-module:nth-child(10) { --rv-delay: 240ms; }
+.h3-grid-modules > .h3-module:nth-child(11) { --rv-delay: 300ms; }
+.h3-grid-modules > .h3-module:nth-child(12) { --rv-delay: 360ms; }
+.h3-plan:nth-child(2) { --rv-delay: 90ms; }
+.h3-plan:nth-child(3) { --rv-delay: 180ms; }
+
+/* ------- keep decorative layers inside the viewport on small screens ------- */
+@media (max-width: 1024px) {
+  .h3-hero-glow { display: none; }
+}
+@media (max-width: 720px) {
+  .hero-dots { gap: 6px; max-width: calc(100% - 28px); flex-wrap: wrap; justify-content: center; }
+  .hero-dots button { width: 22px; }
+  .hero-dots button.is-active { width: 30px; }
+}
+
+/* the slow zoom scales each slide slightly wider than the viewport: clip it at
+   the slide itself so nothing (not even a reported scrollWidth) escapes */
+.hero-slides, .hero-slide, .hero-slide picture { overflow: hidden; }
