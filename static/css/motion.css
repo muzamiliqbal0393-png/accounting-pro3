@@ -1,0 +1,124 @@
+/* ==========================================================================
+   ACCOUNTING PRO — site-wide scroll motion layer
+   --------------------------------------------------------------------------
+   Loaded on every page (app shell, auth screens, home page, admin console).
+
+   Nothing is hidden until <html> gets .mo-ready from js/motion.js, so a
+   visitor without JS — or with "reduce motion" switched on — simply sees a
+   normal, static page.
+
+   Classes (set by hand or auto-tagged by motion.js):
+     .mo       reveal base      .mo-up / .mo-down / .mo-left / .mo-right
+     .mo-zoom  scale-in         .mo-fade  opacity only
+   Attributes:
+     data-stagger="70"   children reveal one after another (ms apart)
+     data-parallax=".12" element drifts while the page scrolls
+   ========================================================================== */
+
+:root {
+  --mo-dur: 620ms;
+  --mo-ease: cubic-bezier(.16, .84, .3, 1);
+  --mo-travel: 22px;
+  --mo-side: 46px;
+}
+
+/* the off-screen start positions must never create a sideways scrollbar */
+html.mo-ready,
+html.mo-ready body { overflow-x: clip; }
+html.mo-ready body { max-width: 100%; }
+
+/* ------------------------------- base ------------------------------------ */
+html.mo-ready .mo {
+  opacity: 0;
+  transition:
+    opacity var(--mo-dur) var(--mo-ease),
+    transform var(--mo-dur) var(--mo-ease),
+    filter var(--mo-dur) var(--mo-ease);
+  transition-delay: var(--mo-delay, 0ms);
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+}
+html.mo-ready .mo-up    { transform: translate3d(0, var(--mo-travel), 0); }
+html.mo-ready .mo-down  { transform: translate3d(0, calc(var(--mo-travel) * -1), 0); }
+html.mo-ready .mo-left  { transform: translate3d(calc(var(--mo-side) * -1), 0, 0); }
+html.mo-ready .mo-right { transform: translate3d(var(--mo-side), 0, 0); }
+html.mo-ready .mo-zoom  { transform: scale(.955); }
+html.mo-ready .mo-blur  { filter: blur(6px); }
+
+html.mo-ready .mo.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+}
+
+/* ----------------------------- stagger ----------------------------------- */
+/* motion.js writes --mo-delay on each child; this keeps it working even if
+   the attribute is missing: the first four children still cascade a little. */
+html.mo-ready [data-stagger] > .mo:nth-child(1) { --mo-delay: 0ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(2) { --mo-delay: 60ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(3) { --mo-delay: 120ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(4) { --mo-delay: 180ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(5) { --mo-delay: 240ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(n+6) { --mo-delay: 300ms; }
+
+/* ----------------------------- parallax ---------------------------------- */
+html.mo-ready [data-parallax] {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+/* a photo that drifts inside its own frame never changes the page height */
+[data-parallax] > img,
+[data-parallax].is-photo {
+  transform: scale(1.06);
+  transform-origin: center;
+}
+
+/* ------------------------- hero / banner cards ---------------------------- */
+/* the dashboard banner and the home hero read better with a slightly longer
+   travel and a touch of blur while they arrive */
+html.mo-ready .mo-hero {
+  --mo-travel: 30px;
+  --mo-dur: 760ms;
+}
+
+/* -------------------------- whole-page guard ------------------------------ */
+/* horizontal reveal containers clip their own overflow so nothing can push
+   the document wider than the viewport */
+.mo-clip {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* --------------------------- responsive ---------------------------------- */
+/* phones: sideways travel is unhelpful, everything rises instead */
+@media (max-width: 900px) {
+  :root { --mo-side: 0px; --mo-travel: 16px; --mo-dur: 520ms; }
+  html.mo-ready .mo-left,
+  html.mo-ready .mo-right { transform: translate3d(0, var(--mo-travel), 0); }
+}
+/* tablets keep a shorter side travel */
+@media (min-width: 901px) and (max-width: 1280px) {
+  :root { --mo-side: 28px; }
+}
+/* very large screens: a longer glide, nothing more */
+@media (min-width: 1700px) {
+  :root { --mo-side: 64px; --mo-travel: 26px; }
+}
+
+/* --------------------------- reduced motion ------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html.mo-ready .mo,
+  html.mo-ready .mo.is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  html.mo-ready [data-parallax] { transform: none !important; }
+}
+
+/* ----------------------------- print ------------------------------------- */
+@media print {
+  html.mo-ready .mo { opacity: 1 !important; transform: none !important; filter: none !important; }
+}
