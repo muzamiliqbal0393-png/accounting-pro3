@@ -6,20 +6,24 @@
    ========================================================================== */
 
 /* ------------------------- scroll reveal (fade + rise) -------------------- */
+/* Timing matches the site-wide motion layer (motion.css):
+   fade-up 700ms · 100ms delay   |   left/right slide 800ms · 100ms delay
+   suffix variants carry their own duration so one file never drifts. */
 .anim-ready .rv {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity .72s cubic-bezier(.16, .84, .3, 1),
-              transform .72s cubic-bezier(.16, .84, .3, 1);
-  transition-delay: var(--rv-delay, 0ms);
+  transform: translateY(40px);
+  transition: opacity var(--rv-dur, 700ms) cubic-bezier(.215, .61, .355, 1),
+              transform var(--rv-dur, 700ms) cubic-bezier(.215, .61, .355, 1);
+  transition-delay: var(--rv-delay, 100ms);
   will-change: opacity, transform;
+  backface-visibility: hidden;
 }
-.anim-ready .rv.is-in { opacity: 1; transform: none; }
+.anim-ready .rv.is-in { opacity: 1; transform: none; will-change: auto; }
 
 /* sections and cards arrive from the side of the page when you scroll */
-.anim-ready .rv-left { transform: translate3d(-64px, 0, 0); }
-.anim-ready .rv-right { transform: translate3d(64px, 0, 0); }
-.anim-ready .rv-zoom { transform: scale(.94); }
+.anim-ready .rv-left { --rv-dur: 800ms; transform: translate3d(-70px, 0, 0); }
+.anim-ready .rv-right { --rv-dur: 800ms; transform: translate3d(70px, 0, 0); }
+.anim-ready .rv-zoom { transform: scale(.90); }
 .anim-ready .rv-left.is-in,
 .anim-ready .rv-right.is-in,
 .anim-ready .rv-zoom.is-in { transform: none; }
@@ -33,23 +37,34 @@
 /* on phones the horizontal reveals would stick out sideways: rise only */
 @media (max-width: 900px) {
   .anim-ready .rv-left, .anim-ready .rv-right { transform: translateY(26px); }
+  .anim-ready .rv { transform: translateY(26px); }
 }
 /* very wide screens: a longer travel reads better */
 @media (min-width: 1500px) {
-  .anim-ready .rv-left { transform: translate3d(-88px, 0, 0); }
-  .anim-ready .rv-right { transform: translate3d(88px, 0, 0); }
+  .anim-ready .rv-left { transform: translate3d(-84px, 0, 0); }
+  .anim-ready .rv-right { transform: translate3d(84px, 0, 0); }
 }
 
 /* --------------------------- hero entrance -------------------------------- */
 @keyframes heroRise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
-.h3-hero-copy > * { animation: heroRise .7s cubic-bezier(.22,.65,.3,1) both; }
-.h3-hero-copy > :nth-child(1) { animation-delay: .08s; }
-.h3-hero-copy > :nth-child(2) { animation-delay: .17s; }
-.h3-hero-copy > :nth-child(3) { animation-delay: .26s; }
-.h3-hero-copy > :nth-child(4) { animation-delay: .34s; }
-.h3-hero-copy > :nth-child(5) { animation-delay: .42s; }
-.h3-hero-copy > :nth-child(6) { animation-delay: .5s; }
-.h3-hero-title { animation-name: heroRise, titleGlow; animation-duration: .7s, 9s; }
+/* When the motion layer is active (html.mo-ready) it choreographs the hero
+   child by child — fade-up title, fade-up description, scale-in primary CTA.
+   This keyframe entrance is the fallback for the seconds before motion.js
+   runs (or if it is blocked), so the hero is never left blank. */
+html.anim-ready:not(.mo-ready) .h3-hero-copy > * {
+  animation: heroRise .7s cubic-bezier(.215,.61,.355,1) both;
+}
+html.anim-ready:not(.mo-ready) .h3-hero-copy > :nth-child(1) { animation-delay: .08s; }
+html.anim-ready:not(.mo-ready) .h3-hero-copy > :nth-child(2) { animation-delay: .17s; }
+html.anim-ready:not(.mo-ready) .h3-hero-copy > :nth-child(3) { animation-delay: .26s; }
+html.anim-ready:not(.mo-ready) .h3-hero-copy > :nth-child(4) { animation-delay: .34s; }
+html.anim-ready:not(.mo-ready) .h3-hero-copy > :nth-child(5) { animation-delay: .42s; }
+html.anim-ready:not(.mo-ready) .h3-hero-copy > :nth-child(6) { animation-delay: .5s; }
+html.anim-ready:not(.mo-ready) .h3-hero-title {
+  animation-name: heroRise, titleGlow; animation-duration: .7s, 9s;
+}
+/* a hero title that is being revealed by motion.js keeps its glow only */
+html.mo-ready .h3-hero-title { animation: titleGlow 9s ease-in-out infinite; }
 
 @keyframes titleGlow {
   0%, 100% { text-shadow: 0 0 0 rgba(168, 85, 247, 0); }

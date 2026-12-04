@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head %}{% endblock %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261204" >
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261122" >
 </head>
 <body>
 {% if current_user %}
@@ -237,6 +237,6 @@
 {% include "partials/probot.html" %}
 {% block scripts %}{% endblock %}
 <script src="{{ url_for('static', filename='js/app-shell.js') }}"></script>
-<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261204" defer></script>
+<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261122" defer></script>
 </body>
 </html>

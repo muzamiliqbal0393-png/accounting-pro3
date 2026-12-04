@@ -129,8 +129,7 @@
       .adm-hero .ms-auto { margin-left:0 !important; }
     }
   </style>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261204" >
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261204">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=20261122">
 </head>
 <body style="background:#f4f6fb">
 
@@ -176,7 +175,6 @@
     {{ today|default('') }} {% if now %}· {{ now.strftime('%d %b %Y %H:%M') }} UTC{% endif %}
   </div>
 </main>
-<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261204" defer></script>
-<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261204" defer></script>
+<script src="{{ url_for('static', filename='js/motion.js') }}?v=20261122" defer></script>
 </body>
 </html>

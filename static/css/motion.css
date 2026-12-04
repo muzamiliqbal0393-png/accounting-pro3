@@ -1,28 +1,56 @@
 /* ==========================================================================
-   ACCOUNTING PRO — site-wide scroll motion layer
+   ACCOUNTING PRO — site-wide scroll motion layer  (v2 · spec timing)
    --------------------------------------------------------------------------
-   Loaded on every page (app shell, auth screens, home page, admin console).
+   Loaded on every page: app shell, auth screens, public home page, admin.
 
-   Nothing is hidden until <html> gets .mo-ready from js/motion.js, so a
-   visitor without JS — or with "reduce motion" switched on — simply sees a
-   normal, static page.
+   Nothing is hidden until <html> receives .mo-ready from js/motion.js, so a
+   visitor without JavaScript — or with "reduce motion" switched on — simply
+   gets a normal, fully visible, static page.
 
-   Classes (set by hand or auto-tagged by motion.js):
-     .mo       reveal base      .mo-up / .mo-down / .mo-left / .mo-right
-     .mo-zoom  scale-in         .mo-fade  opacity only
+   Public classes (auto-tagged by motion.js, or written by hand):
+     .mo          reveal base
+     .mo-left     slide in from the left     -70px → 0     800ms · 100ms
+     .mo-right    slide in from the right    +70px → 0     800ms · 100ms
+     .mo-fade     fade in                    0 → 1         800ms · 100ms
+     .mo-up       fade up                    +40px → 0     700ms · 100ms
+     .mo-down     fade down                  -40px → 0     700ms · 100ms
+     .mo-scale    scale in                   0.90 → 1      700ms · 100ms
+     .mo-zoom     zoom in (images)           1.08 → 1      800ms · 100ms
+     .mo-blur     optional soft-focus entry
+     .mo-hover    restrained lift on hover                 300ms
+     .mo-img      image zoom-on-hover (clipped frames)     300ms
+   Buttons (.btn, .h3-btn, .hp-btn) get the 300ms lift globally — no class
+   needed, so every CTA in the project behaves the same way.
+     .mo-replay   re-animates when scrolled back into view
+
    Attributes:
-     data-stagger="70"   children reveal one after another (ms apart)
-     data-parallax=".12" element drifts while the page scrolls
+     data-stagger="150"   children cascade 150ms apart (0 · .15 · .30 · .45 …)
+     data-mo-delay="250"  explicit delay for one element (ms)
+     data-parallax=".12"  element drifts while the page scrolls
    ========================================================================== */
 
 :root {
-  --mo-dur: 620ms;
-  --mo-ease: cubic-bezier(.16, .84, .3, 1);
-  --mo-travel: 22px;
-  --mo-side: 46px;
+  /* ---- distances (spec) ---- */
+  --mo-side: 70px;          /* left / right slide travel */
+  --mo-lift: 40px;          /* fade-up / fade-down travel */
+  --mo-scale-from: .90;     /* scale-in start */
+  --mo-zoom-from: 1.08;     /* zoom-in start */
+
+  /* ---- durations (spec) ---- */
+  --mo-dur-slide: 800ms;    /* left · right */
+  --mo-dur-fade: 800ms;     /* fade · zoom */
+  --mo-dur-lift: 700ms;     /* up · down · scale */
+  --mo-delay: 100ms;        /* default start delay */
+  --mo-step: 150ms;         /* stagger step */
+  --mo-hover: 300ms;        /* every hover transition */
+
+  /* ---- easing: power2.out ≈ easeOutCubic ---- */
+  --mo-ease: cubic-bezier(.215, .61, .355, 1);
+  --mo-ease-hover: cubic-bezier(.2, .7, .3, 1);
 }
 
-/* the off-screen start positions must never create a sideways scrollbar */
+/* the off-screen start positions must never create a sideways scrollbar.
+   `clip` (not `hidden`) keeps the sticky topbar and fixed chatbot working. */
 html.mo-ready,
 html.mo-ready body { overflow-x: clip; }
 html.mo-ready body { max-width: 100%; }
@@ -31,36 +59,49 @@ html.mo-ready body { max-width: 100%; }
 html.mo-ready .mo {
   opacity: 0;
   transition:
-    opacity var(--mo-dur) var(--mo-ease),
-    transform var(--mo-dur) var(--mo-ease),
-    filter var(--mo-dur) var(--mo-ease);
-  transition-delay: var(--mo-delay, 0ms);
+    opacity var(--mo-dur, 700ms) var(--mo-ease),
+    transform var(--mo-dur, 700ms) var(--mo-ease),
+    filter var(--mo-dur, 700ms) var(--mo-ease);
+  transition-delay: var(--mo-delay, 100ms);
   will-change: opacity, transform;
   backface-visibility: hidden;
 }
-html.mo-ready .mo-up    { transform: translate3d(0, var(--mo-travel), 0); }
-html.mo-ready .mo-down  { transform: translate3d(0, calc(var(--mo-travel) * -1), 0); }
-html.mo-ready .mo-left  { transform: translate3d(calc(var(--mo-side) * -1), 0, 0); }
-html.mo-ready .mo-right { transform: translate3d(var(--mo-side), 0, 0); }
-html.mo-ready .mo-zoom  { transform: scale(.955); }
+
+/* ---------------------------- directions --------------------------------- */
+html.mo-ready .mo-left  { --mo-dur: var(--mo-dur-slide); transform: translate3d(calc(var(--mo-side) * -1), 0, 0); }
+html.mo-ready .mo-right { --mo-dur: var(--mo-dur-slide); transform: translate3d(var(--mo-side), 0, 0); }
+html.mo-ready .mo-fade  { --mo-dur: var(--mo-dur-fade); }
+html.mo-ready .mo-up    { --mo-dur: var(--mo-dur-lift); transform: translate3d(0, var(--mo-lift), 0); }
+html.mo-ready .mo-down  { --mo-dur: var(--mo-dur-lift); transform: translate3d(0, calc(var(--mo-lift) * -1), 0); }
+html.mo-ready .mo-scale { --mo-dur: var(--mo-dur-lift); transform: scale(var(--mo-scale-from)); }
+html.mo-ready .mo-zoom  { --mo-dur: var(--mo-dur-fade); transform: scale(var(--mo-zoom-from)); }
 html.mo-ready .mo-blur  { filter: blur(6px); }
 
+/* ------------------------------ arrived ---------------------------------- */
 html.mo-ready .mo.is-in {
   opacity: 1;
   transform: none;
   filter: none;
+}
+/* after arrival the element drops back to hover speed (300ms) so every
+   interaction on the page feels identical */
+html.mo-ready .mo.is-done {
+  transition-delay: 0ms;
+  transition-duration: var(--mo-hover);
   will-change: auto;
 }
 
 /* ----------------------------- stagger ----------------------------------- */
-/* motion.js writes --mo-delay on each child; this keeps it working even if
-   the attribute is missing: the first four children still cascade a little. */
+/* motion.js writes --mo-delay on each child; these rules keep the cascade
+   working even if a group is built after load (AJAX / re-render). */
 html.mo-ready [data-stagger] > .mo:nth-child(1) { --mo-delay: 0ms; }
-html.mo-ready [data-stagger] > .mo:nth-child(2) { --mo-delay: 60ms; }
-html.mo-ready [data-stagger] > .mo:nth-child(3) { --mo-delay: 120ms; }
-html.mo-ready [data-stagger] > .mo:nth-child(4) { --mo-delay: 180ms; }
-html.mo-ready [data-stagger] > .mo:nth-child(5) { --mo-delay: 240ms; }
-html.mo-ready [data-stagger] > .mo:nth-child(n+6) { --mo-delay: 300ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(2) { --mo-delay: 150ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(3) { --mo-delay: 300ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(4) { --mo-delay: 450ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(5) { --mo-delay: 600ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(6) { --mo-delay: 750ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(7) { --mo-delay: 900ms; }
+html.mo-ready [data-stagger] > .mo:nth-child(n+8) { --mo-delay: 1050ms; }
 
 /* ----------------------------- parallax ---------------------------------- */
 html.mo-ready [data-parallax] {
@@ -74,15 +115,57 @@ html.mo-ready [data-parallax] {
   transform-origin: center;
 }
 
-/* ------------------------- hero / banner cards ---------------------------- */
+/* ------------------------- hero / banner variants ------------------------- */
 /* the dashboard banner and the home hero read better with a slightly longer
-   travel and a touch of blur while they arrive */
+   travel; the hero is above the fold so it arrives on load, not on scroll */
 html.mo-ready .mo-hero {
-  --mo-travel: 30px;
+  --mo-lift: 30px;
   --mo-dur: 760ms;
 }
 
-/* -------------------------- whole-page guard ------------------------------ */
+/* ------------------------------ hover layer -------------------------------
+   One 300ms language for the whole site: cards lift 6px with a deeper shadow,
+   buttons lift 2px and grow 2%, images inside a clipping frame zoom 3.5%.
+   The .mo-* hooks are added by motion.js; .rv cards on the home page get the
+   same treatment so both reveal systems share one hover feel.
+   Phones and touch screens are excluded (no sticky hover after a tap).       */
+.btn, .h3-btn, .hp-btn {
+  transition:
+    transform var(--mo-hover) var(--mo-ease-hover),
+    box-shadow var(--mo-hover) ease,
+    background-color var(--mo-hover) ease,
+    border-color var(--mo-hover) ease,
+    color var(--mo-hover) ease;
+}
+.btn:hover:not(:disabled), .btn:focus-visible:not(:disabled),
+.h3-btn:hover, .hp-btn:hover,
+html.mo-ready .mo.is-done.btn:hover, html.mo-ready .mo.is-done.h3-btn:hover,
+html.mo-ready .mo.is-done.hp-btn:hover {
+  transform: translate3d(0, -2px, 0) scale(1.02);
+  box-shadow: 0 14px 26px -18px rgba(16, 29, 58, .62);
+}
+.btn:active:not(:disabled), .h3-btn:active, .hp-btn:active {
+  transform: translate3d(0, 0, 0) scale(.995);
+}
+
+html.mo-ready .mo.is-done.mo-hover:hover,
+html.anim-ready .rv.is-in.mo-hover:hover {
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 24px 44px -28px rgba(16, 29, 58, .6);
+}
+html.mo-ready .mo.is-done.mo-img:hover { transform: scale(1.035); }
+html.mo-ready .mo.is-done.mo-soft:hover { transform: translate3d(0, -3px, 0); }
+
+/* touch screens: keep the layout perfectly still after a tap */
+@media (hover: none), (pointer: coarse) {
+  .btn:hover, .h3-btn:hover, .hp-btn:hover,
+  html.mo-ready .mo.is-done.mo-hover:hover,
+  html.anim-ready .rv.is-in.mo-hover:hover,
+  html.mo-ready .mo.is-done.mo-img:hover,
+  html.mo-ready .mo.is-done.mo-soft:hover { transform: none; box-shadow: none; }
+}
+
+/* --------------------------- layout clipping ------------------------------ */
 /* horizontal reveal containers clip their own overflow so nothing can push
    the document wider than the viewport */
 .mo-clip {
@@ -91,34 +174,43 @@ html.mo-ready .mo-hero {
 }
 
 /* --------------------------- responsive ---------------------------------- */
-/* phones: sideways travel is unhelpful, everything rises instead */
+/* phones: shorter travel, same smooth timing (never a sideways scrollbar) */
 @media (max-width: 900px) {
-  :root { --mo-side: 0px; --mo-travel: 16px; --mo-dur: 520ms; }
-  html.mo-ready .mo-left,
-  html.mo-ready .mo-right { transform: translate3d(0, var(--mo-travel), 0); }
+  :root {
+    --mo-side: 24px;
+    --mo-lift: 26px;
+    --mo-zoom-from: 1.05;
+  }
 }
 /* tablets keep a shorter side travel */
 @media (min-width: 901px) and (max-width: 1280px) {
-  :root { --mo-side: 28px; }
+  :root { --mo-side: 44px; }
 }
-/* very large screens: a longer glide, nothing more */
+/* very large screens: a slightly longer glide, nothing more */
 @media (min-width: 1700px) {
-  :root { --mo-side: 64px; --mo-travel: 26px; }
+  :root { --mo-side: 84px; --mo-lift: 44px; }
 }
 
 /* --------------------------- reduced motion ------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html.mo-ready .mo,
-  html.mo-ready .mo.is-in {
+  html.mo-ready .mo.is-in,
+  html.mo-ready .mo.is-done {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
     transition: none !important;
   }
   html.mo-ready [data-parallax] { transform: none !important; }
+  html.mo-ready .mo.is-done.mo-hover:hover,
+  html.anim-ready .rv.is-in.mo-hover:hover,
+  html.mo-ready .mo.is-done.mo-img:hover,
+  html.mo-ready .mo.is-done.mo-soft:hover,
+  .btn:hover, .h3-btn:hover, .hp-btn:hover { transform: none !important; box-shadow: none !important; }
 }
 
 /* ----------------------------- print ------------------------------------- */
 @media print {
   html.mo-ready .mo { opacity: 1 !important; transform: none !important; filter: none !important; }
+  html.mo-ready [data-parallax] { transform: none !important; }
 }
