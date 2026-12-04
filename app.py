@@ -320,6 +320,32 @@ def register_jinja(app):
         except (InvalidOperation, ValueError):
             return str(value)
 
+    @app.template_filter("rs0")
+    def rs0_filter(value):
+        """Rupee amount without cents when the figure is whole (dashboard KPIs)."""
+        try:
+            amount = Decimal(str(value))
+        except (InvalidOperation, ValueError):
+            return "Rs. 0"
+        if amount == amount.to_integral_value():
+            return f"Rs. {amount:,.0f}"
+        return f"Rs. {amount:,.2f}"
+
+    @app.template_filter("rs_short")
+    def rs_short_filter(value):
+        """Compact rupee amount for tight spots (Rs. 2.65M, Rs. 26.5 lac)."""
+        try:
+            amount = Decimal(str(value))
+        except (InvalidOperation, ValueError):
+            return "Rs. 0"
+        sign = "-" if amount < 0 else ""
+        amount = abs(amount)
+        if amount >= Decimal("10000000"):
+            return f"{sign}Rs. {amount / Decimal('10000000'):.2f} cr"
+        if amount >= Decimal("100000"):
+            return f"{sign}Rs. {amount / Decimal('100000'):.2f} lac"
+        return f"{sign}Rs. {amount:,.0f}"
+
     @app.template_filter("num")
     def num_filter(value):
         try:

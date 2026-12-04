@@ -34,18 +34,13 @@
     {% set ep = request.endpoint %}
     <nav class="pb-3">
       <div class="nav-section">
-        <div class="nav-section-title">Overview</div>
+        <div class="nav-section-title">Main</div>
         <a class="nav-link {{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">{{ icon('grid') }} Dashboard</a>
       </div>
 
       <div class="nav-section">
-        <div class="nav-section-title">Setup</div>
-        <a class="nav-link {{ 'active' if ep in ['business_profile', 'add_period', 'activate_period'] }}" href="{{ url_for('business_profile') }}">{{ icon('building') }} Business Profile</a>
+        <div class="nav-section-title">Financial Management</div>
         <a class="nav-link {{ 'active' if ep in ['accounts', 'account_create', 'account_edit'] }}" href="{{ url_for('accounts') }}">{{ icon('layers') }} Chart of Accounts</a>
-      </div>
-
-      <div class="nav-section">
-        <div class="nav-section-title">Transactions</div>
         <a class="nav-link {{ 'active' if ep == 'transaction_new' }}" href="{{ url_for('transaction_new') }}">{{ icon('plus') }} New Voucher</a>
         <a class="nav-link {{ 'active' if ep in ['transactions', 'transaction_view', 'transaction_edit'] }}" href="{{ url_for('transactions') }}">{{ icon('list') }} All Transactions</a>
         <a class="nav-link {{ 'active' if ep == 'journal' }}" href="{{ url_for('journal') }}">{{ icon('book') }} General Journal</a>
@@ -53,7 +48,15 @@
       </div>
 
       <div class="nav-section">
-        <div class="nav-section-title">Financial Statements</div>
+        <div class="nav-section-title">Business Operations</div>
+        <a class="nav-link {{ 'active' if ep == 'products' }}" href="{{ url_for('products') }}">{{ icon('box') }} Products</a>
+        <a class="nav-link {{ 'active' if ep == 'inventory' }}" href="{{ url_for('inventory') }}">{{ icon('database') }} Inventory</a>
+        <a class="nav-link {{ 'active' if ep == 'budgets' }}" href="{{ url_for('budgets') }}">{{ icon('target') }} Budgets</a>
+        <a class="nav-link {{ 'active' if ep in ['business_profile', 'add_period', 'activate_period'] }}" href="{{ url_for('business_profile') }}">{{ icon('building') }} Business Profile</a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Reporting &amp; Statements</div>
         <a class="nav-link {{ 'active' if ep == 'ledger' }}" href="{{ url_for('ledger') }}">{{ icon('file-text') }} General Ledger</a>
         <a class="nav-link {{ 'active' if ep in ['trial_balance_page', 'trial_balance_manual'] }}" href="{{ url_for('trial_balance_page') }}">{{ icon('scale') }} Trial Balance</a>
         <a class="nav-link {{ 'active' if ep == 'adjusted_trial_balance_page' }}" href="{{ url_for('adjusted_trial_balance_page') }}">{{ icon('scale') }} Adjusted Trial Balance</a>
@@ -63,18 +66,11 @@
         <a class="nav-link {{ 'active' if ep == 'closing_entries_page' }}" href="{{ url_for('closing_entries_page') }}">{{ icon('lock') }} Closing Entries</a>
         <a class="nav-link {{ 'active' if ep == 'post_closing_tb_page' }}" href="{{ url_for('post_closing_tb_page') }}">{{ icon('check') }} Post-Closing TB</a>
         <a class="nav-link {{ 'active' if ep == 'cash_flow_page' }}" href="{{ url_for('cash_flow_page') }}">{{ icon('activity') }} Cash Flow</a>
-      </div>
-
-      <div class="nav-section">
-        <div class="nav-section-title">Analysis &amp; Inventory</div>
         <a class="nav-link {{ 'active' if ep == 'analysis_page' }}" href="{{ url_for('analysis_page') }}">{{ icon('pie') }} Business Analysis</a>
-        <a class="nav-link {{ 'active' if ep == 'budgets' }}" href="{{ url_for('budgets') }}">{{ icon('target') }} Budgets</a>
-        <a class="nav-link {{ 'active' if ep == 'products' }}" href="{{ url_for('products') }}">{{ icon('box') }} Products</a>
-        <a class="nav-link {{ 'active' if ep == 'inventory' }}" href="{{ url_for('inventory') }}">{{ icon('database') }} Inventory</a>
       </div>
 
       <div class="nav-section">
-        <div class="nav-section-title">Data &amp; System</div>
+        <div class="nav-section-title">System</div>
         <a class="nav-link {{ 'active' if ep in ['import_center', 'import_preview'] }}" href="{{ url_for('import_center') }}">{{ icon('upload') }} Import Center</a>
         <a class="nav-link {{ 'active' if ep == 'export_center' }}" href="{{ url_for('export_center') }}">{{ icon('download') }} Export Center</a>
         <a class="nav-link {{ 'active' if ep == 'audit_log' }}" href="{{ url_for('audit_log') }}">{{ icon('shield') }} Audit Log</a>
@@ -121,6 +117,20 @@
             <span class="kbd-hint">Ctrl K</span>
           </form>
         </div>
+        <a class="tbar-company d-none d-lg-inline-flex" href="{{ url_for('business_profile') }}"
+           title="Business profile">
+          {% if business and business.logo %}
+          <img src="{{ url_for('static', filename=business.logo) }}" alt="">
+          {% else %}
+          <span class="tbar-company-mark">{{ (business.name or 'B')[0]|upper if business else 'B' }}</span>
+          {% endif %}
+          <span class="tbar-company-meta">
+            <small>Company</small>
+            <strong>{{ business.name or 'Set up your business' }}</strong>
+          </span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </a>
         <div class="dropdown fy-pill-wrap d-none d-xl-flex">
           <button class="fy-pill" type="button" data-bs-toggle="dropdown" aria-label="Accounting period">
             <span class="fy-ico">{{ icon('calendar') }}</span>

@@ -790,3 +790,31 @@ img { height: auto; }
   .content-inner { animation: none; }
   .card, .stat-card, .card:hover, .stat-card:hover { transition: none; transform: none; }
 }
+
+/* ---------------- topbar company chip (v3 dashboard shell) ---------------- */
+.tbar-company {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 11px 5px 6px; border-radius: 11px;
+  border: 1px solid var(--line); background: #fbfcff;
+  text-decoration: none; color: var(--navy); max-width: 300px; flex: 0 0 auto;
+}
+.tbar-company:hover { border-color: #c7d5f2; background: #f4f7ff; color: var(--navy); }
+.tbar-company img { width: 28px; height: 28px; border-radius: 8px; object-fit: contain; background: #fff; }
+.tbar-company-mark {
+  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #2457d6, #7c5cff); color: #fff; font-weight: 800; font-size: 13px;
+}
+.tbar-company-meta { display: grid; line-height: 1.15; min-width: 0; }
+.tbar-company-meta small { font-size: 9.5px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.tbar-company-meta strong { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+.tbar-company svg { width: 13px; height: 13px; color: var(--muted); flex: 0 0 13px; }
+
+/* ---------------- v3 shell polish (dashboard header density) -------------- */
+.topbar .page-heading { min-width: 96px; flex: 0 1 auto; }
+.topbar .page-heading .crumb {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 44vw;
+}
+@media (max-width: 1680px) {
+  /* the banner and Quick Actions both carry this action on the dashboard */
+  .topbar-actions > a.btn-primary { display: none !important; }
+}
