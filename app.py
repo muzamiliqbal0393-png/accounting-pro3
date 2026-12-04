@@ -843,6 +843,19 @@ def register_routes(app):
         except Exception:
             return ""
 
+    # -- robots.txt --------------------------------------------------------
+    @app.route("/robots.txt")
+    def robots_txt():
+        """Keep the administrator area out of search engines."""
+        body = ("User-agent: *\n"
+                "Disallow: /admin\n"
+                "Disallow: /login\n"
+                "Disallow: /register\n"
+                "Disallow: /forgot-password\n"
+                "Disallow: /reset-password\n"
+                "Allow: /\n")
+        return app.response_class(body, mimetype="text/plain")
+
     # -- deployment diagnostics --------------------------------------------
     @app.route("/healthz")
     def healthz():

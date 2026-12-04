@@ -14,6 +14,7 @@ kept apart from the normal user session and cannot touch a business's books.
 import json
 import os
 import secrets
+import time
 from datetime import date, datetime, timedelta
 from functools import wraps
 
@@ -216,6 +217,29 @@ def _check_books(business_id, start=None, end=None):
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Brute-force guard for the /admin sign-in (per client IP, in memory)
+# ---------------------------------------------------------------------------
+_ADMIN_ATTEMPTS = {}          # ip -> [timestamps of failed attempts]
+_ADMIN_WINDOW = 10 * 60       # seconds
+_ADMIN_LIMIT = 5              # failed attempts allowed per window
+
+
+def _admin_throttled(ip):
+    now = time.time()
+    hits = [t for t in _ADMIN_ATTEMPTS.get(ip, []) if now - t < _ADMIN_WINDOW]
+    _ADMIN_ATTEMPTS[ip] = hits
+    return len(hits) >= _ADMIN_LIMIT
+
+
+def _admin_note_failure(ip):
+    _ADMIN_ATTEMPTS.setdefault(ip, []).append(time.time())
+
+
+def _admin_clear(ip):
+    _ADMIN_ATTEMPTS.pop(ip, None)
+
+
 def register_admin(app):
 
     @app.context_processor
@@ -230,11 +254,18 @@ def register_admin(app):
         if session.get("admin_ok"):
             return redirect(url_for("admin_dashboard"))
         error = None
+        client_ip = request.headers.get("X-Forwarded-For", request.remote_addr or "").split(",")[0].strip()
+        if request.method == "POST" and _admin_throttled(client_ip):
+            _audit_admin("blocked login (too many attempts)", {"ip": client_ip})
+            error = ("Too many failed attempts from this address. "
+                     "Try again in a few minutes.")
+            return render_template("admin/login.html", error=error), 429
         if request.method == "POST":
             got_email = (request.form.get("email") or "").strip().lower()
             got_password = request.form.get("password") or ""
             if (secrets.compare_digest(got_email, email)
                     and secrets.compare_digest(got_password, password)):
+                _admin_clear(client_ip)
                 session.clear()
                 session["admin_ok"] = True
                 session["admin_email"] = email
@@ -247,8 +278,9 @@ def register_admin(app):
                 return redirect(nxt)
             error = ("Email or password is incorrect. The administrator sign-in is "
                      "separate from the business login.")
+            _admin_note_failure(client_ip)
             _audit_admin("failed login attempt", {"email": got_email,
-                                                  "ip": request.remote_addr})
+                                                  "ip": client_ip})
         return render_template("admin/login.html", error=error)
 
     @app.route("/admin/logout", methods=["POST", "GET"])
