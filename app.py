@@ -457,6 +457,8 @@ def _bootstrap_demo_accounts(app):
                 app.config.get("SQLALCHEMY_DATABASE_URI", "")).split(":")[0]
             BOOTSTRAP_REPORT["user_total"] = User.query.count()
         if len(present) == len(demo_emails):
+            # the demo logins already exist, but the branch/role extras may not
+            ensure_showcase_branches(app)
             return
         # each dataset is optional: a deployment may ship only some of them
         # order matters: the smallest, most-used set first, so a slow hosted
