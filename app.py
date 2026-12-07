@@ -406,8 +406,18 @@ def ensure_showcase_branches(app):
                                                      voucher_no=voucher_no).first()
                 if entry is not None:
                     entry.branch_id = dubai.id
+            # a demo accountant login, so the role split can be tried live
+            if User.query.filter_by(email="sana@accountingpro.local").first() is None:
+                accountant = User(name="Sana Iqbal", email="sana@accountingpro.local",
+                                  role=ROLE_ACCOUNTANT, business_id=business.id,
+                                  is_active=True)
+                accountant.set_password("Demo12345")
+                db.session.add(accountant)
+                db.session.flush()
+                db.session.add(UserSettings(user_id=accountant.id))
             db.session.commit()
             BOOTSTRAP_REPORT.setdefault("branches", "seeded")
+            BOOTSTRAP_REPORT.setdefault("accountant_login", "sana@accountingpro.local")
     except Exception:
         db.session.rollback()
         app.logger.exception("ensure_showcase_branches failed")
