@@ -587,6 +587,48 @@ def app_currency(user):
     return Config.DEFAULT_CURRENCY
 
 
+def user_businesses(user):
+    """Every business this login can open: the ones it owns, plus a shared one."""
+    if user is None:
+        return []
+    owned = (Business.query.filter_by(user_id=user.id)
+             .order_by(Business.id).all())
+    result = list(owned)
+    shared_id = getattr(user, "business_id", None)
+    if shared_id and all(b.id != shared_id for b in result):
+        shared = db.session.get(Business, shared_id)
+        if shared is not None:
+            result.insert(0, shared)
+    return result
+
+
+def pick_business(user):
+    """The business selected in the top bar, falling back to the first one."""
+    options = user_businesses(user)
+    if not options:
+        return None
+    choice = session.get("business_id")
+    for business in options:
+        if str(business.id) == str(choice):
+            return business
+    return options[0]
+
+
+def starting_chart(business):
+    """The standard chart of accounts for a brand new business."""
+    from models import Account, NORMAL_BALANCE
+    created = 0
+    for code, name, category, sub in DEFAULT_CHART:
+        if Account.query.filter_by(business_id=business.id, code=code).first():
+            continue
+        db.session.add(Account(business_id=business.id, code=code, name=name,
+                               category=category, subcategory=sub,
+                               normal_balance=NORMAL_BALANCE[category]))
+        created += 1
+    db.session.flush()
+    return created
+
+
 def get_business():
     """
     The signed-in user's business.
@@ -598,13 +640,17 @@ def get_business():
     if not user:
         return None
     cached = g.get("business")
-    if cached is not None and g.get("business_user_id") == user.id:
+    if cached is not None and g.get("business_user_id") == user.id \
+            and str(g.get("business_choice")) == str(session.get("business_id")):
         return cached
-    business = ensure_business(user)
+    business = pick_business(user)
+    if business is None:
+        business = ensure_business(user)
     if business is not None:
         ensure_default_branch(business)
     g.business = business
     g.business_user_id = user.id
+    g.business_choice = session.get("business_id")
     return business
 
 
@@ -842,6 +888,7 @@ def register_jinja(app):
             "branch_list": branches_of(business) if business else [],
             "active_branch": current_branch(business) if business else None,
             "branch_scope": session.get("branch_id"),
+            "my_businesses": user_businesses(user) if user else [],
         }
 
     @app.template_filter("tojson_safe")
@@ -1349,6 +1396,89 @@ def register_routes(app):
                    .order_by(AccountingPeriod.start_date).all())
         return render_template("business_profile.html", business=business, periods=periods,
                                **profile_extra_context(business))
+
+    @app.route("/business/switch", methods=["POST"])
+    @login_required
+    def business_switch():
+        """Open another business (a login can own as many as it likes)."""
+        user = current_user()
+        wanted = request.form.get("business_id") or ""
+        for business in user_businesses(user):
+            if str(business.id) == wanted:
+                session["business_id"] = str(business.id)
+                session.pop("branch_id", None)          # each business has its own branches
+                db.session.commit()
+                flash(f"Switched to {business.name or 'the new business'}.", "success")
+                break
+        else:
+            flash("That business is not on your account.", "danger")
+        return redirect(request.form.get("next") or url_for("dashboard"))
+
+    @app.route("/business/new", methods=["GET", "POST"])
+    @login_required
+    def business_new():
+        """Create an additional business - its own chart, period and head office."""
+        user = current_user()
+        if request.method == "POST":
+            name = (request.form.get("name") or "").strip()
+            if not name:
+                flash("Every business needs a name.", "warning")
+                return render_template("business_new.html", form=request.form)
+            clash = [b for b in user_businesses(user)
+                     if (b.name or "").strip().lower() == name.lower()]
+            if clash:
+                flash(f'You already keep the books of a business called "{clash[0].name}". '
+                      "Pick a different name so the two sets of accounts stay apart.",
+                      "warning")
+                return render_template("business_new.html", form=request.form)
+            fy_start = _parse_date(request.form.get("fy_start")) or date(2026, 1, 1)
+            fy_end = _parse_date(request.form.get("fy_end")) or date(2026, 12, 31)
+            if fy_start > fy_end:
+                flash("The financial year must start before it ends.", "danger")
+                return render_template("business_new.html", form=request.form)
+            try:
+                logo = save_upload(request.files.get("logo"), "logos",
+                                   {"png", "jpg", "jpeg", "webp", "gif"})
+            except ValueError as exc:
+                flash(str(exc), "danger")
+                return render_template("business_new.html", form=request.form)
+
+            business = Business(
+                user_id=user.id,
+                name=name,
+                owner_name=(request.form.get("owner_name") or "").strip(),
+                logo=logo,
+                address=(request.form.get("address") or "").strip(),
+                phone=(request.form.get("phone") or "").strip(),
+                email=(request.form.get("email") or "").strip(),
+                business_type=(request.form.get("business_type") or "").strip(),
+                currency=(request.form.get("currency") or "PKR").strip().upper()[:8],
+                fy_start=fy_start, fy_end=fy_end,
+                accounting_method=request.form.get("accounting_method") or "Accrual",
+                description=(request.form.get("description") or "").strip(),
+            )
+            db.session.add(business)
+            db.session.flush()
+            db.session.add(AccountingPeriod(
+                business_id=business.id,
+                label=period_label(fy_start, fy_end),
+                kind="Yearly", start_date=fy_start, end_date=fy_end, is_active=True))
+            started = starting_chart(business)
+            branch = Branch(business_id=business.id, code="HO", name="Head Office",
+                            country=(request.form.get("country") or "Pakistan").strip(),
+                            city=(request.form.get("city") or "").strip() or None,
+                            currency=business.currency, is_hq=True,
+                            manager_name=business.owner_name, phone=business.phone)
+            db.session.add(branch)
+            db.session.commit()
+            audit("Business created", "Business", business.id,
+                  new={"name": business.name, "accounts": started})
+            session["business_id"] = str(business.id)
+            session.pop("branch_id", None)
+            flash(f"{business.name} is ready - {started} accounts, one accounting "
+                  f"period and a head office branch were created for it.", "success")
+            return redirect(url_for("business_profile"))
+        return render_template("business_new.html", form={})
 
     @app.route("/business/logo/remove", methods=["POST"])
     @login_required

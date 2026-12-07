@@ -147,20 +147,48 @@
             <span class="kbd-hint">Ctrl K</span>
           </form>
         </div>
-        <a class="tbar-company d-none d-lg-inline-flex" href="{{ url_for('business_profile') }}"
-           title="Business profile">
-          {% if business and business.logo %}
-          <img src="{{ url_for('static', filename=business.logo) }}" alt="">
-          {% else %}
-          <span class="tbar-company-mark">{{ (business.name or 'B')[0]|upper if business else 'B' }}</span>
-          {% endif %}
-          <span class="tbar-company-meta">
-            <small>Company</small>
-            <strong>{{ business.name or 'Set up your business' }}</strong>
-          </span>
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </a>
+        <div class="dropdown tbar-company-wrap d-none d-lg-flex">
+          <button class="tbar-company" type="button" data-bs-toggle="dropdown"
+                  title="Switch business / business profile" aria-label="Businesses">
+            {% if business and business.logo %}
+            <img src="{{ url_for('static', filename=business.logo) }}" alt="">
+            {% else %}
+            <span class="tbar-company-mark">{{ (business.name or 'B')[0]|upper if business else 'B' }}</span>
+            {% endif %}
+            <span class="tbar-company-meta">
+              <small>Company{% if my_businesses|length > 1 %} · {{ my_businesses|length }}{% endif %}</small>
+              <strong>{{ business.name or 'Set up your business' }}</strong>
+            </span>
+            {% if my_businesses and my_businesses|length > 1 %}
+            <span class="tbar-biz-count" title="{{ my_businesses|length }} businesses on this login">{{ my_businesses|length }}</span>
+            {% endif %}
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-2" style="min-width:280px">
+            <p class="dropdown-header px-2 py-1">Your businesses</p>
+            <form method="post" action="{{ url_for('business_switch') }}" class="m-0">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ request.path }}">
+              {% for b in my_businesses %}
+              <button class="dropdown-item d-flex justify-content-between align-items-center
+                             {{ 'active' if business and b.id == business.id }}"
+                      type="submit" name="business_id" value="{{ b.id }}">
+                <span>
+                  {{ b.name or 'Untitled business' }}
+                  <small class="d-block text-muted">
+                    {{ b.owner_name or 'Owner not set' }} · {{ b.currency }}
+                  </small>
+                </span>
+                {% if business and b.id == business.id %}{{ icon('check') }}{% endif %}
+              </button>
+              {% endfor %}
+            </form>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{{ url_for('business_new') }}">{{ icon('plus') }} Add another business</a>
+            <a class="dropdown-item" href="{{ url_for('business_profile') }}">{{ icon('building') }} Business profile &amp; branches</a>
+          </div>
+        </div>
         {% if branch_list|length > 1 %}
         <div class="dropdown branch-pill-wrap d-none d-md-flex">
           <button class="branch-pill" type="button" data-bs-toggle="dropdown"

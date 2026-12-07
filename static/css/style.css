@@ -830,6 +830,12 @@ img { height: auto; }
 .tbar-company-meta small { font-size: 10px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
 .tbar-company-meta strong { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
 .tbar-company svg { width: 13px; height: 13px; color: var(--muted); flex: 0 0 13px; }
+.tbar-biz-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  display: inline-grid; place-items: center;
+  background: linear-gradient(135deg, #2457d6, #7c5cff); color: #fff;
+  font-size: 10.5px; font-weight: 800; line-height: 1; flex: 0 0 auto;
+}
 
 /* ---------------- v3 shell polish (dashboard header density) -------------- */
 .topbar .page-heading { min-width: 96px; flex: 0 1 auto; }
@@ -985,3 +991,21 @@ img { height: auto; }
 @media (max-width: 991px) {
   .topbar .page-heading h1 { max-width: 46vw; }
 }
+
+/* ==========================================================================
+   Company chip -> business switcher
+   ========================================================================== */
+.tbar-company-wrap { display: flex; }
+button.tbar-company {
+  font: inherit; cursor: pointer; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.06); color: inherit;
+}
+button.tbar-company:hover { background: rgba(255,255,255,.13); }
+.tbar-company-wrap .dropdown-menu { --bs-dropdown-link-active-bg: transparent; }
+.tbar-company-wrap .dropdown-item.active { background: var(--royal-soft); color: var(--royal-dark); }
+.tbar-company-wrap .dropdown-item svg { width: 14px; height: 14px; }
+.tbar-company-wrap .dropdown-item small { font-size: 11px; }
+.biz-mini-logo { width: 26px; height: 26px; border-radius: 7px; object-fit: contain; background: #fff; }
+.branch-add-card { text-decoration: none; border-style: dashed; }
+.branch-add-card:hover { border-color: var(--royal); background: var(--royal-soft); }
+.branch-add-card strong { color: var(--royal-dark); }

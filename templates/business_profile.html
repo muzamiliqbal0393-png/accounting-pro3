@@ -27,6 +27,58 @@
   </div>
 </div>
 
+<!-- ============ your businesses ============ -->
+<div class="card mb-3" id="my-businesses">
+  <div class="card-header">
+    <h3>{{ icon('building') }} Your businesses</h3>
+    <span class="spacer"></span>
+    <span class="hint">{{ my_businesses|length }} on this login</span>
+  </div>
+  <div class="card-body">
+    <p class="hint mb-3">
+      A login can run more than one business. Each one keeps its own name, logo, owner,
+      chart of accounts, branches, vouchers and reports — switching never mixes the books.
+    </p>
+    <div class="branch-grid">
+      {% for b in my_businesses %}
+      <div class="branch-card {{ 'is-hq' if business and b.id == business.id }}">
+        <div class="branch-head">
+          {% if b.logo %}
+            <img class="biz-mini-logo" src="{{ url_for('static', filename=b.logo) if b.logo.startswith('images/') else url_for('uploaded_file', filename='logos/' ~ b.logo) }}" alt="">
+          {% else %}
+            <span class="branch-code">{{ (b.name or 'B')[0]|upper }}</span>
+          {% endif %}
+          <strong>{{ b.name or 'Untitled business' }}</strong>
+          {% if business and b.id == business.id %}<span class="branch-tag">Open</span>{% endif %}
+        </div>
+        <p class="branch-sub">{{ b.owner_name or 'Owner not set' }}</p>
+        <p class="branch-sub">{{ b.business_type or 'Type not set' }} · {{ b.currency }}</p>
+        <p class="branch-sub">{{ b.fy_start|dt }} – {{ b.fy_end|dt }}</p>
+        <div class="branch-actions">
+          {% if business and b.id == business.id %}
+            <span class="hint">Currently open</span>
+          {% else %}
+          <form method="post" action="{{ url_for('business_switch') }}" class="d-inline">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ url_for('business_profile') }}">
+            <button class="btn btn-sm btn-soft" type="submit" name="business_id" value="{{ b.id }}">
+              {{ icon('arrow-right') }} Open</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      <a class="branch-card branch-add-card" href="{{ url_for('business_new') }}">
+        <div class="branch-head">
+          <span class="branch-code">+</span>
+          <strong>Add another business</strong>
+        </div>
+        <p class="branch-sub">Name, logo, owner name, currency and its own books.</p>
+      </a>
+    </div>
+  </div>
+</div>
+
 <!-- ============ tabs ============ -->
 <div class="tabs-pill" role="tablist">
   <button class="tab-btn active" type="button" role="tab" data-profile-tab="info">

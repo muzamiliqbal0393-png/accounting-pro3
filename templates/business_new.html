@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon %}
+{% block title %}Add a business{% endblock %}
+{% block page_title %}Add another business{% endblock %}
+{% block crumb %}Business · New company{% endblock %}
+
+{% block content %}
+<div class="alert alert-info d-flex gap-2 align-items-start mb-3">
+  {{ icon('info') }}
+  <div>
+    <strong>One login, as many businesses as you like.</strong>
+    <div class="small mt-1">
+      Each business keeps its own chart of accounts, accounting periods, branches, products,
+      vouchers and reports — nothing mixes between them. You can switch with the company
+      menu in the top bar at any time.
+    </div>
+  </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  <div class="card-header">
+    <h3>Business details</h3>
+    <span class="spacer"></span>
+    <span class="hint">Same fields as your first business</span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-12 col-md-5">
+        <label class="form-label required" for="name">Business name</label>
+        <input class="form-control" id="name" name="name" required
+               value="{{ form.get('name','') }}" placeholder="e.g. Al-Noor Traders (Pvt) Ltd">
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="owner_name">Owner name</label>
+        <input class="form-control" id="owner_name" name="owner_name"
+               value="{{ form.get('owner_name','') }}" placeholder="e.g. Muhammad Ahmed">
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="logo">Logo</label>
+        <input class="form-control" type="file" id="logo" name="logo"
+               accept="image/png,image/jpeg,image/webp,image/gif">
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="business_type">Business type</label>
+        <input class="form-control" id="business_type" name="business_type"
+               value="{{ form.get('business_type','') }}" placeholder="e.g. Retail Trading">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="currency">Currency</label>
+        <input class="form-control" id="currency" name="currency"
+               value="{{ form.get('currency','PKR') }}" placeholder="PKR">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="country">Country</label>
+        <input class="form-control" id="country" name="country"
+               value="{{ form.get('country','Pakistan') }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="city">City</label>
+        <input class="form-control" id="city" name="city" value="{{ form.get('city','') }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="accounting_method">Method</label>
+        <select class="form-select" id="accounting_method" name="accounting_method">
+          {% for m in accounting_methods %}
+            <option value="{{ m }}" {{ 'selected' if form.get('accounting_method') == m }}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label" for="address">Address</label>
+        <input class="form-control" id="address" name="address" value="{{ form.get('address','') }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="phone">Phone</label>
+        <input class="form-control" id="phone" name="phone" value="{{ form.get('phone','') }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email"
+               value="{{ form.get('email','') }}">
+      </div>
+
+      <div class="col-6 col-md-3">
+        <label class="form-label required" for="fy_start">Financial year from</label>
+        <input type="date" class="form-control" id="fy_start" name="fy_start"
+               value="{{ form.get('fy_start','2026-01-01') }}" required>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label required" for="fy_end">To</label>
+        <input type="date" class="form-control" id="fy_end" name="fy_end"
+               value="{{ form.get('fy_end','2026-12-31') }}" required>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label" for="description">Description</label>
+        <input class="form-control" id="description" name="description"
+               value="{{ form.get('description','') }}">
+      </div>
+    </div>
+  </div>
+  <div class="card-body border-top d-flex gap-2">
+    <button class="btn btn-primary" type="submit">{{ icon('check') }} Create business</button>
+    <a class="btn btn-ghost ms-auto" href="{{ url_for('business_profile') }}">Cancel</a>
+  </div>
+</form>
+
+<p class="hint mt-3">
+  A brand new business starts with the standard 36-account chart, one yearly accounting
+  period and a head office branch. You can add branches (including overseas ones) and team
+  members from its Business Profile page.
+</p>
+{% endblock %}
