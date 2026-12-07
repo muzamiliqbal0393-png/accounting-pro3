@@ -977,3 +977,11 @@ img { height: auto; }
   .branch-pill .branch-meta strong { max-width: 92px; overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* page title in the top bar must never wrap into the search box */
+.topbar .page-heading h1 {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26vw;
+}
+@media (max-width: 991px) {
+  .topbar .page-heading h1 { max-width: 46vw; }
+}
