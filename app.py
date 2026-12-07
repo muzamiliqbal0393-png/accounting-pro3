@@ -359,6 +359,32 @@ def create_app(config_object=Config):
     return app
 
 
+def ensure_showcase_accountant(app):
+    """The demo Accountant login (sana@) - hosted data predates it."""
+    try:
+        with app.app_context():
+            if User.query.filter_by(email="sana@accountingpro.local").first():
+                return
+            owner = User.query.filter_by(email="ahmed@accountingpro.local").first()
+            if owner is None:
+                return
+            business = Business.query.filter_by(user_id=owner.id).first()
+            if business is None:
+                return
+            accountant = User(name="Sana Iqbal", email="sana@accountingpro.local",
+                              role=ROLE_ACCOUNTANT, business_id=business.id,
+                              is_active=True)
+            accountant.set_password("Demo12345")
+            db.session.add(accountant)
+            db.session.flush()
+            db.session.add(UserSettings(user_id=accountant.id))
+            db.session.commit()
+            BOOTSTRAP_REPORT["accountant_login"] = "sana@accountingpro.local"
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("ensure_showcase_accountant failed")
+
+
 def ensure_showcase_branches(app):
     """Give the seeded showcase company its overseas branch (demo data only).
 
@@ -406,18 +432,8 @@ def ensure_showcase_branches(app):
                                                      voucher_no=voucher_no).first()
                 if entry is not None:
                     entry.branch_id = dubai.id
-            # a demo accountant login, so the role split can be tried live
-            if User.query.filter_by(email="sana@accountingpro.local").first() is None:
-                accountant = User(name="Sana Iqbal", email="sana@accountingpro.local",
-                                  role=ROLE_ACCOUNTANT, business_id=business.id,
-                                  is_active=True)
-                accountant.set_password("Demo12345")
-                db.session.add(accountant)
-                db.session.flush()
-                db.session.add(UserSettings(user_id=accountant.id))
             db.session.commit()
             BOOTSTRAP_REPORT.setdefault("branches", "seeded")
-            BOOTSTRAP_REPORT.setdefault("accountant_login", "sana@accountingpro.local")
     except Exception:
         db.session.rollback()
         app.logger.exception("ensure_showcase_branches failed")
@@ -459,6 +475,7 @@ def _bootstrap_demo_accounts(app):
         if len(present) == len(demo_emails):
             # the demo logins already exist, but the branch/role extras may not
             ensure_showcase_branches(app)
+            ensure_showcase_accountant(app)
             return
         # each dataset is optional: a deployment may ship only some of them
         # order matters: the smallest, most-used set first, so a slow hosted
@@ -478,6 +495,7 @@ def _bootstrap_demo_accounts(app):
             BOOTSTRAP_REPORT["demo_present_after"] = len(done_emails)
             BOOTSTRAP_REPORT["user_total_after"] = User.query.count()
         ensure_showcase_branches(app)
+        ensure_showcase_accountant(app)
         app.logger.info("demo bootstrap finished: %s", done_emails)
     except Exception:                                   # never break a cold start
         app.logger.exception("demo bootstrap failed")
