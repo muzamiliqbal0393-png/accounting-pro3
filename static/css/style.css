@@ -865,3 +865,115 @@ img { height: auto; }
   max-height: 22px;
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Professional voucher validation report (wrong-entry notifications)
+   ========================================================================== */
+.issue-card { border-left: 4px solid var(--danger); }
+.issue-card.has-warnings { border-left-color: var(--warning); }
+.issue-card .card-header h3 { display: flex; align-items: center; gap: 8px; }
+.issue-card .card-header svg { width: 18px; height: 18px; }
+.issue-card.has-errors .card-header h3 { color: var(--danger); }
+.issue-card.has-warnings .card-header h3 { color: var(--warning); }
+.issue-count {
+  font-size: 11.5px; font-weight: 700; color: var(--muted);
+  background: var(--bg); padding: 4px 10px; border-radius: 999px;
+}
+.issue-row {
+  display: flex; gap: 11px; padding: 11px 12px; border-radius: var(--radius-sm);
+  margin-bottom: 8px; font-size: 13px; line-height: 1.5;
+}
+.issue-row.error { background: var(--danger-soft); }
+.issue-row.warning { background: var(--warning-soft); }
+.issue-row:last-of-type { margin-bottom: 0; }
+.issue-ico {
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  flex: 0 0 24px; background: #fff; font-weight: 700;
+}
+.issue-row.error .issue-ico { color: var(--danger); }
+.issue-row.warning .issue-ico { color: var(--warning); }
+.issue-ico svg { width: 13px; height: 13px; }
+.issue-row strong { display: block; color: var(--navy); font-size: 13px; margin-bottom: 2px; }
+.issue-row p { margin: 0; color: var(--text); }
+.issue-row .issue-hint { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.issue-foot { font-size: 11.5px; color: var(--muted); margin: 10px 0 0; }
+
+/* ==========================================================================
+   Branch selector + branch cards
+   ========================================================================== */
+.branch-pill-wrap { display: flex; }
+.branch-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06); color: #e8eefc; cursor: pointer;
+  font: inherit; transition: background .18s ease, border-color .18s ease;
+}
+.branch-pill:hover { background: rgba(255,255,255,.13); }
+.branch-pill svg { width: 15px; height: 15px; }
+.branch-pill .branch-meta { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.branch-pill .branch-meta small { font-size: 9.5px; letter-spacing: .4px; text-transform: uppercase; opacity: .72; }
+.branch-pill .branch-meta strong { font-size: 12.5px; font-weight: 600; }
+.branch-pill .fy-caret svg { width: 12px; height: 12px; opacity: .8; }
+.branch-pill-wrap .dropdown-item.active { background: var(--royal-soft); color: var(--royal-dark); }
+.branch-pill-wrap .dropdown-item svg { width: 14px; height: 14px; }
+
+.branch-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+}
+.branch-card {
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 13px 14px; background: #fbfcff;
+}
+.branch-card.is-hq { border-color: #c6d6ff; background: #f4f8ff; }
+.branch-card.is-off { opacity: .62; }
+.branch-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.branch-head strong { font-size: 13.5px; color: var(--navy); }
+.branch-code {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .5px; color: var(--royal-dark);
+  background: var(--royal-soft); padding: 2px 7px; border-radius: 6px;
+}
+.branch-tag {
+  font-size: 9.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--success); background: var(--success-soft); padding: 2px 7px; border-radius: 6px;
+}
+.branch-tag.off { color: var(--muted); background: var(--bg); }
+.branch-sub { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.branch-actions { display: flex; gap: 6px; margin-top: 9px; }
+.branch-actions .btn { font-size: 11.5px; padding: 3px 9px; }
+
+/* ==========================================================================
+   Access matrix
+   ========================================================================== */
+.access-matrix td { font-size: 12.5px; vertical-align: middle; }
+.access-matrix .hint { font-size: 11.5px; margin-top: 1px; }
+.access-matrix .yes { color: var(--success); display: inline-flex; }
+.access-matrix .yes svg { width: 15px; height: 15px; }
+.access-matrix .no { color: #c2c9d6; }
+
+@media (max-width: 767px) {
+  .branch-grid { grid-template-columns: 1fr; }
+  .branch-pill .branch-meta small { display: none; }
+}
+
+/* ==========================================================================
+   Top bar: branch selector + compact spacing on smaller desktops
+   ========================================================================== */
+.topbar { gap: 10px; }
+.topbar .page-heading { flex: 0 1 auto; overflow: hidden; }
+.topbar-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+
+@media (max-width: 1700px) {
+  .topbar-search { flex: 1 1 180px; max-width: 300px; }
+  .branch-pill .branch-meta small { display: none; }
+  .branch-pill { padding: 6px 10px; }
+}
+@media (max-width: 1500px) {
+  .fy-pill .fy-meta small { display: none; }
+  .tbar-company-meta small { display: none; }
+  .branch-pill { gap: 6px; }
+}
+@media (max-width: 1360px) {
+  .topbar-search { max-width: 220px; }
+  .branch-pill .branch-meta strong { max-width: 92px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+}

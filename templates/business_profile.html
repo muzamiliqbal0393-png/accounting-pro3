@@ -201,7 +201,10 @@
       <div class="card-body text-center">
         <div class="profile-logo-box mb-2">
           {% if business.logo %}
-            <img src="{{ url_for('uploaded_file', filename='logos/' ~ business.logo) }}" alt="Business logo">
+            {# seeded demo logos live in static/, uploaded ones in uploads/logos/ #}
+            <img src="{{ url_for('static', filename=business.logo) if business.logo.startswith('images/')
+                        else url_for('uploaded_file', filename='logos/' ~ business.logo) }}"
+                 alt="Business logo">
           {% else %}
             <div class="empty-state py-3">
               <div class="icon">{{ icon('building') }}</div>
@@ -256,6 +259,198 @@
           <li>Generate <a href="{{ url_for('export_center') }}">PDF / Word / Excel</a> reports</li>
         </ol>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= branches ================= -->
+<div class="card mb-3" id="branches">
+  <div class="card-header">
+    <h3>{{ icon('building') }} Branches</h3>
+    <span class="spacer"></span>
+    <span class="hint">Head office, city branches and overseas branches</span>
+  </div>
+  <div class="card-body">
+    <p class="hint mb-3">
+      One set of books, many locations. Every voucher carries the branch it belongs to; the
+      <strong>Branch</strong> selector in the top bar switches a report to one branch, and
+      <em>All branches</em> shows the consolidated figures. A branch in another country simply
+      keeps its own currency so you can see the local numbers.
+    </p>
+
+    <div class="branch-grid">
+      {% for b in branch_list %}
+      <div class="branch-card {{ 'is-hq' if b.is_hq }}{{ ' is-off' if not b.is_active }}">
+        <div class="branch-head">
+          <span class="branch-code">{{ b.code }}</span>
+          <strong>{{ b.name }}</strong>
+          {% if b.is_hq %}<span class="branch-tag">HQ</span>{% endif %}
+          {% if not b.is_active %}<span class="branch-tag off">Archived</span>{% endif %}
+        </div>
+        <p class="branch-sub">{{ b.place or 'Location not set' }} &middot; {{ b.currency }}</p>
+        {% if b.manager_name %}<p class="branch-sub">Manager: {{ b.manager_name }}</p>{% endif %}
+        <p class="branch-sub">{{ branch_stats.get(b.id, 0) }} voucher{{ '' if branch_stats.get(b.id, 0) == 1 else 's' }}</p>
+        {% if can_do('manage_branches') %}
+        <div class="branch-actions">
+          <button class="btn btn-sm btn-ghost" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#edit-{{ b.id }}">{{ icon('edit') }} Edit</button>
+          {% if not b.is_hq %}
+          <form method="post" action="{{ url_for('branch_toggle', branch_id=b.id) }}" class="d-inline">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-ghost" type="submit">
+              {{ 'Activate' if not b.is_active else 'Archive' }}</button>
+          </form>
+          {% endif %}
+        </div>
+        <div class="collapse" id="edit-{{ b.id }}">
+          <form method="post" action="{{ url_for('branch_update', branch_id=b.id) }}" class="row g-2 mt-2">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="col-12"><input class="form-control form-control-sm" name="name" value="{{ b.name }}" placeholder="Branch name"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="city" value="{{ b.city or '' }}" placeholder="City"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="country" value="{{ b.country or '' }}" placeholder="Country"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="currency" value="{{ b.currency }}" placeholder="Currency e.g. PKR, AED"></div>
+            <div class="col-6"><input class="form-control form-control-sm" name="manager_name" value="{{ b.manager_name or '' }}" placeholder="Branch manager"></div>
+            <div class="col-12"><button class="btn btn-sm btn-primary w-100" type="submit">Save branch</button></div>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if can_do('manage_branches') %}
+    <form method="post" action="{{ url_for('branch_add') }}" class="row g-2 mt-3 border-top pt-3">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="col-12"><strong style="font-size:13px">Add a branch</strong></div>
+      <div class="col-12 col-md-3">
+        <input class="form-control form-control-sm" name="name" placeholder="Branch name" required>
+      </div>
+      <div class="col-6 col-md-2">
+        <input class="form-control form-control-sm" name="city" placeholder="City">
+      </div>
+      <div class="col-6 col-md-2">
+        <input class="form-control form-control-sm" name="country" placeholder="Country">
+      </div>
+      <div class="col-6 col-md-2">
+        <input class="form-control form-control-sm" name="currency" placeholder="Currency" value="{{ business.currency or 'PKR' }}">
+      </div>
+      <div class="col-6 col-md-2">
+        <input class="form-control form-control-sm" name="manager_name" placeholder="Manager">
+      </div>
+      <div class="col-12 col-md-1">
+        <button class="btn btn-sm btn-primary w-100" type="submit">Add</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ================= team & access ================= -->
+<div class="card mb-3" id="team">
+  <div class="card-header">
+    <h3>{{ icon('users') }} Team &amp; access</h3>
+    <span class="spacer"></span>
+    <span class="hint">You are signed in as <strong>{{ user_role }}</strong></span>
+  </div>
+  <div class="card-body">
+    <p class="hint mb-3">
+      Create a login for each person who works on the books and give them exactly the access
+      they need. Every action is recorded in the audit log.
+    </p>
+
+    {% if can_do('manage_team') %}
+    <form method="post" action="{{ url_for('team_add') }}" class="row g-2 align-items-end mb-3">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="team-name">Full name</label>
+        <input class="form-control form-control-sm" id="team-name" name="name" required>
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="team-email">Email (login)</label>
+        <input class="form-control form-control-sm" id="team-email" type="email" name="email" required>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="team-pass">Password</label>
+        <input class="form-control form-control-sm" id="team-pass" name="password" minlength="8" required>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="team-role">Role</label>
+        <select class="form-select form-select-sm" id="team-role" name="role">
+          {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == 'Accountant' }}>{{ r }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2">
+        <button class="btn btn-sm btn-primary w-100" type="submit">{{ icon('plus') }} Add member</button>
+      </div>
+    </form>
+    {% endif %}
+
+    <div class="table-wrap mb-3">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Person</th><th>Email</th><th>Role</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{{ current_user.name }} <span class="branch-tag">Owner</span></td>
+            <td>{{ current_user.email }}</td>
+            <td>Manager</td>
+            <td class="text-end"><span class="hint">You</span></td>
+          </tr>
+          {% for m in team_members %}
+          <tr>
+            <td>{{ m.name }}</td>
+            <td>{{ m.email }}</td>
+            <td>
+              {% if can_do('manage_team') %}
+              <form method="post" action="{{ url_for('team_role', user_id=m.id) }}" class="d-inline">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <select class="form-select form-select-sm d-inline w-auto" name="role" onchange="this.form.submit()">
+                  {% for r in roles %}<option value="{{ r }}" {{ 'selected' if m.role == r }}>{{ r }}</option>{% endfor %}
+                </select>
+                <noscript><button class="btn btn-sm btn-ghost" type="submit">Save</button></noscript>
+              </form>
+              {% else %}{{ m.role }}{% endif %}
+            </td>
+            <td class="text-end">
+              {% if can_do('manage_team') %}
+              <form method="post" action="{{ url_for('team_remove', user_id=m.id) }}" class="d-inline"
+                    data-confirm="Remove {{ m.name }}'s access?">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-ghost" type="submit">Remove</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table align-middle mb-0 access-matrix">
+        <thead>
+          <tr>
+            <th>What</th>
+            <th class="text-center">Manager</th>
+            <th class="text-center">Accountant</th>
+            <th class="text-center">Viewer</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in access_rows %}
+          <tr>
+            <td>
+              <strong>{{ row.label }}</strong>
+              <div class="hint">{{ row.description }}</div>
+            </td>
+            <td class="text-center">{% if row.manager %}<span class="yes">{{ icon('check') }}</span>{% else %}<span class="no">—</span>{% endif %}</td>
+            <td class="text-center">{% if row.accountant %}<span class="yes">{{ icon('check') }}</span>{% else %}<span class="no">—</span>{% endif %}</td>
+            <td class="text-center">{% if row.viewer %}<span class="yes">{{ icon('check') }}</span>{% else %}<span class="no">—</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

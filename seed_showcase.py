@@ -22,7 +22,7 @@ from datetime import date
 
 from app import create_app, DEFAULT_CHART
 from extensions import db
-from models import (Account, AccountingPeriod, Budget, Business, NORMAL_BALANCE,
+from models import (Account, AccountingPeriod, Branch, Budget, Business, NORMAL_BALANCE,
                     Product, User, UserSettings, money)
 from accounting.journal import create_entry
 from accounting.inventory import record_sale
@@ -41,7 +41,7 @@ def build(app=None):
             return
 
         # ---------------------------------------------------------------- user
-        user = User(name="Muhammad Ahmed", email=DEMO_EMAIL)
+        user = User(name="Muhammad Ahmed", email=DEMO_EMAIL, role="Manager")
         user.set_password(DEMO_PASSWORD)
         db.session.add(user)
         db.session.flush()
@@ -73,6 +73,19 @@ def build(app=None):
                                         start_date=date(2026, 1, 1),
                                         end_date=date(2026, 12, 31),
                                         is_active=True))
+
+        # ------------------------------------------------------------ branches
+        hq = Branch(business_id=business.id, code="LHR", name="Lahore Head Office",
+                    country="Pakistan", city="Lahore", currency="PKR", is_hq=True,
+                    manager_name="Muhammad Ahmed", phone="+92 42 3577 8890",
+                    notes="Head office, warehouse and counter sales.")
+        dubai = Branch(business_id=business.id, code="DXB", name="Dubai Branch",
+                       country="United Arab Emirates", city="Dubai", currency="AED",
+                       manager_name="Bilal Ahmed", phone="+971 4 555 1212",
+                       notes="Overseas branch - books stay in PKR, the branch keeps its "
+                             "own currency for local reporting.")
+        db.session.add_all([hq, dubai])
+        db.session.flush()
         db.session.commit()
 
         # --------------------------------------------------- chart of accounts
@@ -88,7 +101,7 @@ def build(app=None):
 
         # ------------------------------------------------------------ vouchers
         def post(no, day, etype, desc, lines):
-            create_entry(
+            return create_entry(
                 business.id, user.id,
                 {"voucher_no": no, "entry_date": day, "entry_type": etype,
                  "description": desc, "narration": desc},
@@ -163,8 +176,13 @@ def build(app=None):
             ("JV-0024", "2026-08-26", "Expense", "Back-to-school advertising",
              [(acc["5070"], "80000", "0"), (acc["1000"], "0", "80000")]),
         ]
+        # vouchers from July onwards are booked at the Dubai branch, everything
+        # before that belongs to the Lahore head office
+        overseas = {"JV-0021", "JV-0023", "JV-0024"}
         for no, day, etype, desc, lines in vouchers:
-            post(no, day, etype, desc, lines)
+            entry = post(no, day, etype, desc, lines)
+            entry.branch_id = dubai.id if no in overseas else hq.id
+        db.session.commit()
         assert len(vouchers) == 24, "the showcase must contain exactly 24 vouchers"
 
         # ------------------------------------------------------------ products
@@ -209,6 +227,16 @@ def build(app=None):
                               planned_income=money("7000000"),
                               planned_expenses=money("2400000"),
                               notes="Board-approved budget for the 2026 financial year."))
+        db.session.commit()
+
+        # a second login with accountant access, so the Manager / Accountant
+        # split can be demonstrated on the same books
+        accountant = User(name="Sana Iqbal", email="sana@accountingpro.local",
+                          role="Accountant", business_id=business.id)
+        accountant.set_password("Demo12345")
+        db.session.add(accountant)
+        db.session.flush()
+        db.session.add(UserSettings(user_id=accountant.id, currency="PKR"))
         db.session.commit()
 
         print("Showcase company created.")

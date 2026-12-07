@@ -122,13 +122,20 @@ class User(db.Model):
     email = db.Column(String(190), nullable=False, unique=True, index=True)
     password_hash = db.Column(String(255), nullable=False)
     is_active = db.Column(Boolean, default=True, nullable=False)
+    #: Manager / Accountant / Viewer - see permissions.py for the matrix
+    role = db.Column(String(20), default="Manager", nullable=False)
+    #: set when this login is a team member of somebody else's business
+    business_id = db.Column(Integer, ForeignKey("businesses.id", ondelete="SET NULL"),
+                            index=True)
     reset_token = db.Column(String(120), index=True)
     reset_expires = db.Column(DateTime)
     last_login = db.Column(DateTime)
     created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False)
 
+    # two FK paths link users and businesses (owner, and team membership)
     businesses = relationship("Business", back_populates="user",
-                              cascade="all, delete-orphan")
+                              cascade="all, delete-orphan",
+                              foreign_keys="Business.user_id")
     settings = relationship("UserSettings", back_populates="user", uselist=False,
                             cascade="all, delete-orphan")
 
@@ -185,10 +192,13 @@ class Business(db.Model):
     created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = db.Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    user = relationship("User", back_populates="businesses")
+    user = relationship("User", back_populates="businesses",
+                        foreign_keys=[user_id])
     periods = relationship("AccountingPeriod", back_populates="business",
                            cascade="all, delete-orphan")
     accounts = relationship("Account", back_populates="business",
+                            cascade="all, delete-orphan")
+    branches = relationship("Branch", back_populates="business",
                             cascade="all, delete-orphan")
 
     def active_period(self):
@@ -196,6 +206,43 @@ class Business(db.Model):
             if p.is_active:
                 return p
         return self.periods[0] if self.periods else None
+
+
+class Branch(db.Model):
+    """A physical or country-level branch of the business.
+
+    Every voucher can be tagged with the branch it belongs to, so a business
+    with a Lahore head office and a Dubai branch keeps one set of books while
+    still seeing where each rupee (or dirham) was earned.
+    """
+    __tablename__ = "branches"
+    __table_args__ = (UniqueConstraint("business_id", "code", name="uq_branch_code"),)
+
+    id = db.Column(Integer, primary_key=True)
+    business_id = db.Column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"),
+                            nullable=False, index=True)
+    code = db.Column(String(20), nullable=False)
+    name = db.Column(String(120), nullable=False)
+    country = db.Column(String(80), default="Pakistan")
+    city = db.Column(String(80))
+    currency = db.Column(String(8), default="PKR", nullable=False)
+    manager_name = db.Column(String(120))
+    phone = db.Column(String(50))
+    is_hq = db.Column(Boolean, default=False, nullable=False)
+    is_active = db.Column(Boolean, default=True, nullable=False)
+    notes = db.Column(Text)
+    created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    business = relationship("Business", back_populates="branches")
+    entries = relationship("JournalEntry", back_populates="branch")
+
+    @property
+    def label(self):
+        return self.name + (" (HQ)" if self.is_hq else "")
+
+    @property
+    def place(self):
+        return ", ".join(x for x in (self.city, self.country) if x)
 
 
 class AccountingPeriod(db.Model):
@@ -295,6 +342,7 @@ class JournalEntry(db.Model):
     attachment = db.Column(String(255))
     status = db.Column(String(20), default="draft", nullable=False, index=True)
     reversal_of_id = db.Column(Integer, ForeignKey("journal_entries.id", ondelete="SET NULL"))
+    branch_id = db.Column(Integer, ForeignKey("branches.id", ondelete="SET NULL"), index=True)
     total_debit = db.Column(Money, default=ZERO, nullable=False)
     total_credit = db.Column(Money, default=ZERO, nullable=False)
     created_by = db.Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
@@ -304,6 +352,7 @@ class JournalEntry(db.Model):
     lines = relationship("JournalLine", back_populates="entry",
                          cascade="all, delete-orphan", order_by="JournalLine.id")
     reversal_of = relationship("JournalEntry", remote_side=[id], foreign_keys=[reversal_of_id])
+    branch = relationship("Branch", back_populates="entries")
 
     @property
     def is_balanced(self):

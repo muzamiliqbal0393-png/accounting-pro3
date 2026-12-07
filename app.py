@@ -23,7 +23,7 @@ from extensions import db
 
 import models
 from models import (Account, AccountingPeriod, Adjustment, AuditLog, Budget, ChatMessage,
-                    Business, ClosingEntry, JournalEntry, JournalLine, Product,
+                    Branch, Business, ClosingEntry, JournalEntry, JournalLine, Product,
                     Sale, Purchase, InventoryTransaction, User, UserSettings,
                     ACTIVE_ENTRY_STATUS, ADJUSTMENT_KINDS, ACCOUNTING_METHODS,
                     CATEGORIES, ENTRY_TYPES, NORMAL_BALANCE, PERIOD_KINDS,
@@ -38,6 +38,9 @@ from accounting.ledger import (account_balances, cash_balance, ledger_rows,
                                posted_journal_lines, subcategory_items,
                                sum_subcategories)
 from accounting.reports import journal_rows
+from accounting.validation import validate_voucher
+from permissions import (PERMISSIONS, ROLE_ACCOUNTANT, ROLE_MANAGER, ROLE_VIEWER, ROLES,
+                         can, matrix_rows, require, role_of)
 
 # ---------------------------------------------------------------------------
 # Asset versioning
@@ -175,6 +178,130 @@ def _build_voucher_templates(accounts):
     return templates, expenses
 
 
+def ensure_schema():
+    """Add the columns/tables that arrived after the first release.
+
+    Serverless deployments copy the shipped database, so an older copy must be
+    upgraded in place - SQLite (and libsql) support ADD COLUMN, and the branch
+    table is created on demand. Every step is idempotent.
+    """
+    from sqlalchemy import inspect, text
+
+    try:
+        inspector = inspect(db.engine)
+        tables = set(inspector.get_table_names())
+        if "branches" in tables:
+            pass
+        elif "businesses" in tables:
+            models_branch_table().create(db.engine, checkfirst=True)
+
+        if "users" in tables:
+            columns = {c["name"] for c in inspector.get_columns("users")}
+            if "role" not in columns:
+                db.session.execute(text(
+                    "ALTER TABLE users ADD COLUMN role VARCHAR(20) DEFAULT 'Manager'"))
+                db.session.execute(text("UPDATE users SET role = 'Manager' WHERE role IS NULL"))
+            if "business_id" not in columns:
+                db.session.execute(text(
+                    "ALTER TABLE users ADD COLUMN business_id INTEGER"))
+        if "journal_entries" in tables:
+            columns = {c["name"] for c in inspector.get_columns("journal_entries")}
+            if "branch_id" not in columns:
+                db.session.execute(text(
+                    "ALTER TABLE journal_entries ADD COLUMN branch_id INTEGER"))
+        db.session.commit()
+    except Exception:                                    # never block a cold start
+        db.session.rollback()
+        current_app.logger.exception("ensure_schema failed")
+
+
+def models_branch_table():
+    from models import Branch
+    return Branch.__table__
+
+
+def ensure_default_branch_all():
+    """Give every existing business a Head Office branch (one-off)."""
+    from models import Branch
+    try:
+        changed = False
+        for business in Business.query.all():
+            if Branch.query.filter_by(business_id=business.id).count():
+                continue
+            branch = Branch(business_id=business.id, code="HO",
+                            name="Head Office",
+                            country="Pakistan",
+                            city=(business.address or "").split(",")[-1].strip()[:80] or None,
+                            currency=business.currency or "PKR", is_hq=True,
+                            manager_name=business.owner_name,
+                            phone=business.phone)
+            db.session.add(branch)
+            db.session.flush()
+            JournalEntry.query.filter_by(business_id=business.id,
+                                         branch_id=None).update(
+                {"branch_id": branch.id}, synchronize_session=False)
+            changed = True
+        if changed:
+            db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("ensure_default_branch_all failed")
+
+
+def ensure_default_branch(business):
+    """The HQ branch of one business, created on demand."""
+    from models import Branch
+    if business is None:
+        return None
+    branches = Branch.query.filter_by(business_id=business.id).all()
+    if branches:
+        return next((b for b in branches if b.is_hq), branches[0])
+    branch = Branch(business_id=business.id, code="HO", name="Head Office",
+                    country="Pakistan", currency=business.currency or "PKR",
+                    is_hq=True, manager_name=business.owner_name,
+                    phone=business.phone)
+    db.session.add(branch)
+    db.session.flush()
+    JournalEntry.query.filter_by(business_id=business.id, branch_id=None).update(
+        {"branch_id": branch.id}, synchronize_session=False)
+    return branch
+
+
+def profile_extra_context(business):
+    """Branches, team and the access matrix for the Business Profile page."""
+    from models import Branch
+    stats = {}
+    for branch in branches_of(business):
+        stats[branch.id] = (JournalEntry.query
+                            .filter_by(business_id=business.id, branch_id=branch.id)
+                            .filter(JournalEntry.status.in_(["posted", "draft", "reversed"]))
+                            .count())
+    team = (User.query.filter_by(business_id=business.id, is_active=True)
+            .order_by(User.name).all())
+    return {"branch_stats": stats, "team_members": team,
+            "access_rows": matrix_rows()}
+
+
+def branches_of(business):
+    from models import Branch
+    if business is None:
+        return []
+    return (Branch.query.filter_by(business_id=business.id)
+            .order_by(Branch.is_hq.desc(), Branch.id).all())
+
+
+def current_branch(business):
+    """The branch selected in the top bar (session scoped)."""
+    if business is None:
+        return None
+    choice = session.get("branch_id")
+    options = branches_of(business)
+    for branch in options:
+        if str(branch.id) == str(choice):
+            return branch
+    return next((b for b in options if b.is_hq), options[0] if options else None)
+
+
 def _voucher_entry_context(business, accounts_list):
     """Everything the New / Edit / Correct voucher page needs for quick entry."""
     voucher_templates, expense_accounts = _build_voucher_templates(accounts_list)
@@ -226,6 +353,8 @@ def create_app(config_object=Config):
     register_admin(app)
     with app.app_context():
         db.create_all()
+        ensure_schema()
+        ensure_default_branch_all()
     _bootstrap_demo_accounts(app)
     return app
 
@@ -334,6 +463,11 @@ def _cached_notifications(business):
 
 
 def ensure_business(user):
+    # a team member (accountant / branch manager) signs in to the owner's books
+    if getattr(user, "business_id", None):
+        shared = db.session.get(Business, user.business_id)
+        if shared is not None:
+            return shared
     business = (Business.query.filter_by(user_id=user.id)
                 .order_by(Business.id).first())
     if business:
@@ -382,6 +516,8 @@ def get_business():
     if cached is not None and g.get("business_user_id") == user.id:
         return cached
     business = ensure_business(user)
+    if business is not None:
+        ensure_default_branch(business)
     g.business = business
     g.business_user_id = user.id
     return business
@@ -615,6 +751,12 @@ def register_jinja(app):
             "accounting_methods": ACCOUNTING_METHODS,
             "report_titles": REPORT_TITLES,
             "notifications": _cached_notifications(business),
+            "can_do": lambda permission: can(user, permission),
+            "user_role": role_of(user) if user else None,
+            "roles": ROLES,
+            "branch_list": branches_of(business) if business else [],
+            "active_branch": current_branch(business) if business else None,
+            "branch_scope": session.get("branch_id"),
         }
 
     @app.template_filter("tojson_safe")
@@ -796,7 +938,8 @@ def register_routes(app):
     def login():
         if request.method == "POST":
             email = (request.form.get("email") or "").strip().lower()
-            password = request.form.get("password") or ""
+            # a trailing space from a phone keyboard must not fail the login
+            password = (request.form.get("password") or "").strip()
             user = User.query.filter_by(email=email).first()
             if not user or not user.check_password(password):
                 flash("Invalid email or password.", "danger")
@@ -1119,7 +1262,8 @@ def register_routes(app):
             return redirect(url_for("business_profile"))
         periods = (AccountingPeriod.query.filter_by(business_id=business.id)
                    .order_by(AccountingPeriod.start_date).all())
-        return render_template("business_profile.html", business=business, periods=periods)
+        return render_template("business_profile.html", business=business, periods=periods,
+                               **profile_extra_context(business))
 
     @app.route("/business/logo/remove", methods=["POST"])
     @login_required
@@ -1397,7 +1541,27 @@ def register_routes(app):
                 "narration": request.form.get("narration"),
                 "reference": request.form.get("reference"),
             }
+            branch_id = request.form.get("branch_id", type=int) or \
+                (current_branch(business).id if current_branch(business) else None)
             action = request.form.get("action", "post")
+            wanted = "post_voucher" if action != "draft" else "create_voucher"
+            if not can(current_user(), wanted):
+                flash(f"Your role ({role_of(current_user())}) cannot "
+                      f"{'post' if wanted == 'post_voucher' else 'create'} vouchers.",
+                      "danger")
+                return redirect(url_for("transactions"))
+
+            # look at the whole voucher before touching the books, so the user
+            # sees every problem at once instead of one per attempt
+            checks = validate_voucher(business, data, rows)
+            if not checks["ok"]:
+                checks["attempted"] = True
+                context = _voucher_entry_context(business, accounts_list)
+                return render_template(
+                    "transaction_entry.html", accounts=accounts_list, form=request.form,
+                    entry=None, issues=checks,
+                    suggested_no=journal_engine.next_voucher_no(business.id),
+                    default_date=default_entry_date(), **context)
             try:
                 attachment = save_upload(request.files.get("attachment"), "attachments")
                 if attachment:
@@ -1406,6 +1570,9 @@ def register_routes(app):
                 entry = journal_engine.create_entry(
                     business.id, current_user().id, data, rows, status=status,
                     period_id=(business.active_period().id if business.active_period() else None))
+                if branch_id:
+                    entry.branch_id = branch_id
+                    db.session.commit()
                 audit("Transaction created", "JournalEntry", entry.id, new={
                     "voucher_no": entry.voucher_no, "amount": str(entry.total_debit),
                     "status": entry.status})
@@ -1419,12 +1586,16 @@ def register_routes(app):
             except (JournalError, ValueError) as exc:
                 db.session.rollback()
                 flash(str(exc), "danger")
+                checks = validate_voucher(business, data, rows)
+                checks["errors"].insert(0, {"level": "error", "title": "The books refused this voucher",
+                                            "message": str(exc), "field": None, "hint": None})
+                checks["ok"] = False
                 voucher_templates, expense_accounts = _build_voucher_templates(accounts_list)
                 products_list = (Product.query.filter_by(business_id=business.id,
                                                          is_active=True)
                                  .order_by(Product.name).all())
                 return render_template("transaction_entry.html", accounts=accounts_list,
-                                       form=request.form, entry=None,
+                                       form=request.form, entry=None, issues=checks,
                                        voucher_templates=voucher_templates,
                                        expense_accounts=expense_accounts,
                                        products=products_list,
@@ -1514,22 +1685,231 @@ def register_routes(app):
             flash(str(exc), "danger")
         return redirect(url_for("transaction_view", entry_id=entry.id))
 
+    @app.route("/transactions/delete", methods=["GET"])
+    @business_required
+    def transactions_delete():
+        """Delete Transactions - the safe way to take an entry out of the books."""
+        business = get_business()
+        status = (request.args.get("status") or "all").lower()
+        search = (request.args.get("q") or "").strip()
+        branch_id = request.args.get("branch_id", type=int)
+
+        query = JournalEntry.query.filter_by(business_id=business.id)
+        if status == "draft":
+            query = query.filter(JournalEntry.status == "draft")
+        elif status == "posted":
+            query = query.filter(JournalEntry.status == "posted")
+        elif status == "deleted":
+            query = query.filter(JournalEntry.status == "deleted")
+        else:
+            query = query.filter(JournalEntry.status.in_(["draft", "posted", "reversed"]))
+        if search:
+            like = f"%{search}%"
+            query = query.filter(or_(JournalEntry.voucher_no.ilike(like),
+                                     JournalEntry.description.ilike(like),
+                                     JournalEntry.reference.ilike(like)))
+        if branch_id:
+            query = query.filter(JournalEntry.branch_id == branch_id)
+
+        items = (query.order_by(JournalEntry.entry_date.desc(), JournalEntry.id.desc())
+                 .limit(300).all())
+        deleted_count = (JournalEntry.query
+                         .filter_by(business_id=business.id, status="deleted").count())
+        return render_template("transactions_delete.html", items=items, status=status,
+                               search=search, branch_id=branch_id,
+                               deleted_count=deleted_count)
+
     @app.route("/transactions/<int:entry_id>/delete", methods=["POST"])
     @business_required
     def transaction_delete(entry_id):
         business = get_business()
         entry = JournalEntry.query.filter_by(id=entry_id,
                                              business_id=business.id).first_or_404()
+        back = request.form.get("next") or url_for("transactions_delete")
+        user = current_user()
         try:
             voucher = entry.voucher_no
-            journal_engine.delete_draft(entry)
-            audit("Draft transaction deleted", "JournalEntry", entry_id,
-                  previous={"voucher_no": voucher})
-            flash(f"Draft {voucher} deleted.", "success")
-            return redirect(url_for("transactions"))
+            if entry.status == "draft":
+                if not can(user, "delete_draft"):
+                    flash(f"Your role ({role_of(user)}) cannot delete vouchers. "
+                          "Ask the business owner for Manager access.", "danger")
+                    return redirect(back)
+                journal_engine.delete_draft(entry)
+                audit("Draft transaction deleted", "JournalEntry", entry_id,
+                      previous={"voucher_no": voucher})
+                flash(f"Draft {voucher} deleted.", "success")
+                return redirect(back)
+            # posted: keep the row for the audit trail, take it out of the books
+            if not can(user, "delete_posted"):
+                flash(f"Posted vouchers can only be deleted by a Manager. "
+                      f"Your role is {role_of(user)} - you can reverse it instead.",
+                      "danger")
+                return redirect(back)
+            if entry.status == "deleted":
+                flash(f"{voucher} is already deleted.", "warning")
+                return redirect(back)
+            entry.status = "deleted"
+            entry.voucher_no = f"{voucher}-DEL{entry.id}"
+            db.session.commit()
+            audit("Posted transaction deleted", "JournalEntry", entry_id,
+                  previous={"voucher_no": voucher, "amount": str(entry.total_debit)},
+                  new={"status": "deleted"})
+            flash(f"{voucher} deleted. It no longer affects any report, and the "
+                  f"audit log keeps a record of who removed it.", "success")
+            return redirect(back)
         except JournalError as exc:
             flash(str(exc), "danger")
-            return redirect(url_for("transaction_view", entry_id=entry_id))
+            return redirect(back)
+
+
+    # ------------------------------------------------------------------
+    # Branches (local and overseas)
+    # ------------------------------------------------------------------
+    @app.route("/branches/select", methods=["POST"])
+    @business_required
+    def branch_select():
+        business = get_business()
+        value = request.form.get("branch_id") or ""
+        valid = {str(b.id) for b in branches_of(business)}
+        if value in valid:
+            session["branch_id"] = value
+        else:
+            session.pop("branch_id", None)
+        return redirect(request.form.get("next") or request.referrer or
+                        url_for("dashboard"))
+
+    @app.route("/branches/add", methods=["POST"])
+    @business_required
+    @require("manage_branches")
+    def branch_add():
+        from models import Branch
+        business = get_business()
+        name = (request.form.get("name") or "").strip()
+        if not name:
+            flash("Give the branch a name first.", "warning")
+            return redirect(url_for("business_profile") + "#branches")
+        code = (request.form.get("code") or "").strip().upper()
+        if not code:
+            code = f"BR{Branch.query.filter_by(business_id=business.id).count() + 1:02d}"
+        if Branch.query.filter_by(business_id=business.id, code=code).first():
+            flash(f"Branch code {code} is already used.", "danger")
+            return redirect(url_for("business_profile") + "#branches")
+        branch = Branch(
+            business_id=business.id, code=code, name=name,
+            country=(request.form.get("country") or "").strip() or None,
+            city=(request.form.get("city") or "").strip() or None,
+            currency=(request.form.get("currency") or business.currency or "PKR").upper()[:8],
+            manager_name=(request.form.get("manager_name") or "").strip() or None,
+            phone=(request.form.get("phone") or "").strip() or None,
+            notes=(request.form.get("notes") or "").strip() or None,
+            is_hq=False)
+        db.session.add(branch)
+        db.session.commit()
+        audit("Branch created", "Branch", branch.id, new={"name": branch.name,
+                                                          "country": branch.country})
+        flash(f"Branch {branch.name} added. It is available in the branch selector "
+              f"and on every new voucher.", "success")
+        return redirect(url_for("business_profile") + "#branches")
+
+    @app.route("/branches/<int:branch_id>/update", methods=["POST"])
+    @business_required
+    @require("manage_branches")
+    def branch_update(branch_id):
+        from models import Branch
+        business = get_business()
+        branch = Branch.query.filter_by(id=branch_id,
+                                        business_id=business.id).first_or_404()
+        branch.name = (request.form.get("name") or branch.name).strip()
+        branch.country = (request.form.get("country") or branch.country)
+        branch.city = (request.form.get("city") or branch.city)
+        branch.currency = (request.form.get("currency") or branch.currency).upper()[:8]
+        branch.manager_name = (request.form.get("manager_name") or branch.manager_name)
+        branch.phone = (request.form.get("phone") or branch.phone)
+        db.session.commit()
+        flash(f"Branch {branch.name} updated.", "success")
+        return redirect(url_for("business_profile") + "#branches")
+
+    @app.route("/branches/<int:branch_id>/toggle", methods=["POST"])
+    @business_required
+    @require("manage_branches")
+    def branch_toggle(branch_id):
+        from models import Branch
+        business = get_business()
+        branch = Branch.query.filter_by(id=branch_id,
+                                        business_id=business.id).first_or_404()
+        if branch.is_hq and branch.is_active:
+            flash("The head office branch cannot be switched off.", "warning")
+            return redirect(url_for("business_profile") + "#branches")
+        branch.is_active = not branch.is_active
+        db.session.commit()
+        flash(f"{branch.name} {'activated' if branch.is_active else 'archived'}.",
+              "success")
+        return redirect(url_for("business_profile") + "#branches")
+
+    # ------------------------------------------------------------------
+    # Team & access (Manager vs Accountant vs Viewer)
+    # ------------------------------------------------------------------
+    @app.route("/team/add", methods=["POST"])
+    @business_required
+    @require("manage_team")
+    def team_add():
+        business = get_business()
+        name = (request.form.get("name") or "").strip()
+        email = (request.form.get("email") or "").strip().lower()
+        password = (request.form.get("password") or "").strip()
+        role = (request.form.get("role") or ROLE_ACCOUNTANT)
+        if role not in ROLES:
+            role = ROLE_ACCOUNTANT
+        if not name or not email or len(password) < 8:
+            flash("Name, email and a password of at least 8 characters are required.",
+                  "warning")
+            return redirect(url_for("business_profile") + "#team")
+        if User.query.filter_by(email=email).first():
+            flash(f"{email} already has a login.", "danger")
+            return redirect(url_for("business_profile") + "#team")
+        member = User(name=name, email=email, role=role, business_id=business.id,
+                      is_active=True)
+        member.set_password(password)
+        db.session.add(member)
+        db.session.flush()
+        db.session.add(UserSettings(user_id=member.id))
+        db.session.commit()
+        audit("Team member added", "User", member.id,
+              new={"email": email, "role": role})
+        flash(f"{name} can now sign in as {role} and works inside "
+              f"{business.name or 'your business'}.", "success")
+        return redirect(url_for("business_profile") + "#team")
+
+    @app.route("/team/<int:user_id>/role", methods=["POST"])
+    @business_required
+    @require("manage_team")
+    def team_role(user_id):
+        business = get_business()
+        role = request.form.get("role")
+        member = User.query.filter_by(id=user_id, business_id=business.id).first()
+        if member is None or role not in ROLES:
+            flash("That team member could not be updated.", "danger")
+            return redirect(url_for("business_profile") + "#team")
+        member.role = role
+        db.session.commit()
+        audit("Team role changed", "User", member.id, new={"role": role})
+        flash(f"{member.name} is now {role}.", "success")
+        return redirect(url_for("business_profile") + "#team")
+
+    @app.route("/team/<int:user_id>/remove", methods=["POST"])
+    @business_required
+    @require("manage_team")
+    def team_remove(user_id):
+        business = get_business()
+        member = User.query.filter_by(id=user_id, business_id=business.id).first()
+        if member is None:
+            flash("That team member no longer exists.", "warning")
+            return redirect(url_for("business_profile") + "#team")
+        member.is_active = False
+        db.session.commit()
+        audit("Team member deactivated", "User", member.id)
+        flash(f"{member.name} can no longer sign in.", "success")
+        return redirect(url_for("business_profile") + "#team")
 
     @app.route("/transactions/<int:entry_id>/reverse", methods=["POST"])
     @business_required

@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon %}
+{% block title %}Delete Transactions{% endblock %}
+{% block page_title %}Delete Transactions{% endblock %}
+{% block crumb %}Transactions · Remove or archive a voucher{% endblock %}
+
+{% block content %}
+<div class="alert alert-info d-flex gap-2 align-items-start mb-3">
+  {{ icon('info') }}
+  <div>
+    <strong>Two ways to remove a voucher.</strong>
+    <div class="small mt-1">
+      A <strong>draft</strong> was never posted, so it is deleted outright.
+      A <strong>posted</strong> voucher has already changed the ledger — deleting it keeps the
+      row for the audit trail (marked <em>deleted</em>) and removes it from every report,
+      trial balance and statement. Only a <strong>Manager</strong> can delete a posted voucher;
+      an Accountant can reverse it instead.
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">
+    <h3>Find the voucher</h3>
+    <span class="spacer"></span>
+    <span class="hint">{{ items|length }} shown{% if deleted_count %} · {{ deleted_count }} deleted earlier{% endif %}</span>
+  </div>
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="q">Search</label>
+        <input class="form-control" id="q" name="q" value="{{ search }}"
+               placeholder="Voucher no, description or reference">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="status">Status</label>
+        <select class="form-select" id="status" name="status">
+          {% for value, label in [('all', 'Drafts, posted and reversed'),
+                                  ('draft', 'Drafts only'),
+                                  ('posted', 'Posted only'),
+                                  ('deleted', 'Already deleted')] %}
+            <option value="{{ value }}" {{ 'selected' if status == value }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="branch_id">Branch</label>
+        <select class="form-select" id="branch_id" name="branch_id">
+          <option value="">All branches</option>
+          {% for b in branch_list %}
+            <option value="{{ b.id }}" {{ 'selected' if branch_id == b.id }}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button class="btn btn-primary w-100" type="submit">{{ icon('search') }} Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Vouchers</h3>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('transaction_new') }}">{{ icon('plus') }} New Transaction</a>
+  </div>
+  <div class="table-wrap">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Voucher</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Branch</th>
+          <th class="text-end">Amount</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in items %}
+        <tr>
+          <td data-label="Date">{{ e.entry_date.strftime('%d %b %Y') }}</td>
+          <td data-label="Voucher">
+            <a href="{{ url_for('transaction_view', entry_id=e.id) }}">{{ e.voucher_no }}</a>
+          </td>
+          <td data-label="Type">{{ e.entry_type }}</td>
+          <td data-label="Description">{{ e.description or '—' }}</td>
+          <td data-label="Branch">{{ e.branch.name if e.branch else '—' }}</td>
+          <td data-label="Amount" class="text-end money">{{ '{:,.2f}'.format(e.total_debit) }}</td>
+          <td data-label="Status">
+            <span class="status-pill {{ 'ok' if e.status == 'posted' else ('bad' if e.status == 'deleted' else '') }}">
+              {{ e.status|capitalize }}
+            </span>
+          </td>
+          <td data-label="Action" class="text-end">
+            {% if e.status == 'deleted' %}
+              <span class="hint">Removed</span>
+            {% elif e.status == 'draft' %}
+              {% if can_do('delete_draft') %}
+              <form method="post" action="{{ url_for('transaction_delete', entry_id=e.id) }}"
+                    class="d-inline" data-confirm="Delete draft {{ e.voucher_no }}?">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                <button class="btn btn-sm btn-danger" type="submit">{{ icon('trash') }} Delete</button>
+              </form>
+              {% else %}
+                <span class="hint">Manager only</span>
+              {% endif %}
+            {% else %}
+              {% if can_do('delete_posted') %}
+              <form method="post" action="{{ url_for('transaction_delete', entry_id=e.id) }}"
+                    class="d-inline"
+                    data-confirm="Delete posted voucher {{ e.voucher_no }} ({{ '{:,.2f}'.format(e.total_debit) }})? It will disappear from every report.">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                <button class="btn btn-sm btn-danger" type="submit">{{ icon('trash') }} Delete</button>
+              </form>
+              {% else %}
+                <span class="hint" title="Ask the owner for Manager access">Manager only</span>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <div class="icon">{{ icon('file-text') }}</div>
+              <p class="mb-1">No vouchers match these filters.</p>
+              <a class="btn btn-sm btn-primary" href="{{ url_for('transaction_new') }}">Record a transaction</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if not can_do('delete_posted') %}
+<p class="hint mt-3">
+  You are signed in as <strong>{{ user_role }}</strong>. Deleting a posted voucher needs
+  Manager access — ask the business owner to change your role on the Business Profile page.
+</p>
+{% endif %}
+{% endblock %}

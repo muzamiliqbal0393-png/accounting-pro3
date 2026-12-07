@@ -27,6 +27,47 @@
 {% endif %}
   <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
+  {% if issues and (issues.errors or issues.warnings) %}
+  <div class="card mb-3 issue-card {{ 'has-errors' if issues.errors else 'has-warnings' }}" id="issue-report">
+    <div class="card-header">
+      <h3>
+        {{ icon('alert') }}
+        {{ 'This voucher cannot be posted yet' if issues.errors else 'Almost there — check these' }}
+      </h3>
+      <span class="spacer"></span>
+      <span class="issue-count">
+        {{ issues.errors|length }} error{{ '' if issues.errors|length == 1 else 's' }}
+        · {{ issues.warnings|length }} warning{{ '' if issues.warnings|length == 1 else 's' }}
+      </span>
+    </div>
+    <div class="card-body">
+      {% for issue in issues.errors %}
+      <div class="issue-row error">
+        <span class="issue-ico">{{ icon('x') }}</span>
+        <div>
+          <strong>{{ issue.title }}</strong>
+          <p>{{ issue.message }}</p>
+          {% if issue.hint %}<p class="issue-hint">{{ issue.hint }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      {% for issue in issues.warnings %}
+      <div class="issue-row warning">
+        <span class="issue-ico">{{ icon('info') }}</span>
+        <div>
+          <strong>{{ issue.title }}</strong>
+          <p>{{ issue.message }}</p>
+          {% if issue.hint %}<p class="issue-hint">{{ issue.hint }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      <p class="issue-foot">
+        Warnings never stop a voucher — they are the things an accountant would look at twice.
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
   {% if voucher_templates %}
   <div class="card mb-3 quickstart-card" id="quickstart">
     <div class="card-header">
@@ -113,6 +154,17 @@
           <input class="form-control" id="narration" name="narration"
                  value="{{ entry.narration if entry else form.get('narration','') }}"
                  placeholder="Explanation that appears in the journal">
+        </div>
+        <div class="col-12 col-md-2">
+          <label class="form-label" for="branch_id">Branch</label>
+          <select class="form-select" id="branch_id" name="branch_id">
+            {% for b in branch_list %}
+              <option value="{{ b.id }}"
+                {{ 'selected' if (entry and entry.branch_id == b.id) or (not entry and active_branch and active_branch.id == b.id) }}>
+                {{ b.name }}{% if b.is_hq %} (HQ){% endif %}{% if b.currency %} · {{ b.currency }}{% endif %}
+              </option>
+            {% endfor %}
+          </select>
         </div>
         <div class="col-12 col-md-3">
           <label class="form-label" for="attachment">Attachment (optional)</label>

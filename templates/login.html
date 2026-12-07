@@ -36,6 +36,23 @@
 <div class="ac-or">OR</div>
 <a class="ac-btn-outline" href="{{ url_for('register') }}">{{ icon('user') }} Create New Account</a>
 
+<div class="ac-demo">
+  <p class="ac-demo-title">No account yet? Open a ready-made business</p>
+  <div class="ac-demo-list">
+    <button class="ac-demo-card" type="button"
+            data-demo-email="ahmed@accountingpro.local" data-demo-pass="Demo12345">
+      <strong>Al-Noor Traders</strong>
+      <span>Complete business &middot; 24 vouchers, 6 products, full reports</span>
+    </button>
+    <button class="ac-demo-card" type="button"
+            data-demo-email="demo@accountingpro.local" data-demo-pass="Demo12345">
+      <strong>Sample demo</strong>
+      <span>Quick look &middot; 13 vouchers, 3 products</span>
+    </button>
+  </div>
+  <p class="ac-demo-hint">Click a card and the login fills in for you (password <code>Demo12345</code>).</p>
+</div>
+
 <div class="ac-admin-link">
 </div>
 {% endblock %}

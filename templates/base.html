@@ -51,49 +51,54 @@
     <div class="sidebar-scroll">
     <nav class="pb-3">
       <div class="nav-section">
-        <div class="nav-section-title">Main</div>
-        <a class="nav-link {{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">{{ icon('grid') }} Dashboard</a>
+        <div class="nav-section-title">Transactions</div>
+        <a class="nav-link {{ 'active' if ep == 'transaction_new' }}" href="{{ url_for('transaction_new') }}">{{ icon('plus') }} New Transaction</a>
+        <a class="nav-link {{ 'active' if ep in ['transactions_delete', 'transactions', 'transaction_view', 'transaction_edit'] }}" href="{{ url_for('transactions_delete') }}">{{ icon('trash') }} Delete Transactions</a>
       </div>
 
       <div class="nav-section">
-        <div class="nav-section-title">Financial Management</div>
-        <a class="nav-link {{ 'active' if ep in ['accounts', 'account_create', 'account_edit'] }}" href="{{ url_for('accounts') }}">{{ icon('layers') }} Chart of Accounts</a>
-        <a class="nav-link {{ 'active' if ep == 'transaction_new' }}" href="{{ url_for('transaction_new') }}">{{ icon('plus') }} New Voucher</a>
-        <a class="nav-link {{ 'active' if ep in ['transactions', 'transaction_view', 'transaction_edit'] }}" href="{{ url_for('transactions') }}">{{ icon('list') }} All Transactions</a>
+        <div class="nav-section-title">Accounts &amp; Books</div>
+        <a class="nav-link {{ 'active' if ep in ['accounts', 'account_create', 'account_edit'] }}" href="{{ url_for('accounts') }}">{{ icon('layers') }} Accounts</a>
         <a class="nav-link {{ 'active' if ep == 'journal' }}" href="{{ url_for('journal') }}">{{ icon('book') }} General Journal</a>
-        <a class="nav-link {{ 'active' if ep in ['adjustments', 'adjustment_new'] }}" href="{{ url_for('adjustments') }}">{{ icon('sliders') }} Adjusting Entries</a>
-      </div>
-
-      <div class="nav-section">
-        <div class="nav-section-title">Business Operations</div>
-        <a class="nav-link {{ 'active' if ep == 'products' }}" href="{{ url_for('products') }}">{{ icon('box') }} Products</a>
-        <a class="nav-link {{ 'active' if ep == 'inventory' }}" href="{{ url_for('inventory') }}">{{ icon('database') }} Inventory</a>
-        <a class="nav-link {{ 'active' if ep == 'budgets' }}" href="{{ url_for('budgets') }}">{{ icon('target') }} Budgets</a>
-        <a class="nav-link {{ 'active' if ep in ['business_profile', 'add_period', 'activate_period'] }}" href="{{ url_for('business_profile') }}">{{ icon('building') }} Business Profile</a>
-      </div>
-
-      <div class="nav-section">
-        <div class="nav-section-title">Reporting &amp; Statements</div>
         <a class="nav-link {{ 'active' if ep == 'ledger' }}" href="{{ url_for('ledger') }}">{{ icon('file-text') }} General Ledger</a>
         <a class="nav-link {{ 'active' if ep in ['trial_balance_page', 'trial_balance_manual'] }}" href="{{ url_for('trial_balance_page') }}">{{ icon('scale') }} Trial Balance</a>
-        <a class="nav-link {{ 'active' if ep == 'adjusted_trial_balance_page' }}" href="{{ url_for('adjusted_trial_balance_page') }}">{{ icon('scale') }} Adjusted Trial Balance</a>
-        <a class="nav-link {{ 'active' if ep == 'trading_account_page' }}" href="{{ url_for('trading_account_page') }}">{{ icon('chart') }} Trading Account</a>
-        <a class="nav-link {{ 'active' if ep == 'profit_loss_page' }}" href="{{ url_for('profit_loss_page') }}">{{ icon('trending') }} Profit &amp; Loss</a>
-        <a class="nav-link {{ 'active' if ep == 'balance_sheet_page' }}" href="{{ url_for('balance_sheet_page') }}">{{ icon('briefcase') }} Balance Sheet</a>
-        <a class="nav-link {{ 'active' if ep == 'closing_entries_page' }}" href="{{ url_for('closing_entries_page') }}">{{ icon('lock') }} Closing Entries</a>
-        <a class="nav-link {{ 'active' if ep == 'post_closing_tb_page' }}" href="{{ url_for('post_closing_tb_page') }}">{{ icon('check') }} Post-Closing TB</a>
-        <a class="nav-link {{ 'active' if ep == 'cash_flow_page' }}" href="{{ url_for('cash_flow_page') }}">{{ icon('activity') }} Cash Flow</a>
-        <a class="nav-link {{ 'active' if ep == 'analysis_page' }}" href="{{ url_for('analysis_page') }}">{{ icon('pie') }} Business Analysis</a>
       </div>
 
       <div class="nav-section">
-        <div class="nav-section-title">System</div>
-        <a class="nav-link {{ 'active' if ep in ['import_center', 'import_preview'] }}" href="{{ url_for('import_center') }}">{{ icon('upload') }} Import Center</a>
-        <a class="nav-link {{ 'active' if ep == 'export_center' }}" href="{{ url_for('export_center') }}">{{ icon('download') }} Export Center</a>
-        <a class="nav-link {{ 'active' if ep == 'audit_log' }}" href="{{ url_for('audit_log') }}">{{ icon('shield') }} Audit Log</a>
-        <a class="nav-link {{ 'active' if ep == 'backup_page' }}" href="{{ url_for('backup_page') }}">{{ icon('database') }} Backup &amp; Restore</a>
-        <a class="nav-link {{ 'active' if ep == 'settings' }}" href="{{ url_for('settings') }}">{{ icon('settings') }} Settings</a>
+        <div class="nav-section-title">Stock</div>
+        <a class="nav-link {{ 'active' if ep in ['inventory', 'products'] }}" href="{{ url_for('inventory') }}">{{ icon('database') }} Stock Management</a>
       </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Financial Statements</div>
+        <a class="nav-link {{ 'active' if ep == 'trading_account_page' }}" href="{{ url_for('trading_account_page') }}">{{ icon('chart') }} Trading Account</a>
+        <a class="nav-link {{ 'active' if ep == 'profit_loss_page' }}" href="{{ url_for('profit_loss_page') }}">{{ icon('trending') }} Profit &amp; Loss Account</a>
+        <a class="nav-link {{ 'active' if ep == 'balance_sheet_page' }}" href="{{ url_for('balance_sheet_page') }}">{{ icon('briefcase') }} Balance Sheet</a>
+      </div>
+
+      {# ------------------------------------------------------------------
+         The menu above is the required set of ten modules. The links below
+         are intentionally commented out (not deleted) so they can be brought
+         back by removing the Jinja comment - every page and route still
+         exists and keeps working:
+
+           Dashboard            url_for('dashboard')
+           All Transactions     url_for('transactions')
+           Products             url_for('products')
+           Budgets              url_for('budgets')
+           Business Profile     url_for('business_profile')   (also in top bar)
+           Adjusting Entries    url_for('adjustments')
+           Adjusted Trial Bal.  url_for('adjusted_trial_balance_page')
+           Closing Entries      url_for('closing_entries_page')
+           Post-Closing TB      url_for('post_closing_tb_page')
+           Cash Flow            url_for('cash_flow_page')
+           Business Analysis    url_for('analysis_page')
+           Import Center        url_for('import_center')
+           Export Center        url_for('export_center')
+           Audit Log            url_for('audit_log')
+           Backup & Restore     url_for('backup_page')
+           Settings             url_for('settings')
+      ------------------------------------------------------------------ #}
     </nav>
     </div>
 
@@ -156,6 +161,42 @@
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </a>
+        {% if branch_list|length > 1 %}
+        <div class="dropdown branch-pill-wrap d-none d-md-flex">
+          <button class="branch-pill" type="button" data-bs-toggle="dropdown"
+                  aria-label="Branch" title="Which branch are you looking at?">
+            {{ icon('building') }}
+            <span class="branch-meta">
+              <small>Branch</small>
+              <strong>{{ active_branch.name if (branch_scope and active_branch) else 'All branches' }}</strong>
+            </span>
+            <span class="fy-caret">{{ icon('arrow-down') }}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-2" style="min-width:240px">
+            <form method="post" action="{{ url_for('branch_select') }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button class="dropdown-item d-flex justify-content-between align-items-center
+                             {{ 'active' if not branch_scope }}"
+                      type="submit" name="branch_id" value="">
+                <span>All branches (consolidated)</span>
+                {% if not branch_scope %}{{ icon('check') }}{% endif %}
+              </button>
+              {% for b in branch_list %}
+              <button class="dropdown-item d-flex justify-content-between align-items-center
+                             {{ 'active' if branch_scope == b.id|string }}"
+                      type="submit" name="branch_id" value="{{ b.id }}">
+                <span>
+                  {{ b.name }}{% if b.is_hq %} <small class="text-muted">HQ</small>{% endif %}
+                  <small class="d-block text-muted">{{ b.city or '' }}{% if b.city and b.country %}, {% endif %}{{ b.country or '' }} &middot; {{ b.currency }}</small>
+                </span>
+                {% if branch_scope == b.id|string %}{{ icon('check') }}{% endif %}
+              </button>
+              {% endfor %}
+            </form>
+          </div>
+        </div>
+        {% endif %}
         <div class="dropdown fy-pill-wrap d-none d-xl-flex">
           <button class="fy-pill" type="button" data-bs-toggle="dropdown" aria-label="Accounting period">
             <span class="fy-ico">{{ icon('calendar') }}</span>
