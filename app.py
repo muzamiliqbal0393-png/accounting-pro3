@@ -359,6 +359,60 @@ def create_app(config_object=Config):
     return app
 
 
+def ensure_showcase_branches(app):
+    """Give the seeded showcase company its overseas branch (demo data only).
+
+    Hosted deployments keep their data in a persistent database, so the branch
+    rows that ship inside the bundled SQLite file never reach them. This runs
+    once per boot, touches only the demo business (ahmed@), and does nothing if
+    more than one branch already exists.
+    """
+    from models import Branch
+
+    try:
+        with app.app_context():
+            user = User.query.filter_by(email="ahmed@accountingpro.local").first()
+            if user is None:
+                return
+            business = (Business.query.filter_by(user_id=user.id).first()
+                        or Business.query.filter_by(name="Al-Noor Traders").first())
+            if business is None:
+                return
+            branches = Branch.query.filter_by(business_id=business.id).all()
+            if len(branches) > 1:
+                return
+            hq = branches[0] if branches else ensure_default_branch(business)
+            codes = {b.code for b in Branch.query.filter_by(business_id=business.id)}
+            if "LHR" not in codes:
+                hq.code = "LHR"
+            hq.name = "Lahore Head Office"
+            hq.city = hq.city or "Lahore"
+            hq.country = hq.country or "Pakistan"
+            db.session.flush()
+
+            dubai = Branch.query.filter_by(business_id=business.id, code="DXB").first()
+            if dubai is None:
+                dubai = Branch(business_id=business.id, code="DXB", name="Dubai Branch",
+                               country="United Arab Emirates", city="Dubai",
+                               currency="AED", manager_name="Bilal Ahmed",
+                               phone="+971 4 555 1212",
+                               notes="Overseas branch - books stay in PKR, the branch "
+                                     "keeps its own currency for local reporting.")
+                db.session.add(dubai)
+                db.session.flush()
+            # a few vouchers belong to the overseas branch
+            for voucher_no in ("JV-0021", "JV-0023", "JV-0024"):
+                entry = JournalEntry.query.filter_by(business_id=business.id,
+                                                     voucher_no=voucher_no).first()
+                if entry is not None:
+                    entry.branch_id = dubai.id
+            db.session.commit()
+            BOOTSTRAP_REPORT.setdefault("branches", "seeded")
+    except Exception:
+        db.session.rollback()
+        app.logger.exception("ensure_showcase_branches failed")
+
+
 BOOTSTRAP_REPORT = {"ran": False, "done": [], "errors": {}}
 
 
@@ -411,6 +465,7 @@ def _bootstrap_demo_accounts(app):
             done_emails = sorted(u.email for u in User.query.filter(User.email.in_(demo_emails)))
             BOOTSTRAP_REPORT["demo_present_after"] = len(done_emails)
             BOOTSTRAP_REPORT["user_total_after"] = User.query.count()
+        ensure_showcase_branches(app)
         app.logger.info("demo bootstrap finished: %s", done_emails)
     except Exception:                                   # never break a cold start
         app.logger.exception("demo bootstrap failed")
