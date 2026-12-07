@@ -857,6 +857,14 @@ def register_jinja(app):
         except (InvalidOperation, ValueError):
             return False
 
+    def _short_period(start, end):
+        """Compact period text for narrow top bars (01 Jan - 31 Dec 2026)."""
+        if not start or not end:
+            return ""
+        left = start.strftime("%d %b")
+        right = end.strftime("%d %b %Y") if end.year != start.year else end.strftime("%d %b %Y")
+        return f"{left} - {right}"
+
     @app.context_processor
     def inject_globals():
         user = current_user()
@@ -867,6 +875,7 @@ def register_jinja(app):
             "business": business,
             "period_start": start,
             "period_end": end,
+            "period_range_short": _short_period(start, end),
             "period_label": period_label(start, end),
             "csrf_token": lambda: session.get("_csrf", ""),
             "currency_symbol": "Rs.",
@@ -1416,6 +1425,7 @@ def register_routes(app):
 
     @app.route("/business/new", methods=["GET", "POST"])
     @login_required
+    @require("manage_businesses")
     def business_new():
         """Create an additional business - its own chart, period and head office."""
         user = current_user()

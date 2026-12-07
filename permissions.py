@@ -60,6 +60,10 @@ PERMISSIONS = {
         "Close the books",
         "Post closing entries and lock a period",
         {ROLE_MANAGER}),
+    "manage_businesses": (
+        "Open a new business",
+        "Add another set of books under the same login (own chart, periods, branches)",
+        {ROLE_MANAGER}),
     "manage_branches": (
         "Branches",
         "Add or edit branches, including overseas ones",

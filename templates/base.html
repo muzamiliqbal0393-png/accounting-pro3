@@ -185,7 +185,9 @@
               {% endfor %}
             </form>
             <div class="dropdown-divider"></div>
+            {% if can_do('manage_businesses') %}
             <a class="dropdown-item" href="{{ url_for('business_new') }}">{{ icon('plus') }} Add another business</a>
+            {% endif %}
             <a class="dropdown-item" href="{{ url_for('business_profile') }}">{{ icon('building') }} Business profile &amp; branches</a>
           </div>
         </div>
@@ -230,7 +232,8 @@
             <span class="fy-ico">{{ icon('calendar') }}</span>
             <span class="fy-meta">
               <small>Accounting period</small>
-              <span class="fy-range">{{ period_start }} &ndash; {{ period_end }}</span>
+              <span class="fy-range fy-range-full">{{ period_start }} &ndash; {{ period_end }}</span>
+              <span class="fy-range fy-range-short">{{ period_range_short }}</span>
             </span>
             <span class="fy-caret">{{ icon('arrow-down') }}</span>
           </button>

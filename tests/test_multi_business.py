@@ -135,3 +135,39 @@ def test_you_cannot_switch_into_someone_elses_business(app, client):
     client.post("/business/switch", data={"business_id": str(foreign_id)})
     body = client.get("/business").get_data(as_text=True)
     assert "Not Mine" not in body
+
+
+def test_only_a_manager_can_open_a_new_business(app, client):
+    from extensions import db
+    from models import Business, User
+    register(client)
+    setup_business(client)
+    # the fixtures already hold an application context, so this session is the
+    # one the test client will use - the role change has to be visible there.
+    user = db.session.get(User, 1)
+    user.role = "Accountant"
+    db.session.commit()
+    response = client.get("/business/new")
+    assert response.status_code == 403
+    response = client.post("/business/new", data={"name": "Sneaky Books"},
+                           follow_redirects=False)
+    assert response.status_code in (302, 403)
+    db.session.expire_all()
+    assert Business.query.count() == 1
+
+
+def test_accountant_can_still_switch_between_businesses(app, client):
+    from extensions import db
+    from models import Business, User
+    register(client)
+    setup_business(client)
+    create_business(client)
+    user = db.session.get(User, 1)
+    user.role = "Accountant"
+    first_id = Business.query.filter_by(name="Test Traders").one().id
+    db.session.commit()
+    page = client.get("/business").get_data(as_text=True)
+    assert "Add another business" not in page          # managers only
+    assert "Second Traders" in page                     # but both books are listed
+    client.post("/business/switch", data={"business_id": str(first_id)})
+    assert "Test Traders" in client.get("/business").get_data(as_text=True)

@@ -68,6 +68,7 @@
         </div>
       </div>
       {% endfor %}
+      {% if can_do('manage_businesses') %}
       <a class="branch-card branch-add-card" href="{{ url_for('business_new') }}">
         <div class="branch-head">
           <span class="branch-code">+</span>
@@ -75,6 +76,7 @@
         </div>
         <p class="branch-sub">Name, logo, owner name, currency and its own books.</p>
       </a>
+      {% endif %}
     </div>
   </div>
 </div>
