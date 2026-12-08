@@ -39,6 +39,8 @@ from accounting.ledger import (account_balances, cash_balance, ledger_rows,
                                sum_subcategories)
 from accounting.reports import journal_rows
 from accounting.validation import validate_voucher
+from accounting import logins
+from accounting.logins import deliver_login
 from permissions import (PERMISSIONS, ROLE_ACCOUNTANT, ROLE_MANAGER, ROLE_VIEWER, ROLES,
                          can, matrix_rows, require, role_of)
 
@@ -1071,9 +1073,50 @@ def register_routes(app):
             session["_csrf"] = secrets.token_urlsafe(32)
             session["user_id"] = user.id
             audit("User registered", "User", user.id, new={"email": email})
-            flash("Welcome to ACCOUNTING PRO! Complete your business profile to begin.", "success")
-            return redirect(url_for("business_profile"))
+            session["login_slip"] = deliver_login(
+                name=user.name, email=user.email, password=password,
+                role=user.role, business=None,
+                base_url=request.host_url) | {"kind": "account"}
+            flash("Welcome to ACCOUNTING PRO! Your sign-in details are ready below.", "success")
+            return redirect(url_for("login_details"))
         return render_template("register.html", form={})
+
+    @app.route("/login-details")
+    @login_required
+    def login_details():
+        """One-time credential slip for a login we just created."""
+        slip = session.pop("login_slip", None)
+        if not slip:
+            flash("Those sign-in details were already shown.", "info")
+            return redirect(url_for("dashboard"))
+        return render_template("login_details.html", slip=slip)
+
+    @app.route("/login-details/outbox")
+    @login_required
+    @require("manage_team")
+    def login_outbox():
+        """Every slip handed out on this server (no passwords are kept)."""
+        outbox = logins.outbox_dir()
+        files = []
+        for name in sorted(os.listdir(outbox), reverse=True):
+            if not name.endswith(".txt"):
+                continue
+            path = os.path.join(outbox, name)
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                head = handle.read().splitlines()
+            files.append({
+                "name": name,
+                "when": datetime.fromtimestamp(os.path.getmtime(path)),
+                "email": next((line.split(":", 1)[1].strip() for line in head
+                               if line.startswith("Login e-mail")), "—"),
+                "role": next((line.split(":", 1)[1].strip() for line in head
+                              if line.startswith("Role")), "—"),
+                "business": next((line.split(":", 1)[1].strip() for line in head
+                                  if line.startswith("Business")), "—"),
+                "body": "\n".join(head),
+            })
+        return render_template("login_outbox.html", files=files[:60],
+                               outbox=outbox)
 
     @app.route("/login", methods=["GET", "POST"])
     def login():
@@ -1485,6 +1528,41 @@ def register_routes(app):
                   new={"name": business.name, "accounts": started})
             session["business_id"] = str(business.id)
             session.pop("branch_id", None)
+
+            # optional: give this new set of books its own login as well
+            login_email = (request.form.get("login_email") or "").strip().lower()
+            login_password = (request.form.get("login_password") or "").strip()
+            if login_email or login_password:
+                problem = None
+                if "@" not in login_email or len(login_email) < 6:
+                    problem = "Enter a valid e-mail for the new login, or leave it empty."
+                elif len(login_password) < 8:
+                    problem = ("The password for the new login needs at least 8 "
+                               "characters (the business itself was created).")
+                elif User.query.filter_by(email=login_email).first():
+                    problem = f"{login_email} already has a login (the business itself was created)."
+                if problem:
+                    flash(f"{business.name} is ready, but the login was not created. "
+                          f"{problem}", "warning")
+                    return redirect(url_for("business_profile") + "#my-businesses")
+                member = User(name=business.owner_name or business.name,
+                              email=login_email, role=ROLE_MANAGER,
+                              business_id=business.id, is_active=True)
+                member.set_password(login_password)
+                db.session.add(member)
+                db.session.flush()
+                db.session.add(UserSettings(user_id=member.id))
+                db.session.commit()
+                audit("Business login created", "User", member.id,
+                      new={"email": login_email, "business": business.name})
+                session["login_slip"] = deliver_login(
+                    name=member.name, email=member.email, password=login_password,
+                    role=member.role, business=business.name,
+                    base_url=request.host_url) | {"kind": "business"}
+                flash(f"{business.name} is ready - {started} accounts, one accounting "
+                      f"period, a head office branch and its own login.", "success")
+                return redirect(url_for("login_details"))
+
             flash(f"{business.name} is ready - {started} accounts, one accounting "
                   f"period and a head office branch were created for it.", "success")
             return redirect(url_for("business_profile"))
@@ -2101,9 +2179,13 @@ def register_routes(app):
         db.session.commit()
         audit("Team member added", "User", member.id,
               new={"email": email, "role": role})
-        flash(f"{name} can now sign in as {role} and works inside "
-              f"{business.name or 'your business'}.", "success")
-        return redirect(url_for("business_profile") + "#team")
+        session["login_slip"] = deliver_login(
+            name=member.name, email=member.email, password=password, role=role,
+            business=business.name, base_url=request.host_url) | {"kind": "team"}
+        flash(f"{name} can now sign in as {role} inside "
+              f"{business.name or 'your business'} — the sign-in details are below.",
+              "success")
+        return redirect(url_for("login_details"))
 
     @app.route("/team/<int:user_id>/role", methods=["POST"])
     @business_required

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Sign-in slips · ACCOUNTING PRO{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Sign-in slips handed out</h1>
+    <p class="text-muted mb-0" style="font-size:13px">
+      Every login created on this server keeps a copy here — so a Manager can print or
+      forward the details if the person loses them.
+    </p>
+  </div>
+  <span class="badge bg-light text-dark">{{ files|length }} slip{{ '' if files|length == 1 else 's' }}</span>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% if files %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Issued</th><th>Login e-mail</th><th>Role</th><th>Business</th><th>File</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in files %}
+          <tr>
+            <td class="text-nowrap">{{ f.when.strftime('%d %b %Y %H:%M') }}</td>
+            <td><strong>{{ f.email }}</strong></td>
+            <td>{{ f.role }}</td>
+            <td>{{ f.business }}</td>
+            <td><code style="font-size:11.5px">{{ f.name }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+      <p class="text-muted mb-1">No slips yet.</p>
+      <p class="text-muted" style="font-size:12.5px">
+        They appear here as soon as an account, a business login or a team member is created.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+  <div class="card-footer text-muted" style="font-size:12px">
+    Stored in <code>{{ outbox }}</code> — passwords live only in these files, never in the database.
+  </div>
+</div>
+{% endblock %}

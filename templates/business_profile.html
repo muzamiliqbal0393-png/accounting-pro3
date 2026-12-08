@@ -405,6 +405,11 @@
     <h3>{{ icon('users') }} Team &amp; access</h3>
     <span class="spacer"></span>
     <span class="hint">You are signed in as <strong>{{ user_role }}</strong></span>
+    {% if can_do('manage_team') %}
+    <a class="btn btn-sm btn-outline-secondary ms-2" href="{{ url_for('login_outbox') }}">
+      {{ icon('lock') }} Sign-in slips
+    </a>
+    {% endif %}
   </div>
   <div class="card-body">
     <p class="hint mb-3">

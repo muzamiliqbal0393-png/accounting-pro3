@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Sign-in details · ACCOUNTING PRO{% endblock %}
+{% block head %}
+<style>
+  .slip-card { border: 1px solid #e2e8f5; border-radius: 18px; background: #fff;
+               box-shadow: 0 22px 45px -34px rgba(16, 29, 58, .55); overflow: hidden; }
+  .slip-head { padding: 20px 24px; background: linear-gradient(120deg, #1b2f5c, #2457d6 60%, #6f5cff);
+               color: #fff; }
+  .slip-head h2 { font-size: 19px; font-weight: 800; margin: 0 0 4px; }
+  .slip-head p { margin: 0; font-size: 12.5px; color: #d5e2ff; }
+  .slip-body { padding: 20px 24px 24px; }
+  .slip-row { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px;
+              align-items: center; padding: 11px 0; border-bottom: 1px dashed #e6ecf8; }
+  .slip-row:last-of-type { border-bottom: 0; }
+  .slip-row .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+                 color: #7b88a3; font-weight: 700; }
+  .slip-row .v { font-size: 14px; font-weight: 700; color: #16224a; word-break: break-all; }
+  .slip-row .v.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                      letter-spacing: .02em; }
+  .slip-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .slip-note { margin-top: 14px; font-size: 12.5px; color: #66748f; }
+  @media (max-width: 640px) {
+    .slip-row { grid-template-columns: 1fr auto; }
+    .slip-row .k { grid-column: 1 / -1; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+{% set d = slip %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Sign-in details</h1>
+    <p class="text-muted mb-0" style="font-size:13px">
+      {{ "The account is ready" if d.kind == "account" else "The login is ready" }} —
+      hand these details over once, they are shown only on this screen.
+    </p>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+</div>
+
+<div class="slip-card">
+  <div class="slip-head">
+    <h2>{{ d.name or d.email }} can now sign in</h2>
+    <p>{{ d.business or "Business profile will be set up after the first sign-in" }} · {{ d.role }}</p>
+  </div>
+  <div class="slip-body" id="slip">
+    <div class="slip-row">
+      <span class="k">Login e-mail</span>
+      <span class="v" id="slip-email">{{ d.email }}</span>
+      <button class="btn btn-sm btn-outline-primary" type="button"
+              data-copy="{{ d.email }}">Copy</button>
+    </div>
+    <div class="slip-row">
+      <span class="k">Password</span>
+      <span class="v mono" id="slip-password">{{ d.password }}</span>
+      <button class="btn btn-sm btn-outline-primary" type="button"
+              data-copy="{{ d.password }}">Copy</button>
+    </div>
+    <div class="slip-row">
+      <span class="k">Role</span>
+      <span class="v">{{ d.role }}</span>
+      <span></span>
+    </div>
+    <div class="slip-row">
+      <span class="k">Business</span>
+      <span class="v">{{ d.business or "—" }}</span>
+      <span></span>
+    </div>
+    <div class="slip-row">
+      <span class="k">Sign in at</span>
+      <span class="v">{{ d.sign_in_url }}</span>
+      <button class="btn btn-sm btn-outline-primary" type="button"
+              data-copy="{{ d.sign_in_url }}">Copy</button>
+    </div>
+    <div class="slip-actions">
+      <button class="btn btn-primary" type="button" id="copy-all">
+        {{ icon('file-text') }} Copy everything
+      </button>
+      <a class="btn btn-outline-secondary" id="download-slip"
+         download="accounting-pro-login-{{ d.email }}.txt"
+         href="data:text/plain;charset=utf-8,{{ d.slip|urlencode }}">Download .txt</a>
+      <a class="btn btn-ghost" href="{{ url_for('business_profile') }}">Business profile</a>
+    </div>
+    <p class="slip-note">
+      Also {{ d.delivery }}. The password is not stored anywhere in the database —
+      if it is lost, set a new one from Settings.
+    </p>
+  </div>
+</div>
+
+<script>
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (err) { /* ignore */ }
+    document.body.removeChild(area);
+    return Promise.resolve();
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      copyText(btn.getAttribute('data-copy'));
+      const old = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    });
+  });
+  const all = document.getElementById('copy-all');
+  if (all) {
+    all.addEventListener('click', function () {
+      copyText([
+        'ACCOUNTING PRO - sign-in details',
+        'Login e-mail: ' + document.getElementById('slip-email').textContent,
+        'Password: ' + document.getElementById('slip-password').textContent,
+        'Sign in at: ' + {{ d.sign_in_url|tojson }}
+      ].join('\n'));
+      all.textContent = 'Copied';
+      setTimeout(function () { all.textContent = 'Copy everything'; }, 1400);
+    });
+  }
+</script>
+{% endblock %}

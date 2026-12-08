@@ -171,3 +171,89 @@ def test_accountant_can_still_switch_between_businesses(app, client):
     assert "Second Traders" in page                     # but both books are listed
     client.post("/business/switch", data={"business_id": str(first_id)})
     assert "Test Traders" in client.get("/business").get_data(as_text=True)
+
+
+# ---------------------------------------------------------------------------
+# sign-in details handed to whoever gets a new login
+# ---------------------------------------------------------------------------
+def test_register_shows_sign_in_details(app, client):
+    page = register(client)          # the fixture follows the redirect to the slip
+    assert page.status_code == 200
+    body = page.get_data(as_text=True)
+    assert "test@example.com" in body and "Password123" in body
+    assert "Sign in at" in body
+    # the slip is shown once and never stored on the user row
+    again = client.get("/login-details", follow_redirects=True).get_data(as_text=True)
+    assert "already shown" in again
+    from models import User
+    assert "Password123" not in (User.query.first().password_hash or "")
+
+
+def test_slip_is_written_to_the_outbox(app, client):
+    import config as cfg
+    import os
+    register(client)
+    outbox = os.path.join(cfg.DATA_DIR, "outbox")
+    files = [f for f in os.listdir(outbox) if f.endswith(".txt")]
+    assert files, "a slip must be kept in the outbox"
+    newest = max((os.path.getmtime(os.path.join(outbox, f)), f) for f in files)[1]
+    text = open(os.path.join(outbox, newest), encoding="utf-8").read()
+    assert "test@example.com" in text and "Password123" in text
+
+
+def test_team_member_gets_sign_in_details(app, client):
+    register(client)
+    setup_business(client)
+    response = client.post("/team/add", data={
+        "name": "Sana Iqbal", "email": "sana2@example.com", "password": "Passw0rd!23",
+        "role": "Accountant"}, follow_redirects=True)
+    body = response.get_data(as_text=True)
+    assert "sana2@example.com" in body and "Passw0rd!23" in body
+    assert "Accountant" in body
+    from models import User
+    member = User.query.filter_by(email="sana2@example.com").one()
+    assert member.role == "Accountant" and member.check_password("Passw0rd!23")
+
+
+def test_new_business_can_come_with_its_own_login(app, client):
+    from models import Business, User
+    register(client)
+    setup_business(client)
+    response = client.post("/business/new", data={
+        "name": "Khyber Motors", "owner_name": "Muhammad Ahmed",
+        "currency": "PKR", "fy_start": "2026-01-01", "fy_end": "2026-12-31",
+        "login_email": "khyber@example.com", "login_password": "Khyber12345",
+    }, follow_redirects=True)
+    body = response.get_data(as_text=True)
+    assert "khyber@example.com" in body and "Khyber12345" in body
+    assert "Khyber Motors" in body
+    login = User.query.filter_by(email="khyber@example.com").one()
+    second = Business.query.filter_by(name="Khyber Motors").one()
+    assert login.business_id == second.id and login.role == "Manager"
+    assert login.check_password("Khyber12345")
+
+
+def test_new_business_login_is_validated_before_it_is_created(app, client):
+    from models import Business, User
+    register(client)
+    setup_business(client)
+    response = client.post("/business/new", data={
+        "name": "Short Pass Co", "owner_name": "Owner", "currency": "PKR",
+        "login_email": "short@example.com", "login_password": "abc",
+    }, follow_redirects=True)
+    body = response.get_data(as_text=True)
+    assert "at least 8 characters" in body
+    assert Business.query.filter_by(name="Short Pass Co").count() == 1   # books created
+    assert User.query.filter_by(email="short@example.com").count() == 0   # login not
+
+
+def test_sign_in_slips_are_manager_only(app, client):
+    from extensions import db
+    from models import User
+    register(client)
+    setup_business(client)
+    assert client.get("/login-details/outbox").status_code == 200
+    user = db.session.get(User, 1)
+    user.role = "Accountant"
+    db.session.commit()
+    assert client.get("/login-details/outbox").status_code == 403

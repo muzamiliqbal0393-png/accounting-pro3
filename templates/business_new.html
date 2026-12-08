@@ -101,6 +101,33 @@
       </div>
     </div>
   </div>
+
+  <div class="card-body border-top">
+    <h2 class="h6 mb-1">Login for this business <span class="text-muted"
+        style="font-weight:500;font-size:12px">(optional)</span></h2>
+    <p class="text-muted mb-3" style="font-size:12.5px">
+      Fill these two boxes if the owner of {{ form.get('name') or 'this business' }} should get
+      their own sign-in that opens only these books. The e-mail and password are shown once,
+      right after saving, so you can hand them over.
+    </p>
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="login_email">Login e-mail</label>
+        <input class="form-control" id="login_email" name="login_email" type="email"
+               placeholder="owner@business.pk" autocomplete="off"
+               value="{{ form.get('login_email','') }}">
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="login_password">Password</label>
+        <input class="form-control" id="login_password" name="login_password"
+               type="text" placeholder="at least 8 characters" autocomplete="new-password"
+               value="{{ form.get('login_password','') }}">
+      </div>
+      <div class="col-12 col-md-4 d-flex align-items-end">
+        <p class="hint mb-1">Leave both empty to keep this business inside your own login.</p>
+      </div>
+    </div>
+  </div>
   <div class="card-body border-top d-flex gap-2">
     <button class="btn btn-primary" type="submit">{{ icon('check') }} Create business</button>
     <a class="btn btn-ghost ms-auto" href="{{ url_for('business_profile') }}">Cancel</a>
