@@ -96,6 +96,20 @@ hr { border-top: 1px solid var(--line); opacity: 1; }
 .brand-text span { font-size: 11px; color: #8fa2c6; letter-spacing: .04em; }
 
 .nav-section { padding: 14px 12px 4px; }
+
+/* the sidebar now carries 16 links in 6 sections - keep them all reachable
+   without hunting on a laptop screen */
+@media (max-height: 1040px) {
+  .nav-section { padding: 10px 12px 2px; }
+  .nav-section-title { padding-bottom: 4px; }
+  .sidebar .nav-link { padding: 6px 11px; }
+  .sidebar-brand { padding: 12px 13px 11px; }
+}
+@media (max-height: 1000px) {
+  .nav-section { padding: 7px 12px 1px; }
+  .sidebar .nav-link { padding: 5px 11px; font-size: 12.9px; }
+  .sidebar-brand { padding: 10px 13px 9px; }
+}
 .nav-section-title {
   font-size: 10px; text-transform: uppercase; letter-spacing: .12em;
   color: #7d8fb3; padding: 0 10px 6px; font-weight: 600;

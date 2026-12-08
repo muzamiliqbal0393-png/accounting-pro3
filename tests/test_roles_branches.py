@@ -126,6 +126,14 @@ def test_sidebar_shows_exactly_the_ten_modules(seeded, client):
         assert label in page, label
     # the extra modules stay in the code but not in the menu
     assert "Adjusting Entries" not in page.split("</nav>")[0]
+    # the six administration / analysis pages that were asked back
+    nav = page.split("</nav>")[0]
+    for label in ("Business Analysis", "Audit Log", "Import Center",
+                  "Export Center", "Backup &amp; Restore", "Settings"):
+        assert label in nav, label
+    for label in ("Products", "Budgets", "Cash Flow", "Closing Entries",
+                  "Adjusted Trial Balance"):
+        assert label not in nav, label
 
 
 # ---------------------------------------------------------------------------
