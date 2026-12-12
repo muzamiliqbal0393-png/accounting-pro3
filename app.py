@@ -2304,6 +2304,20 @@ def register_routes(app):
         accounts_list = (Account.query.filter_by(business_id=business.id)
                          .order_by(Account.code).all())
         account_id = request.args.get("account_id", type=int)
+
+        # Opening the page with no account chosen used to leave an empty card on
+        # screen. Pick the first account that actually has postings in the
+        # business, so the ledger opens with real rows (and the dropdown shows
+        # which account the figures belong to).
+        if not account_id and accounts_list:
+            in_use = {row[0] for row in
+                      db.session.query(JournalLine.account_id)
+                      .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+                      .filter(JournalEntry.business_id == business.id)
+                      .distinct().all()}
+            default = next((a for a in accounts_list if a.id in in_use), accounts_list[0])
+            account_id = default.id
+
         account = None
         report = None
         if account_id:
