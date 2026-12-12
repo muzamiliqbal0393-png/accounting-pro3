@@ -395,10 +395,10 @@ body.hp-body {
 
 /* -------------------------------- proof ---------------------------------- */
 .h3-proof {
-  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  display: grid; grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 2vw, 28px); align-items: stretch;
 }
-.h3-proof-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.h3-proof-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .h3-stat {
   background: var(--h3-card); border: 1px solid var(--h3-line); border-radius: 16px;
   padding: 18px; box-shadow: var(--h3-shadow); display: grid; gap: 4px; align-content: center;

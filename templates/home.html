@@ -24,12 +24,6 @@
         <img src="{{ url_for('static', filename='images/home/hero-2.jpg') }}" alt="" width="1672" height="941" loading="lazy">
       </picture>
     </div>
-    <div class="hero-slide">
-      <picture>
-        <source type="image/webp" srcset="{{ url_for('static', filename='images/home/hero-4.webp') }}">
-        <img src="{{ url_for('static', filename='images/home/hero-4.jpg') }}" alt="" width="1672" height="941" loading="lazy">
-      </picture>
-    </div>
   </div>
   <div class="hero-overlay h3-hero-overlay" aria-hidden="true"></div>
   <div class="h3-hero-glow" aria-hidden="true" data-parallax="0.10"></div>
@@ -90,7 +84,7 @@
   </div>
 
   <div class="hero-dots" id="heroDots" role="tablist" aria-label="Hero slides">
-    {% for i in range(4) %}
+    {% for i in range(3) %}
     <button type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}"
             class="{{ 'is-active' if loop.first else '' }}"
             aria-label="Slide {{ loop.index }}"></button>
@@ -117,12 +111,6 @@
       "sub": "Statements built from your own entries.",
       "desc": "Trading account, profit and loss, balance sheet, cash flow, adjusted and post-closing trial balance — generated from the vouchers you already posted, for any accounting period.",
       "chips": ["Profit & loss in seconds", "Balance sheet that balances", "PDF · Word · Excel"]
-    },
-    {
-      "badge": "Inventory · Budgets · Multi-period",
-      "sub": "Stock, budgets and books together.",
-      "desc": "Track products, stock in and stock out with product-wise profit, compare budget against actual, and keep several accounting periods side by side — no spreadsheets to stitch together.",
-      "chips": ["Product-wise performance", "Budget vs actual", "Multi-period support"]
     }
   ]
   </script>
@@ -428,17 +416,8 @@
       <div class="h3-proof-stats">
         <div class="h3-stat rv rv-left"><strong data-count="17">17</strong><span>modules implemented</span></div>
         <div class="h3-stat rv"><strong data-count="9" data-pad="2">09</strong><span>financial reports</span></div>
-        <div class="h3-stat rv"><strong data-count="61">61</strong><span>automated tests passing</span></div>
+        <div class="h3-stat rv"><strong data-count="98">98</strong><span>automated tests passing</span></div>
         <div class="h3-stat rv rv-right"><strong data-count="0">0</strong><span>figures ever forced</span></div>
-      </div>
-      <div class="h3-quote rv rv-zoom rv-replay">
-        <p>“Debit equals credit, opening balances carry forward, adjustments stay separate and
-          closing entries move the result into capital. If the books do not balance, the report
-          says so — the system never hides it.”</p>
-        <div class="h3-quote-by">
-          <span class="h3-quote-avatar">MI</span>
-          <span><strong>Muzamil Iqbal</strong><small>Developer · Final year project</small></span>
-        </div>
       </div>
     </div>
   </div>
