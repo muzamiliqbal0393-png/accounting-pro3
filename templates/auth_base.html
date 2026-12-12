@@ -15,7 +15,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101D3A">
-  <title>{% block title %}Sign in{% endblock %} · ACCOUNTING PRO</title>
+  <title>{% block title %}Sign in{% endblock %} · MIZAN</title>
   <link rel="manifest" href="{{ url_for('manifest') }}">
   <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
@@ -32,9 +32,9 @@
     <div class="av-bg" style="background-image:url('{{ url_for('static', filename='images/auth/auth-bg.jpg') }}')"></div>
     <div class="av-inner">
       <div class="av-brand">
-        <span class="av-logo"><img src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="ACCOUNTING PRO logo"></span>
+        <span class="av-logo"><img src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="MIZAN logo"></span>
         <div class="av-wordmark">
-          <strong>ACCOUNTING <em>PRO</em></strong>
+          <strong>MIZAN</strong>
           <small>Complete Computerized Accounting System</small>
         </div>
       </div>
@@ -69,8 +69,8 @@
   <!-- ============ right form panel ============ -->
   <section class="auth-form-side">
     <div class="auth-card">
-      <div class="ac-logo ac-logo-img"><img src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="ACCOUNTING PRO logo"></div>
-      <h1 class="ac-brand">ACCOUNTING PRO</h1>
+      <div class="ac-logo ac-logo-img"><img src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="MIZAN logo"></div>
+      <h1 class="ac-brand">MIZAN</h1>
       <p class="ac-sub">Professional Accounting Solution</p>
 
       <div class="ac-divider"><span>{% block auth_heading %}Login to Your Account{% endblock %}</span></div>
@@ -86,7 +86,7 @@
       {% block content %}{% endblock %}
 
       <div class="ac-foot">{{ icon('shield') }} Secure | Reliable | Easy to Use</div>
-      <p class="ac-copy">&copy; {{ today.year }} ACCOUNTING PRO &middot; Final Year Project</p>
+      <p class="ac-copy">&copy; {{ today.year }} MIZAN &middot; Business Accounting Suite</p>
     </div>
   </section>
 </div>

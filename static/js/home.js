@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — public home page behaviour
+   MIZAN — public home page behaviour
    --------------------------------------------------------------------------
    hero slider v2  · one shared slide state drives the background photograph
                      AND the text (badge, headline line, description, chips)

@@ -1,1 +1,1 @@
-"""Accounting engine package for ACCOUNTING PRO."""
+"""Accounting engine package for MIZAN."""

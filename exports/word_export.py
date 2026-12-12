@@ -129,7 +129,7 @@ def _header_footer(doc, report):
     footer = section.footer.paragraphs[0]
     footer.text = ""
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = footer.add_run("ACCOUNTING PRO  |  Page ")
+    run = footer.add_run("MIZAN  |  Page ")
     run.font.size = Pt(8)
     run.font.color.rgb = GREY
     _add_page_field(footer)

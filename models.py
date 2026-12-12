@@ -1,5 +1,5 @@
 """
-Database models for ACCOUNTING PRO.
+Database models for MIZAN.
 
 Money is stored as INTEGER paisa (x100) through the ``Money`` type decorator so
 that no floating point arithmetic ever touches a financial figure.  Reading a

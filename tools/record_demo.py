@@ -1,4 +1,4 @@
-"""ACCOUNTING PRO walkthrough v5 — no credentials on screen.
+"""MIZAN walkthrough v5 — no credentials on screen.
 
 The session is created *before* the recorder starts, so the login form (and any
 typed password) never appears in the video.
@@ -126,7 +126,7 @@ with sync_playwright() as p:
     # ---- home page
     pg.goto(BASE + "/", wait_until="networkidle")
     time.sleep(1.0)
-    caption(pg, "01", "ACCOUNTING PRO", "Complete computerized accounting & business management system")
+    caption(pg, "01", "MIZAN", "Complete computerized accounting & business management system")
     time.sleep(2.8)
     pg.mouse.wheel(0, 640)
     time.sleep(2.2)

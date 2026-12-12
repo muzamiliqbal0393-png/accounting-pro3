@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Sign-in details · ACCOUNTING PRO{% endblock %}
+{% block title %}Sign-in details · MIZAN{% endblock %}
 {% block head %}
 <style>
   .slip-card { border: 1px solid #e2e8f5; border-radius: 18px; background: #fff;
@@ -115,7 +115,7 @@
   if (all) {
     all.addEventListener('click', function () {
       copyText([
-        'ACCOUNTING PRO - sign-in details',
+        'MIZAN - sign-in details',
         'Login e-mail: ' + document.getElementById('slip-email').textContent,
         'Password: ' + document.getElementById('slip-password').textContent,
         'Sign in at: ' + {{ d.sign_in_url|tojson }}

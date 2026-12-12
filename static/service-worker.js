@@ -1,4 +1,4 @@
-/* ACCOUNTING PRO service worker - offline shell caching */
+/* MIZAN service worker - offline shell caching */
 const CACHE = "accounting-pro-v1";
 const ASSETS = [
   "/static/css/style.css",
@@ -53,7 +53,7 @@ self.addEventListener("fetch", function (event) {
       return caches.match(request).then(function (cached) {
         return cached || new Response(
           "<h1 style='font-family:sans-serif'>You are offline</h1>" +
-          "<p style='font-family:sans-serif'>ACCOUNTING PRO needs a connection to load accounts and reports.</p>",
+          "<p style='font-family:sans-serif'>MIZAN needs a connection to load accounts and reports.</p>",
           { headers: { "Content-Type": "text/html" } }
         );
       });

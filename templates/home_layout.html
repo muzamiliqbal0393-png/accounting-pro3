@@ -1,5 +1,5 @@
 {# ==========================================================================
-   Public home page layout - ACCOUNTING PRO
+   Public home page layout - MIZAN
    New, self-contained layout for the marketing pages only. It shares the
    design tokens of static/css/style.css (colours, radii, shadows, font) but
    never overrides them, so no existing page is affected.
@@ -12,8 +12,8 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101D3A">
-  <title>{% block title %}ACCOUNTING PRO — Complete Computerized Accounting System{% endblock %}</title>
-  <meta name="description" content="ACCOUNTING PRO — a complete computerized accounting and business management system. Double-entry vouchers, trial balance, financial statements, inventory, budgets and professional PDF, Word and Excel reports.">
+  <title>{% block title %}MIZAN — Complete Computerized Accounting System{% endblock %}</title>
+  <meta name="description" content="MIZAN — a complete computerized accounting and business management system. Double-entry vouchers, trial balance, financial statements, inventory, budgets and professional PDF, Word and Excel reports.">
   <link rel="manifest" href="{{ url_for('manifest') }}">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
@@ -43,13 +43,13 @@
 <body class="hp-body">
 
 <!-- ===================== PRELOADER ===================== -->
-<div class="pl" id="plRoot" role="status" aria-live="polite" aria-label="Loading ACCOUNTING PRO">
+<div class="pl" id="plRoot" role="status" aria-live="polite" aria-label="Loading MIZAN">
   <div class="pl-box">
     <img class="pl-logo" src="{{ url_for('static', filename='images/brand/logo-mark.png') }}"
-         alt="ACCOUNTING PRO" width="76" height="76">
+         alt="MIZAN" width="76" height="76">
     <p class="pl-word">
-      <strong>ACCOUNTING PRO</strong>
-      <span>Business Management</span>
+      <strong>MIZAN</strong>
+      <span>Business Accounting</span>
     </p>
     <div class="pl-bar" id="plBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <span class="pl-fill" id="plFill"></span>
@@ -64,11 +64,11 @@
 <!-- ===================== HEADER / NAVIGATION ===================== -->
 <header class="hp-nav" id="hpNav">
   <div class="hp-nav-inner">
-    <a class="hp-brand" href="{{ url_for('index') }}" aria-label="ACCOUNTING PRO — home">
-      <img class="brand-mark hp-brand-mark hp-brand-logo" src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="ACCOUNTING PRO logo">
+    <a class="hp-brand" href="{{ url_for('index') }}" aria-label="MIZAN — home">
+      <img class="brand-mark hp-brand-mark hp-brand-logo" src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="MIZAN logo">
       <span class="hp-brand-text">
-        <strong>ACCOUNTING PRO</strong>
-        <small>Business Management</small>
+        <strong>MIZAN</strong>
+        <small>Business Accounting</small>
       </span>
     </a>
 
@@ -129,10 +129,10 @@
   <div class="hp-footer-inner">
     <div class="hp-footer-brand">
       <a class="hp-brand" href="{{ url_for('index') }}">
-        <img class="brand-mark hp-brand-mark hp-brand-logo" src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="ACCOUNTING PRO logo">
+        <img class="brand-mark hp-brand-mark hp-brand-logo" src="{{ url_for('static', filename='images/brand/logo-mark.png') }}" alt="MIZAN logo">
         <span class="hp-brand-text">
-          <strong>ACCOUNTING PRO</strong>
-          <small>Business Management</small>
+          <strong>MIZAN</strong>
+          <small>Business Accounting</small>
         </span>
       </a>
       <p>Complete Computerized Accounting &amp; Business Management System — real double-entry
@@ -182,7 +182,7 @@
   </div>
 
   <div class="hp-footer-bottom">
-    <span>&copy; {{ today.year }} ACCOUNTING PRO · Complete Computerized Accounting System</span>
+    <span>&copy; {{ today.year }} MIZAN · Complete Computerized Accounting System</span>
     <span class="hp-footer-note">Final year project · developed by Muzamil Iqbal · Flask · SQLAlchemy · Chart.js</span>
   </div>
 </footer>

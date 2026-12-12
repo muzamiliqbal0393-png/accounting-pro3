@@ -1,4 +1,4 @@
-"""Pytest fixtures for ACCOUNTING PRO."""
+"""Pytest fixtures for MIZAN."""
 import os
 import sys
 import tempfile

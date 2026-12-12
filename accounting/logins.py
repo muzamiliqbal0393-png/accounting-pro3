@@ -46,7 +46,7 @@ def sign_in_url(base_url: str) -> str:
 def slip_text(details: dict) -> str:
     """The plain-text credential slip (also used as the e-mail body)."""
     lines = [
-        "ACCOUNTING PRO - sign-in details",
+        "MIZAN - sign-in details",
         "=" * 44,
         "",
         f"Name              : {details.get('name') or '-'}",
@@ -80,7 +80,7 @@ def _send_mail(details: dict) -> tuple[bool, str]:
     password = os.environ.get("SMTP_PASS") or ""
     sender = os.environ.get("MAIL_FROM") or user or "no-reply@accountingpro.local"
     message = EmailMessage()
-    message["Subject"] = "Your ACCOUNTING PRO sign-in details"
+    message["Subject"] = "Your MIZAN sign-in details"
     message["From"] = sender
     message["To"] = details["email"]
     message.set_content(slip_text(details))

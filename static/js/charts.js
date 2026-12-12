@@ -1,4 +1,4 @@
-/* ACCOUNTING PRO chart theme helpers */
+/* MIZAN chart theme helpers */
 (function () {
   "use strict";
   if (typeof Chart === "undefined") return;

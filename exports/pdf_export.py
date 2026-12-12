@@ -107,7 +107,7 @@ def _cover(report, st):
              Paragraph(f"Generated: {report['generated'].strftime('%d %b %Y %H:%M')}",
                        st["subtitle"]),
              Spacer(1, 20 * mm),
-             Paragraph("ACCOUNTING PRO", st["center"]),
+             Paragraph("MIZAN", st["center"]),
              Paragraph("Complete Computerized Accounting &amp; Business Management System",
                        st["subtitle"]),
              PageBreak()]
@@ -279,7 +279,7 @@ class _NumberedDoc(BaseDocTemplate):
         canvas.setStrokeColor(BORDER)
         canvas.line(MARGIN, PAGE_H - MARGIN + 2 * mm, PAGE_W - MARGIN, PAGE_H - MARGIN + 2 * mm)
         canvas.line(MARGIN, MARGIN - 3 * mm, PAGE_W - MARGIN, MARGIN - 3 * mm)
-        canvas.drawString(MARGIN, MARGIN - 8 * mm, "ACCOUNTING PRO")
+        canvas.drawString(MARGIN, MARGIN - 8 * mm, "MIZAN")
         canvas.drawRightString(PAGE_W - MARGIN, MARGIN - 8 * mm, f"Page {doc.page}")
         canvas.restoreState()
 

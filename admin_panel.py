@@ -1,5 +1,5 @@
 """
-ACCOUNTING PRO — Administrator panel.
+MIZAN — Administrator panel.
 
 A separate area, on its own URL (``/admin``), with its own sign-in, that reads
 the *same* database as the accounting application.  Nothing in the business

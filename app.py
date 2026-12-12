@@ -1,5 +1,5 @@
 """
-ACCOUNTING PRO - Complete Computerized Accounting & Business Management System.
+MIZAN - Complete Computerized Accounting & Business Management System.
 
 Run:  python app.py      ->  http://127.0.0.1:5000
 """
@@ -881,7 +881,7 @@ def register_jinja(app):
             "period_label": period_label(start, end),
             "csrf_token": lambda: session.get("_csrf", ""),
             "currency_symbol": "Rs.",
-            "app_name": "ACCOUNTING PRO",
+            "app_name": "MIZAN",
             "asset_v": ASSET_V,
             "today": date.today(),
             "active_period": business.active_period() if business else None,
@@ -1077,7 +1077,7 @@ def register_routes(app):
                 name=user.name, email=user.email, password=password,
                 role=user.role, business=None,
                 base_url=request.host_url) | {"kind": "account"}
-            flash("Welcome to ACCOUNTING PRO! Your sign-in details are ready below.", "success")
+            flash("Welcome to MIZAN! Your sign-in details are ready below.", "success")
             return redirect(url_for("login_details"))
         return render_template("register.html", form={})
 
@@ -1341,7 +1341,7 @@ def register_routes(app):
         bundle = os.path.join(cfg.BASE_DIR, cfg.DB_FILENAME)
         target = os.path.join(cfg.DATA_DIR, cfg.DB_FILENAME)
         payload = {
-            "app": app.config.get("APP_NAME", "ACCOUNTING PRO"),
+            "app": app.config.get("APP_NAME", "MIZAN"),
             "serverless": cfg.IS_SERVERLESS,
             "data_dir": cfg.DATA_DIR,
             "db_target": target,

@@ -1,4 +1,4 @@
-/* ACCOUNTING PRO - UI behaviour */
+/* MIZAN - UI behaviour */
 (function () {
   "use strict";
 

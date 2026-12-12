@@ -1,5 +1,5 @@
 """
-Vercel serverless entry point for ACCOUNTING PRO.
+Vercel serverless entry point for MIZAN.
 
 Vercel's Python runtime imports this module and looks for a WSGI callable named
 ``app``.  The real application lives one directory up (project root), so the root

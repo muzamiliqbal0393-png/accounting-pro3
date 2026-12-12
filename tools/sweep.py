@@ -1,4 +1,4 @@
-"""Full front-end / back-end sweep for ACCOUNTING PRO (run locally)."""
+"""Full front-end / back-end sweep for MIZAN (run locally)."""
 import sys
 from playwright.sync_api import sync_playwright
 

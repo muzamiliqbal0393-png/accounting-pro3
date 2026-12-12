@@ -1,5 +1,5 @@
 """
-ACCOUNTING PRO — local assistant ("Pro Bot"), version 2.
+MIZAN — local assistant ("Pro Bot"), version 2.
 
 A self-contained answer engine: no external API, no key, no internet.
 
@@ -215,18 +215,18 @@ def _kb(ctx: dict) -> dict:
     modules = _modules_block()
     return {
         "greeting": (
-            "Hello! I'm **Pro Bot**, the ACCOUNTING PRO assistant.\n\n"
+            "Hello! I'm **Pro Bot**, the MIZAN assistant.\n\n"
             "Ask me about vouchers, trial balance, adjustments, closing entries, "
             "reports (PDF/Word/Excel), inventory, budgets, backup — or ask for your "
             "own figures and I'll read them from your books.\n\n"
             "I understand English, اردو and Roman Urdu — you can write in any of them.",
-            "السلام علیکم! میں **Pro Bot** ہوں، ACCOUNTING PRO کا اسسٹنٹ۔\n\n"
+            "السلام علیکم! میں **Pro Bot** ہوں، MIZAN کا اسسٹنٹ۔\n\n"
             "آپ واؤچر، ٹرائل بیلنس، ایڈجسٹمنٹ، کلوزنگ انٹریز، رپورٹس "
             "(PDF/Word/Excel)، انوینٹری، بجٹ یا بیک اپ کے بارے میں پوچھ سکتے ہیں — "
             "یا اپنے کاروبار کے اعداد پوچھیں، میں آپ کی کتابوں سے پڑھ کر بتاؤں گا۔\n\n"
             "میں انگریزی، اردو اور رومن اردو تینوں سمجھتا ہوں — جس زبان میں لکھیں، "
             "اسی میں جواب دوں گا۔",
-            "Assalam o Alaikum! Main **Pro Bot** hoon, ACCOUNTING PRO ka assistant.\n\n"
+            "Assalam o Alaikum! Main **Pro Bot** hoon, MIZAN ka assistant.\n\n"
             "Voucher, trial balance, adjustments, closing entries, reports "
             "(PDF/Word/Excel), inventory, budget ya backup ke bare me pooch lein — "
             "ya apne business ke figures poochein, main aap ki books se parh kar "
@@ -235,9 +235,9 @@ def _kb(ctx: dict) -> dict:
             "likhein, usi me jawab dunga.",
         ),
         "thanks": (
-            "Happy to help — ask anything else about ACCOUNTING PRO.",
-            "خوشی ہوئی مدد کر کے — ACCOUNTING PRO کے بارے میں کچھ بھی پوچھ لیں۔",
-            "Khushi hui madad kar ke — ACCOUNTING PRO ke bare me kuch bhi pooch lein.",
+            "Happy to help — ask anything else about MIZAN.",
+            "خوشی ہوئی مدد کر کے — MIZAN کے بارے میں کچھ بھی پوچھ لیں۔",
+            "Khushi hui madad kar ke — MIZAN ke bare me kuch bhi pooch lein.",
         ),
         "bye": (
             "Goodbye — the assistant stays available on every page, whenever you need it.",
@@ -266,19 +266,19 @@ def _kb(ctx: dict) -> dict:
             "taake app me asani se mil jayein.",
         ),
         "identity": (
-            "I'm **Pro Bot**, a local assistant built into ACCOUNTING PRO.\n"
+            "I'm **Pro Bot**, a local assistant built into MIZAN.\n"
             "• No external AI service and no API key — answers come from the "
             "application's own knowledge base and your own books\n"
             "• Every question and answer is stored in the database (admin panel → Chats)\n"
             "• I answer in English, اردو and Roman Urdu\n\n"
             "Ask me about any module and I'll walk you through the steps.",
-            "میں **Pro Bot** ہوں، ACCOUNTING PRO میں شامل ایک لوکل اسسٹنٹ۔\n"
+            "میں **Pro Bot** ہوں، MIZAN میں شامل ایک لوکل اسسٹنٹ۔\n"
             "• کوئی بیرونی AI سروس یا API کی نہیں — جوابات ایپلیکیشن کے علم اور آپ کی "
             "اپنی کتابوں سے آتے ہیں\n"
             "• ہر سوال اور جواب ڈیٹا بیس میں محفوظ ہوتا ہے (ایڈمن پینل → چیٹس)\n"
             "• میں انگریزی، اردو اور رومن اردو میں جواب دیتا ہوں\n\n"
             "کسی بھی ماڈیول کا نام لیں، میں قدم بہ قدم بتاؤں گا۔",
-            "Main **Pro Bot** hoon, ACCOUNTING PRO me shamil ek local assistant.\n"
+            "Main **Pro Bot** hoon, MIZAN me shamil ek local assistant.\n"
             "• Koi bahar ki AI service ya API key nahi — jawab app ke apne knowledge "
             "aur aap ki books se aate hain\n"
             "• Har sawal aur jawab database me save hota hai (admin panel → Chats)\n"
@@ -315,11 +315,11 @@ def _kb(ctx: dict) -> dict:
             "English, اردو ya Roman Urdu me likhein.",
         ),
         "modules": (
-            "ACCOUNTING PRO includes 17 modules:\n\n" + modules +
+            "MIZAN includes 17 modules:\n\n" + modules +
             "\n\nType the name of any module and I'll give you the steps.",
-            "ACCOUNTING PRO میں 17 ماڈیولز ہیں:\n\n" + modules +
+            "MIZAN میں 17 ماڈیولز ہیں:\n\n" + modules +
             "\n\nکسی بھی ماڈیول کا نام لکھیں، میں اس کے قدم بتا دوں گا۔",
-            "ACCOUNTING PRO me 17 modules hain:\n\n" + modules +
+            "MIZAN me 17 modules hain:\n\n" + modules +
             "\n\nKisi bhi module ka naam likhein, main us ke steps bata dunga.",
         ),
         "voucher": (
@@ -699,18 +699,18 @@ def _kb(ctx: dict) -> dict:
             "Agar aap owner hain aur link chahiye to contact form use karein.",
         ),
         "pricing": (
-            "**Cost:** ACCOUNTING PRO is final-year project software — there is no "
+            "**Cost:** MIZAN is final-year project software — there is no "
             "subscription.\n"
             "• Register and use all 17 modules, every report and PDF/Word/Excel export — free\n"
             "• For an institute or a deployment, send the *Contact* form\n\n"
             "There are no hidden charges.",
-            "**قیمت:** ACCOUNTING PRO فائنل ائیر پروجیکٹ سافٹ ویئر ہے — کوئی سبسکرپشن "
+            "**قیمت:** MIZAN فائنل ائیر پروجیکٹ سافٹ ویئر ہے — کوئی سبسکرپشن "
             "نہیں۔\n"
             "• رجسٹر کریں اور تمام 17 ماڈیولز، ہر رپورٹ اور PDF/Word/Excel ایکسپورٹ "
             "مفت استعمال کریں\n"
             "• ادارے یا ڈیپلائمنٹ کے لیے *Contact* فارم بھیجیں\n\n"
             "کوئی چھپی ہوئی فیس نہیں۔",
-            "**Price:** ACCOUNTING PRO final-year project software hai — koi "
+            "**Price:** MIZAN final-year project software hai — koi "
             "subscription nahi.\n"
             "• Register karein aur tamam 17 modules, har report aur PDF/Word/Excel "
             "export free use karein\n"
@@ -817,19 +817,19 @@ def _kb(ctx: dict) -> dict:
         "accrual": (
             "**Accrual vs cash basis:**\n"
             "• Accrual — income and expense are recorded when they happen, not when "
-            "money moves (this is what ACCOUNTING PRO does by default)\n"
+            "money moves (this is what MIZAN does by default)\n"
             "• Cash — recorded only when cash is received or paid\n\n"
             "The matching idea: an expense of January stays in January even if it is "
             "paid in February. That is what adjusting entries fix at period end.",
             "**اکروال اور کیش بنیاد:**\n"
             "• اکروال — آمدنی اور خرچ اسی وقت لکھے جاتے ہیں جب وہ واقع ہوں، نقدی کے "
-            "لین دین پر نہیں (ACCOUNTING PRO ڈیفالٹ میں یہی کرتا ہے)\n"
+            "لین دین پر نہیں (MIZAN ڈیفالٹ میں یہی کرتا ہے)\n"
             "• کیش — صرف نقدی ملنے یا دینے پر لکھا جاتا ہے\n\n"
             "موازنہ کا اصول: جنوری کا خرچ جنوری میں ہی رہتا ہے، چاہے ادائیگی فروری میں "
             "ہو۔ مدت کے آخر میں ایڈجسٹنگ انٹریز یہی درست کرتی ہیں۔",
             "**Accrual aur cash basis:**\n"
             "• Accrual — income aur expense us waqt likhe jate hain jab wo hote hain, "
-            "cash ke lenden par nahi (ACCOUNTING PRO default me yahi karta hai)\n"
+            "cash ke lenden par nahi (MIZAN default me yahi karta hai)\n"
             "• Cash — sirf cash milne ya dene par likha jata hai\n\n"
             "Matching ka usool: January ka kharch January me hi rehta hai, chahe "
             "payment February me ho. Period ke aakhir me adjusting entries yahi theek "
@@ -873,21 +873,21 @@ def _kb(ctx: dict) -> dict:
             "Dono balance sheet ke equity section me aate hain.",
         ),
         "tax": (
-            "**Tax:** ACCOUNTING PRO keeps tax as ordinary accounts, so no rule is "
+            "**Tax:** MIZAN keeps tax as ordinary accounts, so no rule is "
             "hard-coded.\n"
             "• Create *Sales Tax Payable*, *Sales Tax Input* and *Income Tax Expense* in "
             "the chart of accounts\n"
             "• Post the tax part with the voucher — sale 100 + tax 17: debit receivable "
             "117, credit sales 100, credit sales tax payable 17\n"
             "• The balance sheet then shows what is payable or refundable.",
-            "**ٹیکس:** ACCOUNTING PRO ٹیکس کو عام اکاؤنٹس کی طرح رکھتا ہے، کوئی اصول "
+            "**ٹیکس:** MIZAN ٹیکس کو عام اکاؤنٹس کی طرح رکھتا ہے، کوئی اصول "
             "سخت کوڈ نہیں۔\n"
             "• چارٹ آف اکاؤنٹس میں *Sales Tax Payable*، *Sales Tax Input* اور "
             "*Income Tax Expense* بنائیں\n"
             "• ٹیکس کا حصہ واؤچر میں لکھیں — فروخت 100 + ٹیکس 17: ڈیبٹ وصولی 117، "
             "کریڈٹ سیلز 100، کریڈٹ سیلز ٹیکس 17\n"
             "• بیلنس شیٹ میں پھر واجب الادا یا واپسی رقم نظر آتی ہے۔",
-            "**Tax:** ACCOUNTING PRO tax ko aam accounts ki tarah rakhta hai, koi rule "
+            "**Tax:** MIZAN tax ko aam accounts ki tarah rakhta hai, koi rule "
             "hard-coded nahi.\n"
             "• Chart of accounts me *Sales Tax Payable*, *Sales Tax Input* aur "
             "*Income Tax Expense* banayein\n"

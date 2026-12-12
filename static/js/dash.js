@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — dashboard v3 charts + sparklines
+   MIZAN — dashboard v3 charts + sparklines
    Data comes from the server (window.DX) — nothing here is hard-coded.
    ========================================================================== */
 (function () {

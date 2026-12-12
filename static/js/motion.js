@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — motion engine v2 (IntersectionObserver, zero dependencies)
+   MIZAN — motion engine v2 (IntersectionObserver, zero dependencies)
    --------------------------------------------------------------------------
    * auto-tags headings, cards, grids, tables, forms, images and sections on
      every page (home, app shell, auth screens, admin console)

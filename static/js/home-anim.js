@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — home page motion (reveal on scroll, counters, parallax)
+   MIZAN — home page motion (reveal on scroll, counters, parallax)
    --------------------------------------------------------------------------
    The public home page keeps its own .rv system (motion.js deliberately skips
    .rv so nothing is animated twice). v2 aligns it with the site-wide spec:

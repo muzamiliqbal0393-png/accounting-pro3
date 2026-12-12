@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — "Pro Bot" chat widget (front-end only)
+   MIZAN — "Pro Bot" chat widget (front-end only)
    Talks to the app's own /api/chat endpoint (local rules engine, no external AI).
    Transcripts are stored server-side; the browser keeps a session id so a
    visitor sees their own history after a reload.
@@ -152,7 +152,7 @@
 
   function greet() {
     bubble("bot",
-      "Hello! I'm **Pro Bot**, the ACCOUNTING PRO assistant.\n\n" +
+      "Hello! I'm **Pro Bot**, the MIZAN assistant.\n\n" +
       "Ask me about vouchers, trial balance, adjustments, reports (PDF/Word/Excel), " +
       "inventory, budgets or your own account.");
     setQuick(["What modules are included?", "How do I post a voucher?",

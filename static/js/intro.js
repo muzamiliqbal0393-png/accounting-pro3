@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — preloader controller (public pages)
+   MIZAN — preloader controller (public pages)
    --------------------------------------------------------------------------
    Progress is honest: it is measured from real readiness signals, never from
    a made-up timer.

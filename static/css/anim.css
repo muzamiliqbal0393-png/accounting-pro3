@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ACCOUNTING PRO — motion + 2D illustration layer (home page)
+   MIZAN — motion + 2D illustration layer (home page)
    Loaded after home3.css. Everything degrades gracefully:
    the hidden-until-revealed state only exists when JS adds .anim-ready,
    and every animation is disabled for prefers-reduced-motion.
