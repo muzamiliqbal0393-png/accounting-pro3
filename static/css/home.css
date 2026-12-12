@@ -2,7 +2,7 @@
    MIZAN — public home page styles
    New file. It only styles the marketing pages (body.hp-body) and never
    overrides the rules in style.css, so the application UI is untouched.
-   Palette: Navy #101D3A · Royal #2457D6 · Sky #6FA8FF · White · #F5F7FB
+   Palette: Navy #072b3d · Royal #0891b2 · Sky #6FA8FF · White · #f4fafc
    ========================================================================== */
 
 .hp-body {
@@ -36,11 +36,11 @@
 .hp-btn-block { width: 100%; }
 .hp-btn-primary {
   background: linear-gradient(180deg, #2f66ef 0%, var(--royal) 100%);
-  color: #fff; box-shadow: 0 10px 24px -10px rgba(36, 87, 214, .85);
+  color: #fff; box-shadow: 0 10px 24px -10px rgba(8, 145, 178, .85);
 }
 .hp-btn-primary:hover, .hp-btn-primary:focus-visible {
   color: #fff; transform: translateY(-1px);
-  box-shadow: 0 14px 30px -10px rgba(36, 87, 214, .95);
+  box-shadow: 0 14px 30px -10px rgba(8, 145, 178, .95);
 }
 .hp-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .32); }
 .hp-btn-ghost:hover { background: rgba(255, 255, 255, .12); color: #fff; border-color: rgba(255, 255, 255, .55); }
@@ -56,7 +56,7 @@
 .hp-nav {
   position: sticky; top: 0; z-index: 60;
   /* same solid navy as the hero so the two never read as different colours */
-  background: #101D3A;
+  background: #072b3d;
   border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 .hp-nav-inner {
@@ -67,7 +67,7 @@
 .hp-brand-mark {
   width: 38px; height: 38px; border-radius: 11px; background: var(--royal); color: #fff;
   display: grid; place-items: center; font-size: 13px; font-weight: 800; letter-spacing: .3px;
-  box-shadow: 0 6px 16px -8px rgba(36, 87, 214, .9);
+  box-shadow: 0 6px 16px -8px rgba(8, 145, 178, .9);
 }
 .hp-brand-logo {
   /* the mark is navy-on-navy on this dark navbar: give it a light chip */
@@ -90,7 +90,7 @@
 .hp-links-mobile-cta { display: none; }
 
 .hp-nav-cta { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.hp-nav-cta .hp-btn-ghost { color: #dbe6f8; border-color: rgba(255, 255, 255, .22); }
+.hp-nav-cta .hp-btn-ghost { color: #d4eef5; border-color: rgba(255, 255, 255, .22); }
 .hp-nav-cta .hp-btn-primary { padding: 9px 18px; }
 
 .hp-burger {
@@ -132,12 +132,12 @@
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background:
     linear-gradient(100deg,
-      rgba(16, 29, 58, .90) 0%,
-      rgba(16, 29, 58, .80) 30%,
-      rgba(16, 29, 58, .48) 52%,
-      rgba(16, 29, 58, .18) 76%,
-      rgba(16, 29, 58, .06) 100%),
-    linear-gradient(180deg, rgba(16, 29, 58, .35) 0%, rgba(16, 29, 58, 0) 30%);
+      rgba(7, 43, 61, .90) 0%,
+      rgba(7, 43, 61, .80) 30%,
+      rgba(7, 43, 61, .48) 52%,
+      rgba(7, 43, 61, .18) 76%,
+      rgba(7, 43, 61, .06) 100%),
+    linear-gradient(180deg, rgba(7, 43, 61, .35) 0%, rgba(7, 43, 61, 0) 30%);
 }
 .hero-inner {
   position: relative; z-index: 2; width: 100%;
@@ -154,7 +154,7 @@
 }
 .hero-eyebrow .dot {
   width: 6px; height: 6px; border-radius: 50%; background: #6FA8FF;
-  box-shadow: 0 0 0 3px rgba(111, 168, 255, .25);
+  box-shadow: 0 0 0 3px rgba(103, 215, 234, .25);
 }
 .hero h1 {
   margin: 0 0 16px;
@@ -169,7 +169,7 @@
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
 .hero-chips {
   display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none;
-  font-size: 12.5px; color: #b9cae6;
+  font-size: 12.5px; color: #a9d8e5;
 }
 .hero-chips li { display: inline-flex; align-items: center; gap: 7px; }
 .hero-chips svg { width: 14px; height: 14px; color: #8ab4ff; }
@@ -202,7 +202,7 @@
 }
 .hp-head p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
 .hp-head-light h2 { color: #fff; }
-.hp-head-light p { color: #b9cae6; }
+.hp-head-light p { color: #a9d8e5; }
 
 .hp-grid { display: grid; gap: 18px; }
 .hp-grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
@@ -222,15 +222,15 @@
   background: var(--royal-soft); color: var(--royal); margin-bottom: 14px;
 }
 .hp-icon svg { width: 20px; height: 20px; }
-.hp-icon-light { background: rgba(127, 176, 255, .16); color: #9cc2ff; }
+.hp-icon-light { background: rgba(103, 215, 234, .16); color: #7fdcea; }
 
 .hp-feature { display: flex; flex-direction: column; }
 .hp-feature-cta {
-  background: linear-gradient(160deg, #16294c 0%, #1d3a70 100%);
+  background: linear-gradient(160deg, #0c3345 0%, #1d3a70 100%);
   border-color: transparent; color: #fff; align-items: flex-start; justify-content: center;
 }
 .hp-feature-cta h3 { color: #fff; font-size: 16px; }
-.hp-feature-cta p { color: #b9cae6; margin-bottom: 16px; }
+.hp-feature-cta p { color: #a9d8e5; margin-bottom: 16px; }
 
 /* modules */
 .hp-module { display: flex; align-items: flex-start; gap: 14px; text-decoration: none; position: relative; }
@@ -254,11 +254,11 @@
 .hp-about-copy p { color: #4b5563; font-size: 14px; line-height: 1.72; margin: 0 0 14px; }
 .hp-about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .hp-about-panel {
-  background: linear-gradient(165deg, #101d3a 0%, #1b3566 100%);
+  background: linear-gradient(165deg, #072b3d 0%, #1b3566 100%);
   border-radius: 18px; padding: 24px; color: #fff;
-  box-shadow: 0 18px 44px -22px rgba(16, 29, 58, .75);
+  box-shadow: 0 18px 44px -22px rgba(7, 43, 61, .75);
 }
-.hp-about-panel h3 { font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: #9cc2ff; margin: 0 0 14px; }
+.hp-about-panel h3 { font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: #7fdcea; margin: 0 0 14px; }
 .hp-check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
 .hp-check-list li {
   display: flex; gap: 10px; font-size: 13px; line-height: 1.5; color: #d7e3f6;
@@ -267,7 +267,7 @@
 
 /* why choose us */
 .hp-why h3 { color: #fff; font-size: 15px; margin: 0 0 7px; }
-.hp-why p { color: #b9cae6; font-size: 13.2px; line-height: 1.6; margin: 0; }
+.hp-why p { color: #a9d8e5; font-size: 13.2px; line-height: 1.6; margin: 0; }
 .hp-facts {
   margin-top: clamp(26px, 4vw, 40px); display: grid; gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -305,7 +305,7 @@
 }
 .hp-field input::placeholder, .hp-field textarea::placeholder { color: #9aa6b8; }
 .hp-field input:focus, .hp-field textarea:focus {
-  outline: 0; border-color: var(--royal); box-shadow: 0 0 0 3px rgba(36, 87, 214, .12);
+  outline: 0; border-color: var(--royal); box-shadow: 0 0 0 3px rgba(8, 145, 178, .12);
 }
 .hp-field input:user-invalid, .hp-field textarea:user-invalid { border-color: var(--danger); }
 .hp-field textarea { resize: vertical; min-height: 110px; }
@@ -324,7 +324,7 @@
   margin: 0 0 12px; font-weight: 700;
 }
 .hp-footer-col a {
-  display: block; font-size: 13px; color: #a9bcd8; text-decoration: none; padding: 4px 0;
+  display: block; font-size: 13px; color: #96c3d2; text-decoration: none; padding: 4px 0;
   transition: color .15s;
 }
 .hp-footer-col a:hover { color: #fff; }
@@ -360,7 +360,7 @@
   .hp-links {
     position: absolute; top: 70px; left: 0; right: 0; margin: 0;
     flex-direction: column; align-items: stretch; gap: 2px;
-    background: #101D3A; border-bottom: 1px solid rgba(255, 255, 255, .12);
+    background: #072b3d; border-bottom: 1px solid rgba(255, 255, 255, .12);
     box-shadow: 0 22px 40px -20px rgba(0, 0, 0, .8);
     padding: 10px clamp(16px, 4vw, 28px) 18px;
     max-height: 0; overflow: hidden; opacity: 0; visibility: hidden;
@@ -377,8 +377,8 @@
   .hero-slide img { object-position: 72% center; }
   .hero-overlay {
     background:
-      linear-gradient(180deg, rgba(16, 29, 58, .90) 0%, rgba(16, 29, 58, .82) 45%,
-                              rgba(16, 29, 58, .62) 70%, rgba(16, 29, 58, .38) 100%);
+      linear-gradient(180deg, rgba(7, 43, 61, .90) 0%, rgba(7, 43, 61, .82) 45%,
+                              rgba(7, 43, 61, .62) 70%, rgba(7, 43, 61, .38) 100%);
   }
   .hero-inner { padding-top: 54px; padding-bottom: 74px; }
   .hero h1 { font-size: clamp(1.85rem, 6.6vw, 2.5rem); }
@@ -424,9 +424,9 @@
   align-items: stretch;
   display: block;
   background:
-    radial-gradient(1050px 520px at 82% 6%, rgba(36, 87, 214, .38), transparent 64%),
+    radial-gradient(1050px 520px at 82% 6%, rgba(8, 145, 178, .38), transparent 64%),
     radial-gradient(820px 460px at 4% 96%, rgba(46, 110, 246, .20), transparent 62%),
-    #101D3A;
+    #072b3d;
   padding: clamp(36px, 4.4vw, 66px) 0 clamp(44px, 5vw, 76px);
 }
 .hero-split .hero-inner {
@@ -511,12 +511,12 @@
 .hero-overlay {
   background:
     linear-gradient(100deg,
-      rgba(16, 29, 58, .93) 0%,
-      rgba(16, 29, 58, .84) 26%,
-      rgba(16, 29, 58, .58) 46%,
-      rgba(16, 29, 58, .24) 68%,
-      rgba(16, 29, 58, .10) 100%),
-    linear-gradient(180deg, rgba(16, 29, 58, .40) 0%, rgba(16, 29, 58, 0) 34%);
+      rgba(7, 43, 61, .93) 0%,
+      rgba(7, 43, 61, .84) 26%,
+      rgba(7, 43, 61, .58) 46%,
+      rgba(7, 43, 61, .24) 68%,
+      rgba(7, 43, 61, .10) 100%),
+    linear-gradient(180deg, rgba(7, 43, 61, .40) 0%, rgba(7, 43, 61, 0) 34%);
 }
 .hero h1 { font-size: clamp(2rem, 1.25rem + 2.5vw, 3.3rem); }
 
@@ -524,8 +524,8 @@
   .hero { min-height: 600px; }
   .hero-overlay {
     background:
-      linear-gradient(180deg, rgba(16, 29, 58, .92) 0%, rgba(16, 29, 58, .86) 42%,
-                              rgba(16, 29, 58, .70) 68%, rgba(16, 29, 58, .46) 100%);
+      linear-gradient(180deg, rgba(7, 43, 61, .92) 0%, rgba(7, 43, 61, .86) 42%,
+                              rgba(7, 43, 61, .70) 68%, rgba(7, 43, 61, .46) 100%);
   }
 }
 

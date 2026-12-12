@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101D3A">
+  <meta name="theme-color" content="#072b3d">
   <title>{% block title %}Administrator{% endblock %} · MIZAN Admin</title>
   <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}?v={{ asset_v }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_v }}">
   <style>
-    .adm-top { background:#101D3A; color:#fff; padding:8px 22px; display:flex; align-items:center;
+    .adm-top { background:#072b3d; color:#fff; padding:8px 22px; display:flex; align-items:center;
                gap:14px; min-height:64px; flex-wrap:wrap; row-gap:8px;
                position:sticky; top:0; z-index:20; }
     .adm-top .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; }
@@ -21,7 +21,7 @@
     .adm-nav a { color:#c7d2e8; text-decoration:none; font-size:13px; font-weight:600;
                  padding:8px 12px; border-radius:9px; }
     .adm-nav a:hover { background:rgba(255,255,255,.08); color:#fff; }
-    .adm-nav a.active { background:#1d4ed8; color:#fff; }
+    .adm-nav a.active { background:#0a9fc4; color:#fff; }
     .adm-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
     .adm-right .who { font-size:12px; color:#c7d2e8; text-align:right; line-height:1.2; }
     .adm-right .who strong { display:block; color:#fff; font-size:12.5px; }
@@ -30,7 +30,7 @@
                     text-decoration:none; white-space:nowrap; }
     .adm-btn-open:hover { background:rgba(255,255,255,.14); color:#fff; }
     .adm-wrap { padding:22px; max-width:1420px; margin:0 auto; }
-    .adm-hero { background:linear-gradient(115deg,#101D3A 0%,#1d3a6e 55%,#1d4ed8 100%);
+    .adm-hero { background:linear-gradient(115deg,#072b3d 0%,#1d3a6e 55%,#0a9fc4 100%);
                 color:#fff; border-radius:16px; padding:20px 24px; margin-bottom:18px;
                 display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
     .adm-hero h1 { font-size:22px; margin:0; font-weight:700; color:#fff; }
@@ -44,15 +44,15 @@
     .kpi { background:#fff; border:1px solid #e3e8f2; border-radius:14px; padding:14px 16px; }
     .kpi span { font-size:11px; text-transform:uppercase; letter-spacing:.9px; color:#6b7a99;
                 font-weight:700; }
-    .kpi strong { display:block; font-size:24px; line-height:1.25; color:#101D3A; font-weight:800; }
+    .kpi strong { display:block; font-size:24px; line-height:1.25; color:#072b3d; font-weight:800; }
     .kpi small { color:#8a97b3; font-size:11.5px; }
     .adm-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:16px; align-items:start; }
     @media (max-width:1050px) { .adm-grid { grid-template-columns:minmax(0,1fr); } }
     .adm-card { background:#fff; border:1px solid #e3e8f2; border-radius:14px; overflow:hidden;
                 margin-bottom:16px; }
-    .adm-card > header { padding:13px 16px; border-bottom:1px solid #eef1f7; display:flex;
+    .adm-card > header { padding:13px 16px; border-bottom:1px solid #eaf2f5; display:flex;
                          align-items:center; gap:10px; }
-    .adm-card > header h3 { font-size:14.5px; margin:0; color:#101D3A; font-weight:700; }
+    .adm-card > header h3 { font-size:14.5px; margin:0; color:#072b3d; font-weight:700; }
     .adm-card > header .spacer { margin-left:auto; }
     .adm-card .body { padding:14px 16px; }
     .adm-card .body.flush { padding:0; }
@@ -61,8 +61,8 @@
                flex:0 0 auto; }
     .adm-tag.ok { background:#e6f7ee; color:#0f7a45; }
     .adm-tag.bad { background:#fdeaea; color:#b3261e; }
-    .adm-tag.info { background:#e8eefc; color:#1d4ed8; }
-    .adm-tag.muted { background:#eef1f7; color:#5a6a88; }
+    .adm-tag.info { background:#e4f4f9; color:#0a9fc4; }
+    .adm-tag.muted { background:#eaf2f5; color:#5a6a88; }
     .adm-list { list-style:none; margin:0; padding:0; }
     .adm-list li { display:flex; gap:10px; padding:9px 16px; border-bottom:1px solid #f1f4fa;
                    font-size:12.5px; }
@@ -86,8 +86,8 @@
         background:
           linear-gradient(90deg, #fff 30%, rgba(255,255,255,0)) left center,
           linear-gradient(270deg, #fff 30%, rgba(255,255,255,0)) right center,
-          radial-gradient(farthest-side at 0 50%, rgba(16,29,58,.16), rgba(16,29,58,0)) left center,
-          radial-gradient(farthest-side at 100% 50%, rgba(16,29,58,.16), rgba(16,29,58,0)) right center;
+          radial-gradient(farthest-side at 0 50%, rgba(7,43,61,.16), rgba(7,43,61,0)) left center,
+          radial-gradient(farthest-side at 100% 50%, rgba(7,43,61,.16), rgba(7,43,61,0)) right center;
         background-repeat: no-repeat;
         background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
         background-attachment: local, local, scroll, scroll;
@@ -156,7 +156,7 @@
        rel="noopener">Open app</a>
     <form method="post" action="{{ url_for('admin_logout') }}" class="d-inline">
       <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-      <button class="btn btn-sm" style="background:#fff;color:#101D3A;font-weight:600">Sign out</button>
+      <button class="btn btn-sm" style="background:#fff;color:#072b3d;font-weight:600">Sign out</button>
     </form>
   </div>
   {% endif %}

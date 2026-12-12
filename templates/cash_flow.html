@@ -50,7 +50,7 @@
             <td class="num" style="width:22%">{{ cf.opening|rs }}</td></tr>
           {% for bucket in ['Operating', 'Investing', 'Financing'] %}
             {% set amount = cf.operating if bucket == 'Operating' else (cf.investing if bucket == 'Investing' else cf.financing) %}
-            <tr style="background:#f7f9fd"><td colspan="2"><strong>Cash flows from {{ bucket }} Activities</strong></td></tr>
+            <tr style="background:#f4fafc"><td colspan="2"><strong>Cash flows from {{ bucket }} Activities</strong></td></tr>
             {% for d in cf.details[bucket] %}
               <tr><td class="ps-4">{{ d.date|dt }} · {{ d.voucher_no }} · {{ d.particulars }}</td>
                 <td class="num {{ 'amount-pos' if d.amount > 0 else 'amount-neg' }}">{{ d.amount|rs }}</td></tr>

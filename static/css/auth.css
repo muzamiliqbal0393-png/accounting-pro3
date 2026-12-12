@@ -68,7 +68,7 @@
   letter-spacing: .06em;
   color: #fff;
 }
-.av-wordmark strong em { font-style: normal; color: #3b82f6; }
+.av-wordmark strong em { font-style: normal; color: #22b8cf; }
 .av-wordmark small {
   display: block;
   margin-top: 6px;
@@ -102,7 +102,7 @@
   width: 46px; height: 46px; flex: 0 0 46px;
   border-radius: 50%;
   display: grid; place-items: center;
-  background: radial-gradient(circle at 30% 25%, #4f8cf7, #1d4ed8 70%);
+  background: radial-gradient(circle at 30% 25%, #4f8cf7, #0a9fc4 70%);
   box-shadow: 0 10px 22px -12px rgba(29, 78, 216, .95), inset 0 1px 0 rgba(255, 255, 255, .35);
 }
 .av-ico svg { width: 22px; height: 22px; color: #fff; }
@@ -113,7 +113,7 @@
   padding: 18px 22px;
   border-radius: 16px;
   background: linear-gradient(100deg, rgba(13, 38, 84, .92), rgba(19, 52, 112, .78));
-  border: 1px solid rgba(120, 168, 255, .28);
+  border: 1px solid rgba(103, 215, 234, .28);
   box-shadow: 0 24px 40px -30px rgba(0, 0, 0, .9);
   max-width: 520px;
 }
@@ -164,7 +164,7 @@
   margin: 0 auto 12px;
   border-radius: 50%;
   display: grid; place-items: center;
-  background: radial-gradient(circle at 32% 26%, #3b82f6, #1e40af 72%);
+  background: radial-gradient(circle at 32% 26%, #22b8cf, #0b6f8c 72%);
   box-shadow: 0 18px 30px -18px rgba(29, 78, 216, .95), inset 0 1px 0 rgba(255, 255, 255, .45);
 }
 .ac-logo svg { width: 38px; height: 38px; color: #fff; }
@@ -206,7 +206,7 @@
 }
 .ac-alert.danger { background: #fdecec; border-color: #f7c9c9; color: #9b1c1c; }
 .ac-alert.success { background: #e8f7f0; border-color: #bfe8d5; color: #12664a; }
-.ac-alert.info, .ac-alert.warning { background: #eef4ff; border-color: #cfe0fb; color: #1f4b99; }
+.ac-alert.info, .ac-alert.warning { background: #eaf9fc; border-color: #c4e9f2; color: #0b6a80; }
 
 /* fields with leading icon */
 .ac-field { position: relative; margin-bottom: 14px; }
@@ -243,7 +243,7 @@
   border: 0; background: transparent; color: #7b8aa1;
   border-radius: 8px; display: grid; place-items: center; cursor: pointer;
 }
-.ac-eye:hover { color: #1d4ed8; background: #f1f5fd; }
+.ac-eye:hover { color: #0a9fc4; background: #f1f5fd; }
 .ac-eye svg { width: 17px; height: 17px; }
 
 .ac-row {
@@ -257,10 +257,10 @@
   width: 17px; height: 17px;
   border-radius: 4px;
   border: 1px solid #c3d0e3;
-  accent-color: #1d4ed8;
+  accent-color: #0a9fc4;
   margin: 0;
 }
-.ac-link { color: #1d4ed8; font-weight: 600; text-decoration: none; }
+.ac-link { color: #0a9fc4; font-weight: 600; text-decoration: none; }
 .ac-link:hover { text-decoration: underline; }
 
 .ac-btn-primary {
@@ -269,7 +269,7 @@
   border: 0;
   border-radius: 10px;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  background: linear-gradient(180deg, #22b8cf, #0a9fc4);
   color: #fff;
   font-size: 15px;
   font-weight: 700;
@@ -295,9 +295,9 @@
   width: 100%;
   height: 48px;
   border-radius: 10px;
-  border: 1px solid #cfe0fb;
-  background: #f6f9ff;
-  color: #1d4ed8;
+  border: 1px solid #c4e9f2;
+  background: #f5fbfd;
+  color: #0a9fc4;
   font-size: 14.5px;
   font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
@@ -335,7 +335,7 @@
 .auth-mini-brand span {
   font-size: 1.05rem; font-weight: 800; letter-spacing: .05em; color: #0b2447;
 }
-.auth-mini-brand span em { font-style: normal; color: #1d4ed8; }
+.auth-mini-brand span em { font-style: normal; color: #0a9fc4; }
 
 /* ------------------------------ responsive ------------------------------ */
 @media (max-width: 1199.98px) {
@@ -374,7 +374,7 @@
   color: #6b7a99;
   text-decoration: none;
 }
-.ac-admin-link .ac-link:hover { color: #1d4ed8; text-decoration: underline; }
+.ac-admin-link .ac-link:hover { color: #0a9fc4; text-decoration: underline; }
 .ac-admin-link svg { width: 14px; height: 14px; }
 
 /* ---------------- one-click demo accounts ---------------- */
@@ -390,14 +390,14 @@
   border: 1px solid #dbe4f4; background: #f8fbff; font: inherit;
   transition: border-color .18s ease, background .18s ease, transform .18s ease;
 }
-.ac-demo-card strong { font-size: 13px; color: #1b2b50; }
+.ac-demo-card strong { font-size: 13px; color: #0c3b52; }
 .ac-demo-card span { font-size: 11.5px; color: #6b7280; line-height: 1.45; }
 .ac-demo-card:hover { border-color: #b6d0f8; background: #eef5ff; transform: translateY(-1px); }
-.ac-demo-card:focus-visible { outline: 2px solid #2457d6; outline-offset: 2px; }
+.ac-demo-card:focus-visible { outline: 2px solid #0891b2; outline-offset: 2px; }
 .ac-demo-hint {
   font-size: 11.5px; color: #8b95a7; text-align: center; margin: 9px 0 0;
 }
 .ac-demo-hint code {
-  background: #eef3ff; color: #1c46ad; padding: 1px 5px; border-radius: 5px; font-size: 11px;
+  background: #eaf9fc; color: #06748f; padding: 1px 5px; border-radius: 5px; font-size: 11px;
 }
 @media (prefers-reduced-motion: reduce) { .ac-demo-card:hover { transform: none; } }

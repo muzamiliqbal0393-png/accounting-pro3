@@ -1,13 +1,13 @@
 /* ==========================================================================
    MIZAN — "Pro Bot" assistant widget
    Self-contained styles + own namespace (.pb-*) so no existing page changes.
-   Navy base (#101D3A) with violet accents (#7C5CFF / #A855F7).
+   Navy base (#072b3d) with violet accents (#22b8cf / #4dd4e8).
    ========================================================================== */
 .pb-root {
-  --pb-navy: #101D3A;
-  --pb-navy-2: #16264a;
-  --pb-violet: #7c5cff;
-  --pb-violet-2: #a855f7;
+  --pb-navy: #072b3d;
+  --pb-navy-2: #0a3243;
+  --pb-violet: #22b8cf;
+  --pb-violet-2: #4dd4e8;
   --pb-ink: #1b2438;
   --pb-muted: #6b7a95;
   --pb-line: #e4e9f4;
@@ -20,7 +20,7 @@
   position: relative; display: inline-grid; place-items: center;
   border: 0; cursor: pointer; color: #fff;
   width: 60px; height: 60px; padding: 0; border-radius: 50%;
-  background: linear-gradient(135deg, #2457d6 0%, #7c5cff 55%, #a855f7 100%);
+  background: linear-gradient(135deg, #0891b2 0%, #22b8cf 55%, #4dd4e8 100%);
   box-shadow: 0 14px 30px -12px rgba(76, 60, 190, .75), 0 0 0 1px rgba(255,255,255,.08) inset;
   font-size: 13.5px; font-weight: 700; letter-spacing: .01em;
   transition: transform .18s ease, box-shadow .18s ease;
@@ -31,7 +31,7 @@
 .pb-launcher > span:not(.pb-dot) {
   position: absolute; right: 74px; top: 50%; transform: translateY(-50%) translateX(6px);
   white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: .01em;
-  color: #fff; background: #101d3a; border: 1px solid rgba(255,255,255,.14);
+  color: #fff; background: #072b3d; border: 1px solid rgba(255,255,255,.14);
   padding: 7px 12px; border-radius: 999px; opacity: 0; pointer-events: none;
   transition: opacity .18s ease, transform .18s ease;
   box-shadow: 0 10px 22px -12px rgba(6, 12, 30, .9);
@@ -67,13 +67,13 @@
   position: relative; display: flex; align-items: center; gap: 11px;
   padding: 14px 14px 14px 16px; color: #fff;
   background:
-    radial-gradient(120% 150% at 0% 0%, rgba(168,85,247,.55) 0%, rgba(168,85,247,0) 55%),
-    linear-gradient(135deg, #101d3a 0%, #1b2f5c 50%, #33246b 100%);
+    radial-gradient(120% 150% at 0% 0%, rgba(34,184,207,.55) 0%, rgba(34,184,207,0) 55%),
+    linear-gradient(135deg, #072b3d 0%, #1b2f5c 50%, #33246b 100%);
 }
 .pb-avatar {
   width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #2457d6, #a855f7); flex: 0 0 38px;
-  box-shadow: 0 8px 18px -8px rgba(168, 85, 247, .8);
+  background: linear-gradient(135deg, #0891b2, #4dd4e8); flex: 0 0 38px;
+  box-shadow: 0 8px 18px -8px rgba(34, 184, 207, .8);
 }
 .pb-avatar svg { width: 21px; height: 21px; }
 .pb-head-txt { min-width: 0; line-height: 1.2; }
@@ -100,7 +100,7 @@
 .pb-msg { display: flex; gap: 9px; margin-bottom: 14px; align-items: flex-end; }
 .pb-msg .pb-mini {
   width: 26px; height: 26px; border-radius: 9px; flex: 0 0 26px; display: grid;
-  place-items: center; background: linear-gradient(135deg, #2457d6, #a855f7); color: #fff;
+  place-items: center; background: linear-gradient(135deg, #0891b2, #4dd4e8); color: #fff;
 }
 .pb-msg .pb-mini svg { width: 14px; height: 14px; }
 .pb-bubble {
@@ -108,15 +108,15 @@
   background: #f4f6fc; color: var(--pb-ink); font-size: 13px; line-height: 1.55;
   border: 1px solid #e7ecf7; white-space: pre-wrap; word-wrap: break-word;
 }
-.pb-bubble strong { font-weight: 750; color: #101d3a; }
+.pb-bubble strong { font-weight: 750; color: #072b3d; }
 .pb-bubble code { background: #eef1fa; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
 .pb-msg.is-user { flex-direction: row-reverse; }
 .pb-msg.is-user .pb-bubble {
   border-radius: 14px 14px 4px 14px; color: #fff; border: 0;
-  background: linear-gradient(135deg, #2457d6, #7c5cff);
+  background: linear-gradient(135deg, #0891b2, #22b8cf);
 }
 .pb-msg.is-user .pb-mini {
-  background: #e9edf9; color: #33415c;
+  background: #e6f3f8; color: #2f4753;
 }
 .pb-time { display: block; margin-top: 5px; font-size: 10px; color: #97a3ba; }
 .pb-msg.is-user .pb-time { color: rgba(255,255,255,.75); }
@@ -135,12 +135,12 @@
 /* quick replies */
 .pb-quick { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 10px; background: #fff; }
 .pb-quick button {
-  border: 1px solid #dfe5f4; background: #fff; color: #33415c; cursor: pointer;
+  border: 1px solid #dcebf1; background: #fff; color: #2f4753; cursor: pointer;
   font-size: 11.5px; font-weight: 650; padding: 7px 11px; border-radius: 999px;
   transition: all .15s ease;
 }
 .pb-quick button:hover {
-  border-color: #b9a6ff; color: #5b39d6; background: #f6f3ff; transform: translateY(-1px);
+  border-color: #8fe3f0; color: #5b39d6; background: #f6f3ff; transform: translateY(-1px);
 }
 
 /* composer */
@@ -151,15 +151,15 @@
 .pb-form textarea {
   flex: 1 1 auto; resize: none; max-height: 96px; min-height: 40px;
   border: 1px solid #dde3f1; border-radius: 12px; padding: 10px 12px;
-  font-size: 13px; line-height: 1.45; color: var(--pb-ink); background: #fbfcff;
+  font-size: 13px; line-height: 1.45; color: var(--pb-ink); background: #f7fdff;
   font-family: inherit;
 }
-.pb-form textarea:focus { outline: 2px solid rgba(124, 92, 255, .35); outline-offset: 1px; border-color: #b9a6ff; }
+.pb-form textarea:focus { outline: 2px solid rgba(34, 184, 207, .35); outline-offset: 1px; border-color: #8fe3f0; }
 .pb-send {
   flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px; border: 0; cursor: pointer;
   display: grid; place-items: center; color: #fff;
-  background: linear-gradient(135deg, #2457d6, #a855f7);
-  box-shadow: 0 8px 18px -10px rgba(124, 92, 255, .9);
+  background: linear-gradient(135deg, #0891b2, #4dd4e8);
+  box-shadow: 0 8px 18px -10px rgba(34, 184, 207, .9);
 }
 .pb-send:disabled { opacity: .55; cursor: not-allowed; }
 .pb-send svg { width: 18px; height: 18px; }

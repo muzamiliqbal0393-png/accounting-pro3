@@ -148,7 +148,7 @@ new Chart(document.getElementById("chartTrend"), {
   data: {
     labels: C.labels,
     datasets: [
-      { label: "Income", data: C.income, borderColor: "#2457D6", backgroundColor: "rgba(36,87,214,.10)",
+      { label: "Income", data: C.income, borderColor: "#0891b2", backgroundColor: "rgba(8,145,178,.10)",
         fill: true, tension: .35, pointRadius: 2.5 },
       { label: "Expenses", data: C.expenses, borderColor: "#F0A03C", backgroundColor: "rgba(240,160,60,.10)",
         fill: true, tension: .35, pointRadius: 2.5 },
@@ -165,7 +165,7 @@ new Chart(document.getElementById("chartCompare"), {
   data: {
     labels: ["Income", "Expenses"],
     datasets: [
-      { label: C.cur_label, data: [C.cur_income, C.cur_expenses], backgroundColor: "#2457D6", borderRadius: 6 },
+      { label: C.cur_label, data: [C.cur_income, C.cur_expenses], backgroundColor: "#0891b2", borderRadius: 6 },
       { label: C.prev_label, data: [C.prev_income, C.prev_expenses], backgroundColor: "#B9C6E4", borderRadius: 6 }
     ]
   },

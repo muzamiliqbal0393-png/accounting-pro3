@@ -142,7 +142,7 @@ html.mo-ready .mo-hero {
 html.mo-ready .mo.is-done.btn:hover, html.mo-ready .mo.is-done.h3-btn:hover,
 html.mo-ready .mo.is-done.hp-btn:hover {
   transform: translate3d(0, -2px, 0) scale(1.02);
-  box-shadow: 0 14px 26px -18px rgba(16, 29, 58, .62);
+  box-shadow: 0 14px 26px -18px rgba(7, 43, 61, .62);
 }
 .btn:active:not(:disabled), .h3-btn:active, .hp-btn:active {
   transform: translate3d(0, 0, 0) scale(.995);
@@ -151,7 +151,7 @@ html.mo-ready .mo.is-done.hp-btn:hover {
 html.mo-ready .mo.is-done.mo-hover:hover,
 html.anim-ready .rv.is-in.mo-hover:hover {
   transform: translate3d(0, -6px, 0);
-  box-shadow: 0 24px 44px -28px rgba(16, 29, 58, .6);
+  box-shadow: 0 24px 44px -28px rgba(7, 43, 61, .6);
 }
 html.mo-ready .mo.is-done.mo-img:hover { transform: scale(1.035); }
 html.mo-ready .mo.is-done.mo-soft:hover { transform: translate3d(0, -3px, 0); }

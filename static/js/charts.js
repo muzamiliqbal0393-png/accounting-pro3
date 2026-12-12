@@ -31,7 +31,7 @@
   };
 
   window.AP.tooltip = {
-    backgroundColor: "#101D3A",
+    backgroundColor: "#072b3d",
     padding: 10,
     cornerRadius: 8,
     titleFont: { size: 11.5, weight: "600" },
@@ -46,7 +46,7 @@
   };
 
   window.AP.grid = {
-    color: "#EEF1F7",
+    color: "#eaf2f5",
     drawBorder: false
   };
 
