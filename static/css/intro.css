@@ -23,7 +23,7 @@
   background:
     radial-gradient(900px 520px at 50% 12%, rgba(34, 184, 207, .30), transparent 62%),
     radial-gradient(700px 420px at 82% 88%, rgba(8, 145, 178, .28), transparent 60%),
-    #0b1730;
+    #0b2730;
   color: #fff;
   text-align: center;
 }
@@ -66,7 +66,7 @@ html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidde
   font-size: 11px;
   letter-spacing: .22em;
   text-transform: uppercase;
-  color: #93a4c6;
+  color: #93bac6;
 }
 
 .pl-bar {
@@ -106,7 +106,7 @@ html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidde
   font-size: 10.5px;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #8fa2c6;
+  color: #8fb9c6;
   opacity: 0;
   animation: plFade .6s ease .36s forwards;
 }

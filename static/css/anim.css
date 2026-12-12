@@ -101,13 +101,13 @@ html.mo-ready .h3-hero-title { animation: titleGlow 9s ease-in-out infinite; }
   background: rgba(255, 255, 255, .96);
   border: 1px solid rgba(255, 255, 255, .6);
   border-radius: 16px;
-  box-shadow: 0 26px 50px -26px rgba(4, 10, 28, .85);
+  box-shadow: 0 26px 50px -26px rgba(4, 22, 28, .85);
   padding: 12px 14px; color: #072b3d; min-width: 0;
   animation: floatY 7.5s ease-in-out infinite;
 }
 .h3-fcard small {
   display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .07em;
-  text-transform: uppercase; color: #8493ae; margin-bottom: 6px;
+  text-transform: uppercase; color: #84a4ae; margin-bottom: 6px;
 }
 .h3-fcard strong { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
 .h3-fcard em { font-style: normal; font-size: 10px; color: #5f7d8a; }
@@ -200,7 +200,7 @@ html.mo-ready .h3-hero-title { animation: titleGlow 9s ease-in-out infinite; }
 .h3-why-ico { transition: transform .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease; }
 .h3-why-item:hover .h3-why-ico {
   transform: translateY(-4px) scale(1.05);
-  box-shadow: 0 22px 34px -18px rgba(96, 66, 220, .95);
+  box-shadow: 0 22px 34px -18px rgba(66, 191, 220, .95);
 }
 
 .h3-plan { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }

@@ -135,7 +135,7 @@
           },
           {
             label: "Expenses", data: S.expenses, borderRadius: 5, maxBarThickness: 26,
-            backgroundColor: "#22b8cf", hoverBackgroundColor: "#6a48f0"
+            backgroundColor: "#22b8cf", hoverBackgroundColor: "#48d0f0"
           }
         ]
       },

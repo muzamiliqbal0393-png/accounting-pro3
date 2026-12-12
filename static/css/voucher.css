@@ -6,11 +6,11 @@
 
 .btn-soft {
   background: var(--royal-soft, #e6f7fb);
-  border: 1px solid #cfdcff;
+  border: 1px solid #cff4ff;
   color: var(--royal-dark, #06748f);
   font-weight: 600;
 }
-.btn-soft:hover { background: #dfe8ff; border-color: #b9ccff; color: var(--royal-dark, #06748f); }
+.btn-soft:hover { background: #dff7ff; border-color: #b9efff; color: var(--royal-dark, #06748f); }
 .btn-soft:disabled { opacity: .55; cursor: not-allowed; }
 
 /* ---------------- quick start ---------------- */
@@ -40,7 +40,7 @@
 .qs-chip strong { font-size: 13.5px; color: var(--navy); font-weight: 700; }
 .qs-chip span { font-size: 11.5px; line-height: 1.5; color: var(--muted); }
 .qs-chip:hover {
-  border-color: #b9ccff;
+  border-color: #b9efff;
   box-shadow: 0 6px 18px rgba(8, 145, 178, .10);
   transform: translateY(-1px);
 }
@@ -62,8 +62,8 @@
   margin-top: 12px;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #f0f5ff;
-  border: 1px dashed #c6d6ff;
+  background: #f0fbff;
+  border: 1px dashed #c6f2ff;
   font-size: 12.5px;
   color: var(--navy);
 }
@@ -108,7 +108,7 @@
 
 /* highlight a row that was filled automatically */
 tr[data-line].is-filled select,
-tr[data-line].is-filled input { border-color: #b9ccff; }
+tr[data-line].is-filled input { border-color: #b9efff; }
 tr[data-line].flash {
   animation: voucherFlash .9s ease;
 }
