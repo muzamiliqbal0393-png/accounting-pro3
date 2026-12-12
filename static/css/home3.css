@@ -565,7 +565,7 @@ body.hp-dark .h3-alert.ok { background: #0d2f22; border-color: #1c5c41; color: #
 }
 @media (max-width: 860px) {
   .h3-hero { min-height: 0; }
-  .h3-hero-inner { padding-top: 44px; padding-bottom: 76px; }
+  .h3-hero-inner { padding-top: 68px; padding-bottom: 76px; }
   .h3-plan.is-popular { transform: none; }
   .h3-nav-bot span { display: none; }
   .h3-nav-bot { padding: 0 11px; }
