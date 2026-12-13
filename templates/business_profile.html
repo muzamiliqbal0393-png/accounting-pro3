@@ -484,6 +484,30 @@
           {% endfor %}
         </tbody>
       </table>
+      {% if removed_members %}
+      <p class="hint mt-3 mb-2">Removed logins — they can no longer sign in.
+        Bring one back if it was removed by mistake.</p>
+      <div class="table-wrap">
+        <table class="table table-sm align-middle mb-0">
+          <tbody>
+            {% for m in removed_members %}
+            <tr>
+              <td>{{ m.name }}</td>
+              <td class="hint">{{ m.email }}</td>
+              <td class="num text-end">
+                {% if can_do('manage_team') %}
+                <form method="post" action="{{ url_for('team_restore', user_id=m.id) }}" class="d-inline">
+                  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-ghost" type="submit">Restore access</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
     </div>
 
     <div class="table-wrap">

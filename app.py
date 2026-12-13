@@ -280,8 +280,12 @@ def profile_extra_context(business):
                             .count())
     team = (User.query.filter_by(business_id=business.id, is_active=True)
             .order_by(User.name).all())
+    # removed logins stay visible so they can be brought back (the query above
+    # only lists people who can sign in right now)
+    removed = (User.query.filter_by(business_id=business.id, is_active=False)
+               .order_by(User.name).all())
     return {"branch_stats": stats, "team_members": team,
-            "access_rows": matrix_rows()}
+            "removed_members": removed, "access_rows": matrix_rows()}
 
 
 def branches_of(business):
@@ -2275,6 +2279,22 @@ def register_routes(app):
         db.session.commit()
         audit("Team member deactivated", "User", member.id)
         flash(f"{member.name} can no longer sign in.", "success")
+        return redirect(url_for("business_profile") + "#team")
+
+    @app.route("/team/<int:user_id>/restore", methods=["POST"])
+    @business_required
+    @require("manage_team")
+    def team_restore(user_id):
+        business = get_business()
+        member = User.query.filter_by(id=user_id, business_id=business.id,
+                                      is_active=False).first()
+        if member is None:
+            flash("That login is no longer in this business.", "warning")
+            return redirect(url_for("business_profile") + "#team")
+        member.is_active = True
+        db.session.commit()
+        audit("Team member reactivated", "User", member.id)
+        flash(f"{member.name} can sign in again.", "success")
         return redirect(url_for("business_profile") + "#team")
 
     @app.route("/transactions/<int:entry_id>/reverse", methods=["POST"])
