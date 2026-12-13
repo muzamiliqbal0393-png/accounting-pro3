@@ -790,6 +790,51 @@ class Pagination:
 # ---------------------------------------------------------------------------
 # Jinja
 # ---------------------------------------------------------------------------
+def snapshot_sqlite(target_path):
+    """Write a portable SQLite copy of the live database to *target_path*.
+
+    A file copy only works when the app owns a local SQLite file. On a hosted
+    connection (libSQL / Turso) there is no file to copy, so the schema is
+    rebuilt in a fresh SQLite file and every row is streamed into it. The result
+    is a plain ``.db`` the Restore page accepts, whichever driver is in use.
+    """
+    import sqlite3
+
+    from sqlalchemy.dialects import sqlite as sqlite_dialect
+    from sqlalchemy.schema import CreateTable
+
+    # the engine hands back Decimal / date objects; teach sqlite3 to store them
+    sqlite3.register_adapter(Decimal, lambda value: str(value))
+    sqlite3.register_adapter(datetime, lambda value: value.isoformat(sep=" "))
+    sqlite3.register_adapter(date, lambda value: value.isoformat())
+
+    dialect = sqlite_dialect.dialect()
+    if os.path.exists(target_path):
+        os.remove(target_path)
+    con = sqlite3.connect(target_path)
+    written = 0
+    try:
+        con.execute("PRAGMA foreign_keys=OFF")
+        con.execute("PRAGMA journal_mode=MEMORY")
+        with db.engine.connect() as conn:
+            for table in db.metadata.sorted_tables:
+                con.execute(str(CreateTable(table).compile(dialect=dialect)))
+                columns = [c.name for c in table.columns]
+                rows = conn.execute(table.select()).fetchall()
+                if not rows:
+                    continue
+                marks = ",".join("?" * len(columns))
+                names = ",".join(f'"{c}"' for c in columns)
+                con.executemany(
+                    f'INSERT INTO "{table.name}" ({names}) VALUES ({marks})',
+                    [tuple(row) for row in rows])
+                written += len(rows)
+        con.commit()
+    finally:
+        con.close()
+    return written
+
+
 def register_jinja(app):
     @app.template_filter("rs")
     def rs_filter(value, symbol="Rs."):
@@ -3254,19 +3299,44 @@ def register_routes(app):
     @app.route("/backup/download")
     @login_required
     def backup_download():
-        db_path = app.config["SQLALCHEMY_DATABASE_URI"].replace("sqlite:///", "")
-        if not os.path.exists(db_path):
-            flash("Database file not found.", "danger")
-            return redirect(url_for("backup_page"))
         folder = os.path.join(Config.UPLOAD_FOLDER, "backups")
         os.makedirs(folder, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         name = f"accounting_pro_backup_{stamp}.db"
-        db.session.remove()
-        shutil.copy2(db_path, os.path.join(folder, name))
-        audit("Database backup downloaded", "Backup", None, new={"file": name})
-        return send_file(os.path.join(folder, name), as_attachment=True,
-                         download_name=name, mimetype="application/x-sqlite3")
+        target = os.path.join(folder, name)
+
+        uri = app.config["SQLALCHEMY_DATABASE_URI"]
+        db_path = uri.replace("sqlite:///", "") if uri.startswith("sqlite:///") else ""
+        copied = False
+        if db_path and os.path.exists(db_path) and not uri.startswith("sqlite+libsql"):
+            try:
+                db.session.remove()
+                shutil.copy2(db_path, target)
+                copied = True
+            except Exception:
+                copied = False
+        if not copied:
+            try:
+                snapshot_sqlite(target)
+            except Exception as exc:
+                app.logger.warning("backup snapshot failed: %s", exc)
+                flash(f"Could not build the backup file ({exc}).", "danger")
+                return redirect(url_for("backup_page"))
+
+        try:
+            with open(target, "rb") as handle:
+                header = handle.read(16)
+            size = os.path.getsize(target)
+        except OSError:
+            header, size = b"", 0
+        if not header.startswith(b"SQLite format 3") or size < 1024:
+            flash("The backup file could not be verified.", "danger")
+            return redirect(url_for("backup_page"))
+
+        audit("Database backup downloaded", "Backup", None,
+              new={"file": name, "bytes": size, "mode": "copy" if copied else "snapshot"})
+        return send_file(target, as_attachment=True, download_name=name,
+                         mimetype="application/x-sqlite3")
 
     @app.route("/backup/restore", methods=["POST"])
     @login_required

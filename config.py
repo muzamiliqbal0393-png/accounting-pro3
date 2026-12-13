@@ -103,6 +103,29 @@ TURSO_AUTH_TOKEN = (os.environ.get("TURSO_AUTH_TOKEN")
                     or "")
 
 
+def local_file_from_libsql(url):
+    """Return a plain ``sqlite:///`` URL when a libSQL URL is really a local file.
+
+    The libsql driver is meant for hosted endpoints.  When the URL carries an
+    absolute file path (``libsql:///tmp/app.db`` or ``sqlite+libsql:///tmp/app.db``)
+    the stdlib ``sqlite3`` driver reads the very same file and is dramatically
+    faster, because every libsql call otherwise goes through a driver round-trip.
+    Hosted endpoints (a real host in the URL) are left alone.
+    """
+    for scheme in ("sqlite+libsql://", "libsql://"):
+        if url.startswith(scheme):
+            rest = url[len(scheme):]
+            break
+    else:
+        return None
+    rest = rest.split("?", 1)[0].split("#", 1)[0]
+    if rest.startswith("file:"):
+        rest = rest[len("file:"):]
+    if rest.startswith("/"):
+        return "sqlite:///" + rest          # -> sqlite:////abs/path
+    return None
+
+
 def normalize_db_url(url):
     """Map hosted libSQL URLs onto the SQLAlchemy libsql dialect.
 
@@ -111,6 +134,9 @@ def normalize_db_url(url):
     file paths (``libsql:///path/to.db``) are left untouched.
     """
     url = url.strip()
+    local = local_file_from_libsql(url)
+    if local:
+        return local
     if url.startswith("libsql://"):
         rest = url[len("libsql://"):]
         if rest.startswith("/") or rest.startswith("file:"):
