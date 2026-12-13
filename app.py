@@ -1818,6 +1818,16 @@ def register_routes(app):
               f"{'active' if account.is_active else 'inactive'}.", "success")
         return redirect(url_for("accounts"))
 
+    def _per_page_arg(raw, default=100, allowed=(20, 50, 100, 250, 500)):
+        """Page size from the query string, clamped to a sane allowed value."""
+        try:
+            value = int(raw)
+        except (TypeError, ValueError):
+            return default
+        if value in allowed:
+            return value
+        return min(allowed, key=lambda option: abs(option - value))
+
     @app.route("/accounts/load-default", methods=["POST"])
     @business_required
     def load_default_accounts():
@@ -1842,7 +1852,10 @@ def register_routes(app):
     def transactions():
         business = get_business()
         page = max(1, int(request.args.get("page", 1) or 1))
-        per_page = 20
+        # how many vouchers to show at once - up to 500, the largest page the
+        # list is allowed to render (phone users can pick a smaller size)
+        per_page = _per_page_arg(request.args.get("per_page"), default=500,
+                                 allowed=(20, 50, 100, 250, 500))
         query = JournalEntry.query.filter_by(business_id=business.id)
         start = _parse_date(request.args.get("start"))
         end = _parse_date(request.args.get("end"))
@@ -1874,7 +1887,8 @@ def register_routes(app):
         return render_template("transactions.html", pagination=pagination, items=items,
                                accounts=accounts_list, status=status, entry_type=entry_type,
                                account_id=account_id, search=search,
-                               start=start, end=end)
+                               start=start, end=end, per_page=per_page,
+                               per_page_choices=(20, 50, 100, 250, 500))
 
     @app.route("/transactions/new", methods=["GET", "POST"])
     @business_required
