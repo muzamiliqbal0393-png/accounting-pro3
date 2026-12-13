@@ -66,13 +66,13 @@
     sales: S.sales || []
   };
   var colours = {
-    income: "#6c5bd8", expenses: "#f0a03c", profit: "#12805c", sales: "#0f7a56"
+    income: "#6c8b4c", expenses: "#f0a03c", profit: "#12805c", sales: "#0f7a56"
   };
 
   document.querySelectorAll("[data-spark]").forEach(function (svg) {
     var key = svg.getAttribute("data-spark");
     if (!seriesFor[key]) return;
-    drawSpark(svg, seriesFor[key], colours[key] || "#6c5bd8");
+    drawSpark(svg, seriesFor[key], colours[key] || "#6c8b4c");
   });
 
   /* --------------------------- month-over-month chips ---------------------- */
@@ -100,7 +100,7 @@
   /* --------------------------------- charts -------------------------------- */
   if (typeof Chart === "undefined") return;
   var labels = S.labels || [];
-  var grid = { color: "#f7f6f8", drawTicks: false };
+  var grid = { color: "#f8f8f8", drawTicks: false };
   var baseOpts = {
     responsive: true,
     maintainAspectRatio: false,
@@ -131,7 +131,7 @@
         datasets: [
           {
             label: "Revenue", data: S.income, borderRadius: 5, maxBarThickness: 26,
-            backgroundColor: "#6c5bd8", hoverBackgroundColor: "#5645bd"
+            backgroundColor: "#6c8b4c", hoverBackgroundColor: "#556f3a"
           },
           {
             label: "Expenses", data: S.expenses, borderRadius: 5, maxBarThickness: 26,
@@ -176,7 +176,7 @@
   if (donutEl) {
     var summary = D.summary || {};
     var rows = [
-      { label: "Revenue", value: Number(summary.income || 0), colour: "#6c5bd8" },
+      { label: "Revenue", value: Number(summary.income || 0), colour: "#6c8b4c" },
       { label: "Expenses", value: Number(summary.expenses || 0), colour: "#f0a03c" }
     ];
     var profit = Number(window.DX.profit_value || 0);
