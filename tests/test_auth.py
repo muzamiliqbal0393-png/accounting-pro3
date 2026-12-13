@@ -1,4 +1,6 @@
 """Authentication, profile and user-isolation tests."""
+import os
+
 from conftest import register, setup_business
 
 
@@ -127,3 +129,17 @@ def test_password_reset_flow(client, app):
                        data={"password": "ResetPass123", "confirm_password": "ResetPass123"},
                        follow_redirects=True)
     assert b"Password updated" in resp.data
+
+
+def test_home_demo_modal_embeds_the_full_process_video(client, app):
+    """The landing page demo modal must carry the new chaptered walkthrough."""
+    res = client.get("/")
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    assert "Complete process demo" in html
+    assert "video/demo.mp4" in html
+    assert html.count("data-episode=") == 8          # full tour + 7 chapters
+    assert html.count("data-start=") == 8
+    video = os.path.join(app.static_folder, "video", "demo.mp4")
+    assert os.path.exists(video)
+    assert os.path.getsize(video) > 1_000_000        # a real recording, not a stub
