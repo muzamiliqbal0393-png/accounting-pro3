@@ -87,10 +87,13 @@ def load_accounts(app):
     business = Business.query.order_by(Business.id).first()
     accounts = {}
     for code, name, category, sub in DEFAULT_ACCOUNTS:
-        acc = Account(business_id=business.id, code=code, name=name, category=category,
-                      subcategory=sub, normal_balance=NORMAL_BALANCE[category])
-        db.session.add(acc)
-        db.session.flush()
+        # registration already seeds the standard chart, so reuse what is there
+        acc = Account.query.filter_by(business_id=business.id, code=code).first()
+        if acc is None:
+            acc = Account(business_id=business.id, code=code, name=name, category=category,
+                          subcategory=sub, normal_balance=NORMAL_BALANCE[category])
+            db.session.add(acc)
+            db.session.flush()
         accounts[code] = acc.id
     db.session.commit()
     return accounts

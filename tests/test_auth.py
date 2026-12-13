@@ -143,3 +143,24 @@ def test_home_demo_modal_embeds_the_full_process_video(client, app):
     video = os.path.join(app.static_folder, "video", "demo.mp4")
     assert os.path.exists(video)
     assert os.path.getsize(video) > 1_000_000        # a real recording, not a stub
+
+
+def test_new_business_starts_with_a_chart_of_accounts(client, app):
+    """A freshly registered business must be able to post a voucher at once."""
+    from models import Account, Business
+
+    register(client, email="chart@example.com", name="Chart Tester")
+    with app.app_context():
+        business = Business.query.filter_by(name="Chart Tester Traders").first() or \
+            Business.query.order_by(Business.id.desc()).first()
+        assert business is not None
+        codes = [a.code for a in Account.query.filter_by(business_id=business.id).all()]
+    assert "1000" in codes and "4000" in codes
+    assert len(codes) >= 20
+
+    # the voucher form opens with a usable account picker
+    page = client.get("/transactions/new")
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert "Cash in Hand" in html
+    assert "select account" in html

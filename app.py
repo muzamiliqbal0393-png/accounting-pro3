@@ -580,6 +580,10 @@ def ensure_business(user):
     if not user.settings:
         db.session.add(UserSettings(user_id=user.id))
     db.session.commit()
+    # a brand new business must start with a chart of accounts, otherwise the
+    # voucher form opens with an empty account list and nothing can be posted
+    starting_chart(business)
+    db.session.commit()
     return business
 
 
@@ -1827,6 +1831,16 @@ def register_routes(app):
     @business_required
     def transaction_new():
         business = get_business()
+        # businesses created before the chart was seeded (or emptied by hand)
+        # would otherwise show an empty account picker - load the standard chart
+        if not Account.query.filter_by(business_id=business.id).first():
+            created = starting_chart(business)
+            db.session.commit()
+            audit("Standard chart of accounts loaded", "Account", None,
+                  new={"accounts_created": created, "reason": "voucher form opened"})
+            flash(f"{created} standard accounts were loaded for "
+                  f"{business.name or 'your business'} so you can post right away.",
+                  "info")
         accounts_list = (Account.query.filter_by(business_id=business.id, is_active=True)
                          .order_by(Account.code).all())
         if request.method == "POST":
