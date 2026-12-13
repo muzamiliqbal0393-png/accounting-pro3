@@ -21,9 +21,9 @@
   place-items: center;
   padding: 24px;
   background:
-    radial-gradient(900px 520px at 50% 12%, rgba(34, 184, 207, .30), transparent 62%),
-    radial-gradient(700px 420px at 82% 88%, rgba(8, 145, 178, .28), transparent 60%),
-    #0b2730;
+    radial-gradient(900px 520px at 50% 12%, rgba(117, 68, 202, .30), transparent 62%),
+    radial-gradient(700px 420px at 82% 88%, rgba(84, 30, 178, .28), transparent 60%),
+    #1e1232;
   color: #fff;
   text-align: center;
 }
@@ -66,7 +66,7 @@ html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidde
   font-size: 11px;
   letter-spacing: .22em;
   text-transform: uppercase;
-  color: #93bac6;
+  color: #ada4bc;
 }
 
 .pl-bar {
@@ -84,8 +84,8 @@ html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidde
   height: 100%;
   width: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0891b2, #22b8cf 55%, #4dd4e8);
-  box-shadow: 0 0 16px rgba(34, 184, 207, .75);
+  background: linear-gradient(90deg, #541eb2, #7544ca 55%, #7d4bd2);
+  box-shadow: 0 0 16px rgba(117, 68, 202, .75);
   transition: width .34s cubic-bezier(.3, .7, .3, 1);
 }
 /* a soft sweep keeps the bar alive while a slow request is still landing */
@@ -106,7 +106,7 @@ html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidde
   font-size: 10.5px;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #8fb9c6;
+  color: #aaa1bb;
   opacity: 0;
   animation: plFade .6s ease .36s forwards;
 }
@@ -117,8 +117,8 @@ html.pl-js:not(.pl-done) .pb-launcher { opacity: 0 !important; visibility: hidde
   height: 6px;
   margin-right: 7px;
   border-radius: 50%;
-  background: #4dd4e8;
-  box-shadow: 0 0 10px rgba(34, 184, 207, .9);
+  background: #7d4bd2;
+  box-shadow: 0 0 10px rgba(117, 68, 202, .9);
   animation: plPulse 1.1s ease-in-out infinite;
 }
 @keyframes plPulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
