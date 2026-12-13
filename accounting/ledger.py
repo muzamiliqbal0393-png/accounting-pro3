@@ -8,6 +8,8 @@ downstream reports share exactly one source of truth.
 from datetime import date
 from decimal import Decimal
 
+from flask import g, has_request_context
+
 from models import (Account, JournalEntry, JournalLine, Adjustment,
                     AdjustmentLine, ClosingEntry, ClosingLine,
                     ACTIVE_ENTRY_STATUS, money, ZERO)
@@ -97,15 +99,43 @@ def posted_closing_lines(business_id, start=None, end=None, account_id=None):
     return rows
 
 
-def all_lines(business_id, start=None, end=None, account_id=None,
-              include_adjustments=False, include_closing=False):
-    rows = posted_journal_lines(business_id, start, end, account_id)
+def _build_all_lines(business_id, start, end, include_adjustments, include_closing):
+    rows = posted_journal_lines(business_id, start, end)
     if include_adjustments:
-        rows += posted_adjustment_lines(business_id, start, end, account_id)
+        rows += posted_adjustment_lines(business_id, start, end)
     if include_closing:
-        rows += posted_closing_lines(business_id, start, end, account_id)
+        rows += posted_closing_lines(business_id, start, end)
     rows.sort(key=lambda r: (r["date"], r["voucher_no"]))
     return rows
+
+
+def all_lines(business_id, start=None, end=None, account_id=None,
+              include_adjustments=False, include_closing=False):
+    """Every line of the period, optionally only one account.
+
+    Reports ask for the same period once per account (the ledger report walks
+    the chart of accounts), which on a hosted database turned into hundreds of
+    round-trips.  The period's lines are therefore built once per request and
+    filtered in memory; the rows are read-only, exactly as before.
+    """
+    key = (business_id, str(start), str(end), bool(include_adjustments),
+           bool(include_closing))
+    cache = None
+    if has_request_context():
+        cache = getattr(g, "_ledger_line_cache", None)
+        if cache is None:
+            cache = {}
+            g._ledger_line_cache = cache
+    if cache is not None and key in cache:
+        rows = cache[key]
+    else:
+        rows = _build_all_lines(business_id, start, end,
+                                include_adjustments, include_closing)
+        if cache is not None:
+            cache[key] = rows
+    if account_id is None:
+        return list(rows)
+    return [row for row in rows if row["account_id"] == account_id]
 
 
 # ---------------------------------------------------------------------------

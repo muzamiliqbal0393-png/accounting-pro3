@@ -349,8 +349,11 @@ class JournalEntry(db.Model):
     created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False)
     posted_at = db.Column(DateTime)
 
+    # lazy="selectin" keeps the page to two round-trips instead of one per entry
+    # (a hosted database charges ~0.1 s per statement, so this matters a lot)
     lines = relationship("JournalLine", back_populates="entry",
-                         cascade="all, delete-orphan", order_by="JournalLine.id")
+                         cascade="all, delete-orphan", order_by="JournalLine.id",
+                         lazy="selectin")
     reversal_of = relationship("JournalEntry", remote_side=[id], foreign_keys=[reversal_of_id])
     branch = relationship("Branch", back_populates="entries")
 
@@ -406,7 +409,8 @@ class Adjustment(db.Model):
     created_at = db.Column(DateTime, default=datetime.utcnow, nullable=False)
 
     lines = relationship("AdjustmentLine", back_populates="adjustment",
-                         cascade="all, delete-orphan", order_by="AdjustmentLine.id")
+                         cascade="all, delete-orphan", order_by="AdjustmentLine.id",
+                         lazy="selectin")
 
     @property
     def is_balanced(self):
@@ -455,7 +459,8 @@ class ClosingEntry(db.Model):
     posted_at = db.Column(DateTime)
 
     lines = relationship("ClosingLine", back_populates="closing",
-                         cascade="all, delete-orphan", order_by="ClosingLine.id")
+                         cascade="all, delete-orphan", order_by="ClosingLine.id",
+                         lazy="selectin")
 
     @property
     def is_balanced(self):
