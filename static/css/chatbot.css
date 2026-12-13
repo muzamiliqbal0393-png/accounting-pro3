@@ -185,3 +185,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pb-launcher, .pb-panel, .pb-typing i, .pb-dot { animation: none !important; transition: none !important; }
 }
+
+/* A Bootstrap modal is open: get the round Pro Bot launcher out of the way so it
+   never sits on top of a dialog's Save / Create button. */
+body.modal-open .pb-launcher { display: none !important; }

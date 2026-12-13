@@ -852,9 +852,23 @@ img { height: auto; }
   .content { padding: 22px 28px; }
 }
 
+/* --------------------- tall modals on a phone screen ---------------------- */
+@media (max-width: 767.98px) {
+  .modal-dialog { margin: .5rem; }
+  .modal-dialog-centered { min-height: calc(100% - 1rem); }
+  .modal-content { max-height: calc(100dvh - 1rem); overflow: hidden; }
+  .modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .modal-footer { position: sticky; bottom: 0; background: #fff; z-index: 2;
+    border-top: 1px solid var(--line); }
+}
+
 /* --------------------------- subtle app motion ---------------------------- */
 @keyframes appFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.content-inner { animation: appFadeUp .42s cubic-bezier(.22, .65, .3, 1) both; }
+/* fill-mode 'backwards' (not 'both'): once the entry animation ends the element
+   must have no transform left, otherwise it becomes the containing block for
+   every position:fixed Bootstrap modal inside the page and those modals grow to
+   the full document height (the Save button ended up thousands of px below). */
+.content-inner { animation: appFadeUp .42s cubic-bezier(.22, .65, .3, 1) backwards; }
 .card, .stat-card { transition: box-shadow .22s ease, transform .22s ease, border-color .22s ease; }
 .card:hover { box-shadow: 0 18px 38px -28px rgba(7, 43, 61, .5); }
 .stat-card:hover { transform: translateY(-2px); }
