@@ -120,7 +120,7 @@ def test_bad_voucher_shows_error_report_not_a_traceback(app, client):
 def test_sidebar_shows_exactly_the_ten_modules(seeded, client):
     page = client.get("/dashboard").get_data(as_text=True)
     for label in ("New Transaction", "Delete Transactions", "Accounts",
-                  "General Journal", "General Ledger", "Trial Balance",
+                  "Journal", "Ledger", "Trial Balance",
                   "Stock Management", "Trading Account", "Profit &amp; Loss Account",
                   "Balance Sheet"):
         assert label in page, label
