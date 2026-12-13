@@ -66,13 +66,13 @@
     sales: S.sales || []
   };
   var colours = {
-    income: "#b0456b", expenses: "#c9862f", profit: "#12805c", sales: "#8e3654"
+    income: "#0891b2", expenses: "#f0a03c", profit: "#12805c", sales: "#0f7a56"
   };
 
   document.querySelectorAll("[data-spark]").forEach(function (svg) {
     var key = svg.getAttribute("data-spark");
     if (!seriesFor[key]) return;
-    drawSpark(svg, seriesFor[key], colours[key] || "#8d5c6c");
+    drawSpark(svg, seriesFor[key], colours[key] || "#0891b2");
   });
 
   /* --------------------------- month-over-month chips ---------------------- */
@@ -100,7 +100,7 @@
   /* --------------------------------- charts -------------------------------- */
   if (typeof Chart === "undefined") return;
   var labels = S.labels || [];
-  var grid = { color: "#f8f8f8", drawTicks: false };
+  var grid = { color: "#eaf2f5", drawTicks: false };
   var baseOpts = {
     responsive: true,
     maintainAspectRatio: false,
@@ -131,11 +131,11 @@
         datasets: [
           {
             label: "Revenue", data: S.income, borderRadius: 5, maxBarThickness: 26,
-            backgroundColor: "#8d5c6c", hoverBackgroundColor: "#704754"
+            backgroundColor: "#0891b2", hoverBackgroundColor: "#06748f"
           },
           {
             label: "Expenses", data: S.expenses, borderRadius: 5, maxBarThickness: 26,
-            backgroundColor: "#c9862f", hoverBackgroundColor: "#ad6f22"
+            backgroundColor: "#f0a03c", hoverBackgroundColor: "#d98a2a"
           }
         ]
       },
@@ -152,15 +152,15 @@
         labels: labels,
         datasets: [{
           label: "Net profit", data: S.profit, tension: 0.38, borderWidth: 2.4,
-          borderColor: "#8e3654", pointRadius: 3, pointHoverRadius: 5,
-          pointBackgroundColor: "#fff", pointBorderColor: "#8e3654", pointBorderWidth: 2,
+          borderColor: "#12805c", pointRadius: 3, pointHoverRadius: 5,
+          pointBackgroundColor: "#fff", pointBorderColor: "#12805c", pointBorderWidth: 2,
           fill: true,
           backgroundColor: function (ctx) {
             var area = ctx.chart.chartArea;
-            if (!area) return "rgba(104, 43, 64,.10)";
+            if (!area) return "rgba(18,128,92,.10)";
             var g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
-            g.addColorStop(0, "rgba(104, 43, 64,.22)");
-            g.addColorStop(1, "rgba(104, 43, 64,.02)");
+            g.addColorStop(0, "rgba(18,128,92,.22)");
+            g.addColorStop(1, "rgba(18,128,92,.02)");
             return g;
           }
         }]
@@ -176,8 +176,8 @@
   if (donutEl) {
     var summary = D.summary || {};
     var rows = [
-      { label: "Revenue", value: Number(summary.income || 0), colour: "#b0456b" },
-      { label: "Expenses", value: Number(summary.expenses || 0), colour: "#f0a03c" }
+      { label: "Revenue", value: Number(summary.income || 0), colour: "#0891b2" },
+      { label: "Expenses", value: Number(summary.expenses || 0), colour: "#22b8cf" }
     ];
     var profit = Number(window.DX.profit_value || 0);
     if (profit > 0) rows.push({ label: "Net profit", value: profit, colour: "#0f9d78" });
