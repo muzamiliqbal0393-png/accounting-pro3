@@ -53,13 +53,13 @@
       <div class="nav-section">
         <div class="nav-section-title">Transactions</div>
         <a class="nav-link {{ 'active' if ep == 'transaction_new' }}" href="{{ url_for('transaction_new') }}">{{ icon('plus') }} New Transaction</a>
-        <a class="nav-link {{ 'active' if ep in ['transactions_delete', 'transactions', 'transaction_view', 'transaction_edit'] }}" href="{{ url_for('transactions_delete') }}">{{ icon('trash') }} Delete Transactions</a>
+        <a class="nav-link {{ 'active' if ep in ['transactions_delete', 'transactions', 'transaction_view', 'transaction_edit'] }}" href="{{ url_for('transactions_delete') }}">{{ icon('list') }} All Transactions</a>
       </div>
 
       <div class="nav-section">
         <div class="nav-section-title">Accounts &amp; Books</div>
         <a class="nav-link {{ 'active' if ep in ['accounts', 'account_create', 'account_edit'] }}" href="{{ url_for('accounts') }}">{{ icon('layers') }} Accounts</a>
-        <a class="nav-link {{ 'active' if ep == 'journal' }}" href="{{ url_for('journal') }}">{{ icon('book') }} Journal</a>
+        <a class="nav-link {{ 'active' if ep == 'journal' }}" href="{{ url_for('journal') }}">{{ icon('book') }} General Journal</a>
         <a class="nav-link {{ 'active' if ep == 'ledger' }}" href="{{ url_for('ledger') }}">{{ icon('file-text') }} Ledger</a>
         <a class="nav-link {{ 'active' if ep in ['trial_balance_page', 'trial_balance_manual'] }}" href="{{ url_for('trial_balance_page') }}">{{ icon('scale') }} Trial Balance</a>
       </div>

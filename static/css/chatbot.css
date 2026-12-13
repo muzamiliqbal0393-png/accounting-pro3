@@ -26,6 +26,10 @@
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .pb-launcher:hover { transform: translateY(-2px); box-shadow: 0 20px 38px -14px rgba(60, 165, 190, .85); }
+/* draggable: no scroll/selection while the button is being moved */
+.pb-launcher { touch-action: none; -webkit-user-select: none; user-select: none; }
+.pb-root.is-dragging .pb-launcher { transition: none; transform: none; cursor: grabbing; }
+.pb-root.is-dragging .pb-launcher > span:not(.pb-dot) { opacity: 0; }
 .pb-launcher:active { transform: translateY(0) scale(.985); }
 .pb-launcher svg { width: 26px; height: 26px; }
 .pb-launcher > span:not(.pb-dot) {

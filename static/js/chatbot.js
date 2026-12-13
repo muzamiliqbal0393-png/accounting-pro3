@@ -136,6 +136,7 @@
   }
 
   function open() {
+    resetLauncherPos();
     root.classList.add("is-open");
     panel.setAttribute("aria-hidden", "false");
     if (!launched) {
@@ -169,6 +170,108 @@
       })
       .catch(greet);
   }
+
+  /* ---------- the launcher can be dragged anywhere on screen ----------
+     Some figures sit in the bottom-right corner of wide pages, so the round
+     button must be movable. Drag it with the mouse or a finger; a tap still
+     opens the assistant (a drag of more than 5px never opens it). The spot is
+     remembered in localStorage, and the button returns to its default corner
+     when the panel opens so the conversation always fits on screen. */
+  var resetLauncherPos = function () {};
+  (function () {
+    var POS_KEY = "pb_launcher_pos";
+    var drag = null;
+    var suppressUntil = 0;
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function place(x, y, save) {
+      var box = root.getBoundingClientRect();
+      var w = box.width || 60, h = box.height || 60;
+      x = clamp(x, 6, Math.max(6, window.innerWidth - w - 6));
+      y = clamp(y, 6, Math.max(6, window.innerHeight - h - 6));
+      root.style.left = x + "px";
+      root.style.top = y + "px";
+      root.style.right = "auto";
+      root.style.bottom = "auto";
+      if (save) {
+        try { localStorage.setItem(POS_KEY, Math.round(x) + "," + Math.round(y)); } catch (e) {}
+      }
+    }
+
+    function placeDefault() {
+      root.style.left = "";
+      root.style.top = "";
+      root.style.right = "";
+      root.style.bottom = "";
+    }
+
+    resetLauncherPos = function () {
+      placeDefault();
+      try { localStorage.removeItem(POS_KEY); } catch (e) {}
+    };
+
+    function restore() {
+      var saved = null;
+      try { saved = localStorage.getItem(POS_KEY); } catch (e) {}
+      if (!saved) return;
+      var bits = saved.split(",");
+      var x = parseFloat(bits[0]), y = parseFloat(bits[1]);
+      if (isNaN(x) || isNaN(y)) return;
+      place(x, y, false);
+    }
+
+    /* the click that ends a drag must not open the panel */
+    launcher.addEventListener("click", function (ev) {
+      if (Date.now() < suppressUntil) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
+    }, true);
+
+    launcher.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      var box = root.getBoundingClientRect();
+      drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY,
+               ox: box.left, oy: box.top, moved: false };
+      try { launcher.setPointerCapture(ev.pointerId); } catch (e) {}
+      root.classList.add("is-dragging");
+    });
+
+    launcher.addEventListener("pointermove", function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+      if (!drag.moved && Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      drag.moved = true;
+      ev.preventDefault();
+      place(drag.ox + dx, drag.oy + dy, false);
+    });
+
+    function endDrag(ev) {
+      if (!drag || (ev && ev.pointerId !== drag.id)) return;
+      var moved = drag.moved;
+      drag = null;
+      root.classList.remove("is-dragging");
+      try { launcher.releasePointerCapture(ev.pointerId); } catch (e) {}
+      if (moved) {
+        var box = root.getBoundingClientRect();
+        place(box.left, box.top, true);
+        suppressUntil = Date.now() + 400;
+      }
+    }
+    launcher.addEventListener("pointerup", endDrag);
+    launcher.addEventListener("pointercancel", endDrag);
+
+    window.addEventListener("resize", function () {
+      var saved = null;
+      try { saved = localStorage.getItem(POS_KEY); } catch (e) {}
+      if (!saved) return;
+      var bits = saved.split(",");
+      place(parseFloat(bits[0]) || 0, parseFloat(bits[1]) || 0, true);
+    });
+
+    restore();
+  })();
 
   launcher.addEventListener("click", open);
   /* any element in the page can open the assistant: data-pb-open */
