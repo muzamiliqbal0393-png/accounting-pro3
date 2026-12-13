@@ -1093,3 +1093,18 @@ button.tbar-company:hover { background: rgba(255,255,255,.13); }
 .branch-add-card { text-decoration: none; border-style: dashed; }
 .branch-add-card:hover { border-color: var(--royal); background: var(--royal-soft); }
 .branch-add-card strong { color: var(--royal-dark); }
+
+/* ------------------- Business Profile shortcut in the sidebar -------------- */
+.nav-link.needs-setup {
+  border: 1px dashed rgba(245, 158, 11, .55);
+  background: rgba(245, 158, 11, .09);
+}
+.nav-link.needs-setup:hover { background: rgba(245, 158, 11, .16); }
+.nav-link.needs-setup .nav-setup-dot {
+  margin-left: auto; padding: 2px 7px; border-radius: 999px;
+  font-size: 9.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  background: #f59e0b; color: #3b2404; line-height: 1.5;
+}
+a.sidebar-user { text-decoration: none; }
+a.sidebar-user.needs-setup .meta span { color: #ffd08a; }
+a.sidebar-user:hover { background: rgba(255, 255, 255, .06); }

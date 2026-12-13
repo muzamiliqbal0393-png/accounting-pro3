@@ -164,3 +164,18 @@ def test_new_business_starts_with_a_chart_of_accounts(client, app):
     html = page.get_data(as_text=True)
     assert "Cash in Hand" in html
     assert "select account" in html
+
+
+def test_sidebar_offers_business_profile_above_new_transaction(client, app):
+    """The Business Profile shortcut sits at the top of the sidebar."""
+    register(client, email="profile@example.com", name="Profile Tester")
+    page = client.get("/dashboard")
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert "Business Profile" in html
+    assert 'href="/business"' in html
+    # a business with no name yet is flagged so the user knows to finish setup
+    assert "needs-setup" in html
+    assert "Set up" in html
+    # and it appears before New Transaction
+    assert html.index("Business Profile") < html.index("New Transaction")

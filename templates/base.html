@@ -50,6 +50,15 @@
     {% set ep = request.endpoint %}
     <div class="sidebar-scroll">
     <nav class="pb-3">
+      {% set needs_profile = business and not business.name %}
+      <div class="nav-section">
+        <a class="nav-link {{ 'active' if ep == 'business_profile' }}{{ ' needs-setup' if needs_profile }}"
+           href="{{ url_for('business_profile') }}">
+          {{ icon('building') }} Business Profile
+          {% if needs_profile %}<span class="nav-setup-dot">Set up</span>{% endif %}
+        </a>
+      </div>
+
       <div class="nav-section">
         <div class="nav-section-title">Transactions</div>
         <a class="nav-link {{ 'active' if ep == 'transaction_new' }}" href="{{ url_for('transaction_new') }}">{{ icon('plus') }} New Transaction</a>
@@ -120,13 +129,14 @@
         </span>
         <span class="ss-copy"><strong>Business support</strong><small>Pro Bot · available 24/7</small></span>
       </button>
-      <div class="sidebar-user">
+      <a class="sidebar-user{{ ' needs-setup' if needs_profile }}"
+         href="{{ url_for('business_profile') }}" title="Open Business Profile">
         <div class="avatar">{{ (current_user.name or 'U')[0]|upper }}</div>
         <div class="meta">
           <strong>{{ current_user.name }}</strong>
-          <span>{{ business.name or 'No business set up' }}</span>
+          <span>{{ business.name or 'No business set up — tap to set up' }}</span>
         </div>
-      </div>
+      </a>
       <form method="post" action="{{ url_for('logout') }}" class="mt-2">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-sm w-100 btn-ghost btn-icon" type="submit">{{ icon('logout') }} Sign out</button>
