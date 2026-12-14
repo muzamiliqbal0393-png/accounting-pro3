@@ -839,6 +839,63 @@ def snapshot_sqlite(target_path):
     return written
 
 
+def restore_into_hosted_db(sqlite_path):
+    """Load a .db backup into the database the app is actually using.
+
+    ``shutil.copy2`` only makes sense when the app owns a local SQLite file.  On
+    a hosted engine (PostgreSQL, libSQL) the tables have to be refilled through
+    SQLAlchemy instead: everything is deleted, then the backup's rows are
+    inserted in dependency order, with the users <-> businesses cycle broken the
+    same way the migration tool does it.
+    """
+    import sqlite3 as _sqlite3
+
+    source = _sqlite3.connect(sqlite_path)
+    source.row_factory = _sqlite3.Row
+    restored = 0
+    try:
+        tables = [t for t in db.metadata.sorted_tables if t.name != "users"]
+        users_table = next((t for t in db.metadata.sorted_tables if t.name == "users"), None)
+        if users_table is not None:
+            tables.insert(0, users_table)
+
+        db.session.execute(db.text("SET CONSTRAINTS ALL DEFERRED")) \
+            if db.engine.dialect.name == "postgresql" else None
+        for table in reversed(db.metadata.sorted_tables):
+            try:
+                db.session.execute(table.delete())
+            except Exception:
+                db.session.rollback()
+        db.session.commit()
+
+        owner_links = {}
+        for table in tables:
+            try:
+                rows = source.execute(f'SELECT * FROM "{table.name}"').fetchall()
+            except _sqlite3.DatabaseError:
+                continue
+            if not rows:
+                continue
+            cols = [c for c in rows[0].keys() if c in table.columns]
+            payload = [{c: row[c] for c in cols} for row in rows]
+            if table.name == "users":
+                owner_links = {row["id"]: row.get("business_id") for row in payload}
+                for row in payload:
+                    row["business_id"] = None
+            db.session.execute(table.insert(), payload)
+            db.session.commit()
+            restored += len(payload)
+        if owner_links:
+            for uid, bid in owner_links.items():
+                if bid:
+                    db.session.execute(db.text("UPDATE users SET business_id = :b WHERE id = :u"),
+                                       {"b": bid, "u": uid})
+            db.session.commit()
+    finally:
+        source.close()
+    return restored
+
+
 def register_jinja(app):
     @app.template_filter("rs")
     def rs_filter(value, symbol="Rs."):
@@ -1406,6 +1463,7 @@ def register_routes(app):
             "seed_from_bundle": cfg.SEED_FROM_BUNDLE,
             "bootstrap": BOOTSTRAP_REPORT,
             "db_kind": ("libsql" if str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).startswith("sqlite+libsql")
+                        else "postgres" if str(app.config.get("SQLALCHEMY_DATABASE_URI", "")).startswith("postgresql")
                         else "sqlite"),
             "commit": os.environ.get("VERCEL_GIT_COMMIT_SHA", "")[:12],
             "bundle_db_md5": _md5(bundle),
@@ -3409,10 +3467,36 @@ def register_routes(app):
                   f"Found: {', '.join(sorted(tables)) or 'none'}.", "danger")
             return redirect(url_for("backup_page"))
 
-        db_path = app.config["SQLALCHEMY_DATABASE_URI"].replace("sqlite:///", "")
+        uri = app.config["SQLALCHEMY_DATABASE_URI"]
+        db_path = uri.replace("sqlite:///", "") if uri.startswith("sqlite:///") else ""
         safety = os.path.join(folder, "pre_restore_"
                               + datetime.now().strftime("%Y%m%d_%H%M%S") + ".db")
-        shutil.copy2(db_path, safety)
+        hosted = not (db_path and os.path.exists(db_path))
+        if hosted:
+            # no local file to overwrite: keep a snapshot of what is live now
+            try:
+                snapshot_sqlite(safety)
+            except Exception as exc:
+                app.logger.warning("pre-restore snapshot failed: %s", exc)
+        else:
+            shutil.copy2(db_path, safety)
+        if hosted:
+            try:
+                rows = restore_into_hosted_db(tmp)
+            except Exception as exc:
+                app.logger.exception("restore failed")
+                os.remove(tmp)
+                flash(f"The restore could not be applied: {exc}", "danger")
+                return redirect(url_for("backup_page"))
+            os.remove(tmp)
+            db.session.remove()
+            session.clear()
+            audit("Database restored from backup", "Backup", None,
+                  new={"rows": rows, "mode": "hosted"})
+            flash(f"Database restored successfully from {file.filename} "
+                  f"({rows} rows). Please sign in again.", "success")
+            return redirect(url_for("login"))
+
         db.session.remove()
         db.engine.dispose()
         shutil.copy2(tmp, db_path)

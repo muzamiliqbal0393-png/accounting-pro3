@@ -126,6 +126,20 @@ def local_file_from_libsql(url):
     return None
 
 
+def normalize_postgres_url(url):
+    """Accept the URLs hosted providers hand out for PostgreSQL.
+
+    Neon / Supabase / Railway all print ``postgres://`` or ``postgresql://``;
+    SQLAlchemy 2 then looks for psycopg (v3).  The app ships psycopg2, so the
+    driver is pinned explicitly and ``sslmode`` stays as the provider wrote it.
+    """
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + url[len("postgresql://"):]
+    return url
+
+
 def normalize_db_url(url):
     """Map hosted libSQL URLs onto the SQLAlchemy libsql dialect.
 
@@ -134,6 +148,8 @@ def normalize_db_url(url):
     file paths (``libsql:///path/to.db``) are left untouched.
     """
     url = url.strip()
+    if url.startswith(("postgres://", "postgresql://")):
+        return normalize_postgres_url(url)
     local = local_file_from_libsql(url)
     if local:
         return local

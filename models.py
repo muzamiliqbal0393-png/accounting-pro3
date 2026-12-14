@@ -175,7 +175,12 @@ class Business(db.Model):
     __tablename__ = "businesses"
 
     id = db.Column(Integer, primary_key=True)
-    user_id = db.Column(Integer, ForeignKey("users.id", ondelete="CASCADE"),
+    # users.business_id and businesses.user_id point at each other, so this edge
+    # is created with ALTER TABLE after both tables exist (use_alter).  SQLite
+    # never complained, but PostgreSQL refuses to create/drop a cycle like this.
+    user_id = db.Column(Integer, ForeignKey("users.id", ondelete="CASCADE",
+                                            use_alter=True,
+                                            name="fk_businesses_user_id_users"),
                         nullable=False, index=True)
     name = db.Column(String(190), nullable=False)
     logo = db.Column(String(255))

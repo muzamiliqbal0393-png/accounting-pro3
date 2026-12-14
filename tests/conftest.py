@@ -9,7 +9,7 @@ import pytest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app import create_app  # noqa: E402
-from config import TestConfig  # noqa: E402
+from config import TestConfig, normalize_db_url  # noqa: E402
 from extensions import db  # noqa: E402
 
 #: File-backed database so backup / restore can be exercised for real.
@@ -17,7 +17,10 @@ TEST_DB_PATH = os.path.join(tempfile.gettempdir(), "accounting_pro_test.db")
 
 
 class TestDBConfig(TestConfig):
-    SQLALCHEMY_DATABASE_URI = "sqlite:///" + TEST_DB_PATH
+    # TEST_DATABASE_URL lets the same suite run against PostgreSQL / libSQL
+    # (useful before switching a deployment to a hosted database).
+    SQLALCHEMY_DATABASE_URI = normalize_db_url(os.environ.get(
+        "TEST_DATABASE_URL", "sqlite:///" + TEST_DB_PATH))
     SECRET_KEY = "test-secret"
 
 DEFAULT_ACCOUNTS = [
